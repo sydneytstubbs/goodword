@@ -14,7 +14,7 @@ import { OfflineBanner } from "./offline-banner";
 import { QueuedGoodWords } from "./queued-good-words";
 
 // The page frame below 1024px (PRD 6.2, DS 4.2.8): the header with the
-// wordmark and the Activity bell, and room for the tab bar. The conversation
+// wordmark (and, on Home, the tagline under it) and the Activity bell, and room for the tab bar. The conversation
 // screen has its own compact header and composer instead, like a messaging
 // screen, so it gets neither; nor does the review deck, with its action bar.
 // The title page keeps the tab bar but has no header: its poster runs to the
@@ -30,10 +30,14 @@ export function ShellChrome({ children }: { children: ReactNode }) {
   return (
     <div className={cn("lg:ps-rail lg:pb-0", !immersive && "pb-tabbar-safe")}>
       {!headerless && (
-        <header className="flex h-14 items-center justify-between ps-4 pe-2 lg:hidden">
-          <NextLink href="/home" aria-label={t("wordmark.name")}>
-            <Wordmark />
-          </NextLink>
+        <header className="flex min-h-14 items-center justify-between gap-3 py-2 ps-4 pe-2 lg:hidden">
+          <div className="flex min-w-0 flex-col">
+            <NextLink href="/home" aria-label={t("wordmark.name")} className="self-start">
+              <Wordmark />
+            </NextLink>
+            {/* Home says what Good Word is, under its name (v3.9.0). */}
+            {pathname === "/home" && <p className="text-caption text-muted">{t("home.tagline")}</p>}
+          </div>
           <ActivityBell count={count} />
         </header>
       )}

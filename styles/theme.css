@@ -28,6 +28,8 @@
   --spacing: 4px;
 
   /* Breakpoints (3.3.2) */
+  /* A phone wide enough for a Home card's two actions with their icons (v3.9.0) */
+  --breakpoint-sm: 24rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 90rem;

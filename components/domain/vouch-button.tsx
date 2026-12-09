@@ -30,8 +30,10 @@ export type VouchButtonProps = {
    * title completes its accessible name ("Add The Night Ferry").
    */
   titleName?: string;
-  /** Home's card says "Vouch too" before you've vouched (DS 4.2.2 home). */
+  /** Home's card says "Recommend this" before you've vouched (DS 4.2.2 home). */
   putLabel?: string;
+  /** A Home card's shape (v3.9.0): a round button in sentence case, filling its half of the row. */
+  round?: boolean;
   /**
    * The title page's shape (DS 4.2.3 `block`): full width, a 48px pill, the
    * label in label-caps; an outline with Check once vouched. Ignores size,
@@ -40,9 +42,9 @@ export type VouchButtonProps = {
   block?: boolean;
 };
 
-function CrossFadeIcon({ vouched }: { vouched: boolean }) {
+function CrossFadeIcon({ vouched, className }: { vouched: boolean; className?: string }) {
   return (
-    <span className="relative grid size-5 place-items-center" aria-hidden="true">
+    <span className={cn("relative grid size-5 place-items-center", className)} aria-hidden="true">
       <Icon
         name="add"
         size={20}
@@ -69,15 +71,20 @@ export function VouchButton({
   fullWidth,
   titleName,
   putLabel,
+  round = false,
   block = false,
 }: VouchButtonProps) {
   // block: the title page's full-width pill, an outline once vouched (DS 4.2.3).
-  const style = block ? ({ size: "lg", shape: "pill", fullWidth: true } as const) : { size, fullWidth };
+  const style = block
+    ? ({ size: "lg", shape: "pill", fullWidth: true } as const)
+    : round
+      ? ({ size: "md", shape: "round", fullWidth: true } as const)
+      : { size, fullWidth };
 
   if (!vouched) {
     return (
       <button type="button" aria-pressed={false} onClick={onPut} className={buttonClass({ ...style, variant: block ? "primary" : emphasis })}>
-        <CrossFadeIcon vouched={false} />
+        <CrossFadeIcon vouched={false} className={round ? "max-sm:hidden" : undefined} />
         {putLabel ? (
           <>
             {putLabel}
@@ -102,7 +109,7 @@ export function VouchButton({
     <Menu
       label={t("vouch.menuLabel")}
       align="start"
-      fullWidth={block || fullWidth}
+      fullWidth={block || round || fullWidth}
       items={[
         { label: t("vouch.editNote"), icon: "edit", onSelect: onEditNote },
         { label: withFriends ? t("vouch.changeAudience") : t("vouch.changeGroups"), icon: "group", onSelect: onChangeGroups },
@@ -114,12 +121,10 @@ export function VouchButton({
           aria-pressed={true}
           {...props}
           className={
-            block
-              ? buttonClass({ ...style, variant: "outline" })
-              : cn(buttonClass(style), "bg-action-wash text-action-text fc-selected hover:bg-action-wash active:bg-action-wash")
+buttonClass({ ...style, variant: block ? "outline" : "wash" })
           }
         >
-          <CrossFadeIcon vouched />
+          <CrossFadeIcon vouched className={round ? "max-sm:hidden" : undefined} />
           {t("vouch.yours")}
         </button>
       )}

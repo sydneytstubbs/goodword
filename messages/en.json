@@ -142,8 +142,7 @@
     "friendsAndGroupsSee": "Your friends and {count} groups can see this.",
     "changeAudience": "Change who sees it",
     "friendsChip": "Friends",
-    "sharedWithFriends": "Shared with your friends",
-    "vouchToo": "Vouch too"
+    "sharedWithFriends": "Shared with your friends"
   },
   "search": {
     "label": "Search for a show or movie",
@@ -582,18 +581,18 @@
   },
   "filters": {
     "typeLabel": "Movies or shows",
-    "all": "All",
     "movies": "Movies",
     "shows": "Shows",
     "barLabel": "Filter the list",
     "sheetTitle": "Filters",
-    "services": "Streaming services",
+    "services": "Where to watch",
     "noServices": "None of these are streaming in your region yet.",
     "genres": "Genres",
     "length": "Length",
-    "lengthAny": "Any",
     "length30": "Under 30 minutes",
     "length120": "Under 2 hours",
+    "lengthSeason": "One season",
+    "lengthHint": "Shows go by episode length.",
     "groups": "Shared in",
     "clearFilters": "Clear filters",
     "sortLabel": "Sort: {sort}",
@@ -615,7 +614,11 @@
     "filtersActive_one": "Filters, {count} on",
     "filtersActive_other": "Filters, {count} on",
     "clearAll": "Clear all",
-    "remove": "Remove {name}"
+    "remove": "Remove {name}",
+    "people": "Recommended by",
+    "from": "From {name}",
+    "yourRecs": "Your Recs",
+    "hideMine": "Hide ones I've recommended"
   },
   "settings": {
     "title": "Settings",
@@ -793,6 +796,11 @@
     "title": "{name}'s Recs",
     "empty": "{name} hasn't put in any good words yet.",
     "madeWith": "Made with Good Word"
+  },
+  "shareTitle": {
+    "label": "Share {title}",
+    "text": "{title}, on Good Word",
+    "copied": "Link copied."
   },
   "legal": {
     "updated": "Last updated October 1, 2026",
@@ -1026,7 +1034,13 @@
     "emptyNothingBody": "Send your friend link to someone whose taste you trust.",
     "loading": "Loading Home",
     "errorTitle": "Home didn't load",
-    "errorBody": "Good Word is having a moment. Try again in a minute."
+    "errorBody": "Good Word is having a moment. Try again in a minute.",
+    "tagline": "Recommendations from people you like and trust",
+    "commentsHeading": "Comments from friends",
+    "viewAll": "View all",
+    "viewAllLabel_one": "View {count} comment on {title}",
+    "viewAllLabel_other": "View all {count} comments on {title}",
+    "recommend": "Recommend this"
   },
   "sharePrompt": {
     "title": "Share your Recs with friends?",
@@ -1056,7 +1070,9 @@
     "recommendFor": "Recommend {title}",
     "noResults": "Nothing on your want to watch like that.",
     "count_one": "{count} title",
-    "count_other": "{count} titles"
+    "count_other": "{count} titles",
+    "addShort": "Add to watch list",
+    "onShort": "On my watch list"
   },
   "profile": {
     "title": "Edit profile",

@@ -62,9 +62,9 @@ export function WantToWatchProvider({ keys, children }: { keys: string[] | null;
 export const useWantToWatch = () => useContext(WantToWatchContext);
 
 /** The toggle, wired to your Want to watch; hidden until the database has it. */
-export function WantToWatchButton({ title, block }: { title: Title; block?: boolean }) {
+export function WantToWatchButton({ title, look }: { title: Title; look: "card" | "block" }) {
   const { available, has, set } = useWantToWatch();
   if (!available || !title.tmdbId) return null;
   const on = has(title);
-  return <WantToWatchToggle on={on} onToggle={() => set(title, !on)} titleName={title.name} block={block} />;
+  return <WantToWatchToggle on={on} onToggle={() => set(title, !on)} titleName={title.name} look={look} />;
 }

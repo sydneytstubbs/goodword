@@ -97,7 +97,14 @@ export type ListCard = {
 export type CardConversation = { kind: "group"; groupId: string } | { kind: "word"; goodWordId: string };
 
 /** The newest comment you can see on a title, for Home's conversation row (PRD F16.3). */
-export type LatestComment = { authorName: string; text: string | null; commentId: string; conversation: CardConversation };
+export type LatestComment = {
+  authorName: string;
+  /** For the author's avatar; missing if it couldn't be read, and the name shows alone. */
+  authorId?: string;
+  text: string | null;
+  commentId: string;
+  conversation: CardConversation;
+};
 
 /** A streaming service on a list, for the services filter (PRD F5.4). */
 export type Service = { id: number; name: string };

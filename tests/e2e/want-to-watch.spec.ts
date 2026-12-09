@@ -55,9 +55,10 @@ test.describe("Want to watch", () => {
   test("add from Home, find it on Want to watch, take it off from the title page", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/home");
     const card = page.getByRole("article", { name: /The Night Ferry/ });
-    const toggle = card.getByRole("button", { name: /Add to my want to watch/ });
+    // On a Home card it reads "Add to watch list", then "On my watch list" (PRD v1.9.0).
+    const toggle = card.getByRole("button", { name: /Add to watch list/ });
     await toggle.click();
-    await expect(card.getByRole("button", { name: /On your want to watch/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(card.getByRole("button", { name: /On my watch list/ })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText("The Night Ferry is on your want to watch.").filter({ visible: true })).toBeVisible();
     // Comments are still one tap away.
     await expect(card.getByRole("link", { name: /Add a comment/ })).toBeVisible();

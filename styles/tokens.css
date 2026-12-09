@@ -173,7 +173,7 @@
   /* ---------- Addition: component layout sizes ---------- */
   --sheet-max-height: 90dvh;
   --topbar-height: 52px;
-  --tabbar-height: 56px;
+  --tabbar-height: 72px;         /* room for the 56px Add button (DS 4.2.8, v3.9.0) */
   --rail-width: 240px;
 }
 

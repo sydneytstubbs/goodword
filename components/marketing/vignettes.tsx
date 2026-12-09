@@ -32,12 +32,24 @@ function HomeCard({ title, words, comments, latest }: { title: Title; words: typ
         goodWords: words,
         isNew: true,
         ...(comments ? { comments: { count: comments, unseen: true } } : {}),
-        ...(latest ? { latestComment: { authorName: people.tess.name, text: latest, commentId: "c1", conversation: { kind: "group" as const, groupId: groups.college.id } } } : {}),
+        ...(latest
+          ? {
+              latestComment: {
+                authorName: people.tess.name,
+                authorId: people.tess.id,
+                text: latest,
+                commentId: "c1",
+                conversation: { kind: "group" as const, groupId: groups.college.id },
+              },
+            }
+          : {}),
       }}
-      viewerId={viewer.id}
+      viewer={viewer}
       href="#"
       conversationHref="#"
-      vouchButton={<VouchButton vouched={false} putLabel={t("vouch.vouchToo")} titleName={title.name} onPut={noop} onEditNote={noop} onChangeGroups={noop} onTakeBack={noop} />}
+      vouchButton={
+        <VouchButton vouched={false} round putLabel={t("home.recommend")} titleName={title.name} onPut={noop} onEditNote={noop} onChangeGroups={noop} onTakeBack={noop} />
+      }
       now={NOW}
     />
   );

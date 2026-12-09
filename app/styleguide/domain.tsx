@@ -19,6 +19,7 @@ import { TitleSearch } from "@/components/domain/title-search";
 import type { CommentData } from "@/components/domain/types";
 import { GroupPicker, VisibilityLine } from "@/components/domain/visibility-line";
 import { VouchButton } from "@/components/domain/vouch-button";
+import { ShareTitleButton } from "@/components/domain/share-title-button";
 import { WantToWatchToggle } from "@/components/domain/want-to-watch-toggle";
 import { WhereToWatchList, WhereToWatchSkeleton } from "@/components/domain/where-to-watch";
 import { Wordmark } from "@/components/domain/wordmark";
@@ -112,23 +113,25 @@ function VouchButtons() {
 }
 
 /** A live toggle for the specimens; the app's is wired to your Want to watch. */
-function SpecimenWantToWatch({ titleName, block, initial = false }: { titleName: string; block?: boolean; initial?: boolean }) {
+function SpecimenWantToWatch({ titleName, look = "card", initial = false }: { titleName: string; look?: "card" | "block"; initial?: boolean }) {
   const [on, setOn] = useState(initial);
-  return <WantToWatchToggle on={on} onToggle={() => setOn(!on)} titleName={titleName} block={block} />;
+  return <WantToWatchToggle on={on} onToggle={() => setOn(!on)} titleName={titleName} look={look} />;
 }
 
 function WantToWatchToggles() {
   return (
     <Component id="want-to-watch" title="Want to watch toggle" spec="4.2.17">
       <SpecimenGrid>
-        <Specimen label="Home card: quiet; the bookmark fills when it's on. Tap to toggle">
-          <SpecimenWantToWatch titleName={titles.nightFerry.name} />
-          <SpecimenWantToWatch titleName={titles.lowTide.name} initial />
+        <Specimen label="Home card: Add to watch list; filled cobalt with Check once it's on. Tap to toggle">
+          <div className="flex w-full max-w-title-page flex-col gap-3">
+            <SpecimenWantToWatch titleName={titles.nightFerry.name} />
+            <SpecimenWantToWatch titleName={titles.lowTide.name} initial />
+          </div>
         </Specimen>
         <Specimen label="Title page: the outline pill under Put in a good word">
           <div className="flex w-full max-w-title-page flex-col gap-3">
             <VouchButton vouched={false} block onPut={() => {}} onEditNote={() => {}} onChangeGroups={() => {}} onTakeBack={() => {}} />
-            <SpecimenWantToWatch titleName={titles.moth.name} block />
+            <SpecimenWantToWatch titleName={titles.moth.name} look="block" />
           </div>
         </Specimen>
       </SpecimenGrid>
@@ -238,7 +241,7 @@ function RecCards() {
       <Specimen label="Vouched-by row, with your own good word as “You”">
         <VouchedByRow goodWords={[{ person: viewer, at: NOW }, ...goodWords.nightFerry]} viewerId={viewer.id} />
       </Specimen>
-      <Specimen label="home: who, the poster (the link to the title page), Vouch too and Add to my want to watch, the title, the note as the first comment, the latest comment, and Add a comment. No title data. The card isn't a link; it's an article named by its first line" wide>
+      <Specimen label="home: who and when, the poster (the link to the title page) with Share on it, Add to watch list and Recommend this, the note led by its author's avatar, then Comments from friends with View all, the latest comment, and your Add a comment. No title data. The card isn't a link; it's an article named by its first line" wide>
         <div className="w-full max-w-reading">
           <RecCardHome
             card={{
@@ -246,22 +249,30 @@ function RecCards() {
               goodWords: goodWords.nightFerry,
               isNew: true,
               comments: { count: 12, unseen: true },
-              latestComment: { authorName: people.tess.name, text: "the lighthouse bit got me", commentId: "c1", conversation: { kind: "group", groupId: groups.college.id } },
+              latestComment: {
+                authorName: people.tess.name,
+                authorId: people.tess.id,
+                text: "the lighthouse bit got me",
+                commentId: "c1",
+                conversation: { kind: "group", groupId: groups.college.id },
+              },
             }}
-            viewerId={viewer.id}
+            viewer={viewer}
             href="#rec-card"
             conversationHref="#rec-card"
-            vouchButton={<VouchButton vouched={false} putLabel={t("vouch.vouchToo")} titleName={titles.nightFerry.name} {...handlers} />}
+            vouchButton={<VouchButton vouched={false} round putLabel={t("home.recommend")} titleName={titles.nightFerry.name} {...handlers} />}
             wantToWatchButton={<SpecimenWantToWatch titleName={titles.nightFerry.name} />}
+            shareButton={<ShareTitleButton title={titles.nightFerry} />}
             now={NOW}
           />
           <RecCardHome
             card={{ title: titles.lowTide, goodWords: [{ person: viewer, at: NOW }, { person: people.bea, note: "comfort rewatch, every time", at: NOW }] }}
-            viewerId={viewer.id}
+            viewer={viewer}
             href="#rec-card"
             conversationHref="#rec-card"
             group={groups.college}
-            vouchButton={<VouchButton vouched {...handlers} />}
+            vouchButton={<VouchButton vouched round {...handlers} />}
+            shareButton={<ShareTitleButton title={titles.lowTide} />}
             now={NOW}
           />
         </div>

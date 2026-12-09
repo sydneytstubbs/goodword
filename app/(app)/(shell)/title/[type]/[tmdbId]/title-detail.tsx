@@ -74,7 +74,7 @@ export function TitleDetail({
           withFriends={friends !== null}
         />
       }
-      wantToWatchButton={mine === null && <WantToWatchButton title={title} block />}
+      wantToWatchButton={mine === null && <WantToWatchButton title={title} look="block" />}
       overview={overview}
       people={
         <TitleGoodWords

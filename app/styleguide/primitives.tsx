@@ -26,13 +26,14 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { groups, members, people } from "./fixtures";
 import { Component, Frame, Note, Section, Specimen, SpecimenGrid } from "./parts";
 
-const VARIANTS: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "danger"];
+const VARIANTS: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "danger", "wash"];
 const LABELS: Record<ButtonVariant, string> = {
   primary: "Put in a good word",
   secondary: "Copy link",
   outline: "Edit profile",
   ghost: "Cancel",
   danger: "Leave group",
+  wash: "Your good word",
 };
 const SIZES: ButtonSize[] = ["lg", "md", "sm"];
 
@@ -70,6 +71,16 @@ function Buttons() {
             </Button>
             <Button variant="outline" size="lg" shape="pill" icon="wantToWatch" fullWidth>
               Add to my want to watch
+            </Button>
+          </div>
+        </Specimen>
+        <Specimen label="round: a Home card's two actions, side by side, in sentence case">
+          <div className="flex w-full max-w-title-page gap-3 *:min-w-0 *:flex-1">
+            <Button variant="secondary" shape="round" icon="add" fullWidth>
+              Add to watch list
+            </Button>
+            <Button variant="secondary" shape="round" icon="add" fullWidth>
+              Recommend this
             </Button>
           </div>
         </Specimen>

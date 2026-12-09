@@ -123,7 +123,10 @@ test.describe("Home", () => {
     await expect(ferry).not.toContainText("the ferry scene");
     await expect(ferry.getByRole("link", { name: "See all 2 good words" })).toBeVisible();
     await expect(ferry.getByRole("link", { name: /Add a comment/ })).toBeVisible();
-    await expect(ferry.getByRole("button", { name: "Vouch too The Night Ferry" })).toBeVisible();
+    await expect(ferry.getByRole("button", { name: "Recommend this The Night Ferry" })).toBeVisible();
+    // Option C (PRD v1.9.0): Share on the poster, Add to watch list beside Recommend this, and no title name under the poster.
+    await expect(ferry.getByRole("button", { name: "Share The Night Ferry" })).toBeVisible();
+    await expect(ferry.getByRole("button", { name: /Add to watch list/ })).toBeVisible();
 
     // Reached only through College crew: the group's chip, with the groups flag on (F16.7).
     const lowTide = main.getByRole("article", { name: "Jonah vouched for Low Tide Club" });
@@ -147,10 +150,10 @@ test.describe("Home", () => {
     await expect(page.getByRole("link", { name: "Home", exact: true }).filter({ visible: true }).first()).toHaveAttribute("aria-current", "page");
   });
 
-  test("Vouch too opens the confirm sheet with the title chosen, and names you on the card", async ({ browser }) => {
+  test("Recommend this opens the confirm sheet with the title chosen, and names you on the card", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/home");
     const main = page.getByRole("main");
-    await main.getByRole("button", { name: "Vouch too The Night Ferry" }).click();
+    await main.getByRole("button", { name: "Recommend this The Night Ferry" }).click();
     const sheet = page.getByRole("dialog");
     await expect(sheet).toContainText("The Night Ferry");
     await sheet.getByRole("button", { name: "Put in a good word" }).click();

@@ -150,7 +150,7 @@ export function TabBar({
             type="button"
             onClick={onAdd}
             aria-label={t("nav.add")}
-            className="grid size-11 place-items-center rounded-pill bg-action text-on-action shadow-md transition duration-fast ease-standard hover:bg-action-hover active:bg-action-hover motion-ok:active:scale-98 fc-edge"
+            className="grid size-14 place-items-center rounded-pill bg-action text-on-action shadow-md transition duration-fast ease-standard hover:bg-action-hover active:bg-action-hover motion-ok:active:scale-98 fc-edge"
           >
             <Icon name="add" size={24} />
           </button>

@@ -6,6 +6,7 @@ import { FilterBar, type FilterChange } from "@/components/domain/filter-bar";
 import { FriendLinkCard } from "@/components/domain/friend-link-card";
 import { ImportRollupLine, RecCardHome } from "@/components/domain/rec-card";
 import type { Group, ListCard, MyGoodWord, Service } from "@/components/domain/types";
+import { ShareTitleButton } from "@/components/domain/share-title-button";
 import { VouchButton } from "@/components/domain/vouch-button";
 import type { SwitcherGroup } from "@/components/domain/group-switcher";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,18 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { conversationHref as groupConversationHref, wordConversationHref } from "@/lib/conversations/paths";
 import { track } from "@/lib/events/client";
 import { groupsEnabled } from "@/lib/flags";
-import { clearFilters, filterList, filtersToQuery, genreCounts, isFiltered, PAGE_SIZE, parseFilters, serviceCounts } from "@/lib/good-words/filters";
+import {
+  clearFilters,
+  filterList,
+  filtersToQuery,
+  genreCounts,
+  hasViewerCards,
+  isFiltered,
+  PAGE_SIZE,
+  parseFilters,
+  peopleCounts,
+  serviceCounts,
+} from "@/lib/good-words/filters";
 import type { ImportRollup } from "@/lib/good-words/queries";
 import { applyOverlays } from "@/lib/good-words/list";
 import { t } from "@/lib/messages";
@@ -21,7 +33,7 @@ import { useAdd } from "../add";
 import { useGoodWords } from "../good-words";
 import { WantToWatchButton } from "../want-to-watch";
 import { ListBar } from "../list/list-bar";
-import { ListMilestone, NoResults, useStuck } from "../list/list-cards";
+import { ListMilestone, NoResults } from "../list/list-cards";
 import { LiveList } from "../list/live-list";
 
 // Home (PRD F16.3, DS 5.19): what your friends are vouching for, one card
@@ -120,7 +132,7 @@ function interleave(cards: ListCard[], rollups: ImportRollup[]): Item[] {
   return items;
 }
 
-/** One Home card with its own vouch button (DS 4.2.2 home). */
+/** One Home card with its own actions (DS 4.2.2 home, v3.9.0). */
 function HomeCard({ card, serverMine, group, eager }: { card: ListCard; serverMine: MyGoodWord | null; group?: Group; eager?: boolean }) {
   const { viewer, friends, mineFor, takeBack } = useGoodWords();
   const { openAdd, openEditNote, openChangeGroups } = useAdd();
@@ -138,7 +150,7 @@ function HomeCard({ card, serverMine, group, eager }: { card: ListCard; serverMi
   return (
     <RecCardHome
       card={card}
-      viewerId={viewer.id}
+      viewer={viewer}
       href={titleHref}
       conversationHref={hrefFor(false)}
       composeHref={hrefFor(true)}
@@ -147,9 +159,8 @@ function HomeCard({ card, serverMine, group, eager }: { card: ListCard; serverMi
       vouchButton={
         <VouchButton
           vouched={mine !== null}
-          size="md"
-          emphasis="secondary"
-          putLabel={t("vouch.vouchToo")}
+          round
+          putLabel={t("home.recommend")}
           titleName={title.name}
           onPut={() => openAdd({ title, entryPoint: "home_card" })}
           onEditNote={() => mine && openEditNote(title, mine)}
@@ -158,7 +169,9 @@ function HomeCard({ card, serverMine, group, eager }: { card: ListCard; serverMi
           withFriends={friends !== null}
         />
       }
-      wantToWatchButton={mine === null && <WantToWatchButton title={title} />}
+      // Hidden once you've recommended it (PRD F17).
+      wantToWatchButton={mine === null && <WantToWatchButton title={title} look="card" />}
+      shareButton={<ShareTitleButton title={title} />}
     />
   );
 }
@@ -192,7 +205,10 @@ export function HomeScreen({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   // Home has no sort: always newest first (DS 5.19).
-  const filters = useMemo(() => ({ ...parseFilters(searchParams), sort: "newest" as const, myServices }), [searchParams, myServices]);
+  const filters = useMemo(
+    () => ({ ...parseFilters(searchParams), sort: "newest" as const, myServices, viewerId: viewer.id }),
+    [searchParams, myServices, viewer.id],
+  );
   const filtered = isFiltered(filters);
 
   const cards = applyOverlays(serverCards, overlays, { kind: "home" }, viewer);
@@ -229,7 +245,6 @@ export function HomeScreen({
   );
 
   const caughtUpRef = useCaughtUpEvent(fresh.length, pages);
-  const { ref: stuckRef, stuck } = useStuck();
   const groupOf = new Map(myGroups.map((g) => [g.id, g]));
 
   const onChange: FilterChange = (next, history) => {
@@ -303,17 +318,19 @@ export function HomeScreen({
     <>
       {bar}
       <ListMilestone />
-      <div ref={stuckRef} aria-hidden="true" className="-mb-6 h-px" />
+      {/* The hairline under the bar always shows on Home: the cards run edge to edge right under it (v3.9.0). */}
       <FilterBar
         filters={filters}
-        stuck={stuck}
+        stuck
         sortable={false}
         resultLabel={t("list.goodWords", { count: shown.length })}
         onChange={onChange}
         options={{
           services: serviceCounts(cards, services, filters),
           genres: genreCounts(cards, filters),
+          people: peopleCounts(cards, filters),
           hasMyServices: myServices.length > 0,
+          canHideMine: hasViewerCards(cards, viewer.id),
         }}
       />
       {shown.length === 0 && filtered ? (
@@ -324,7 +341,8 @@ export function HomeScreen({
           onClear={() => onChange(clearFilters(filters), "replace")}
         />
       ) : (
-        <div className="flex flex-col">
+        // Flush under the filter bar: the cards start right at its hairline.
+        <div className="-mt-6 flex flex-col">
           {!nothingNew && (
             <section aria-label={t("home.newCards")}>
               <ul className="flex flex-col">{renderItems(interleave(fresh, freshLines), true)}</ul>
