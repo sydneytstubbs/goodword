@@ -261,6 +261,7 @@ Tokens are identical in both modes. Only these rules change. Neither mode uses r
   /* ---------- Layout ---------- */
   --width-reading: 65ch;
   --width-detail: 720px;
+  --width-title-page: 480px;
   --width-content: 1040px;
   --width-marketing: 1200px;
 
@@ -392,7 +393,7 @@ Computed with the WCAG 2.x relative luminance formula. `/styleguide` must recomp
 | `xl` | 1440 and up | 12 | auto (centered) | 24px | 5 columns, capped at `--width-content` |
 
 - Design baseline is 390px wide. Verify at 360, 390, 768, 1024, and 1440.
-- Content widths: detail screens `--width-detail`, lists `--width-content`, paragraphs `--width-reading`.
+- Content widths: detail screens `--width-detail`, the title page `--width-title-page` (480px, v3.6.0), lists `--width-content`, paragraphs `--width-reading`.
 
 #### 3.3.3 Layout rules
 - Left-align by default. Center only short, single-purpose blocks (empty states, dialogs).
