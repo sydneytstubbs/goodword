@@ -28,7 +28,7 @@ import type { Group, Service } from "./types";
 
 export type Counted<T> = T & { count: number };
 
-/** How the URL changes: the segmented control pushes a history entry; everything else replaces (PRD 6.3). */
+/** How the URL changes: the type filter pushes a history entry; everything else replaces (PRD 6.3). */
 export type FilterChange = (next: Filters, history: "push" | "replace") => void;
 
 export type FilterOptions = {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { Wordmark } from "@/components/domain/wordmark";
+import { StandalonePage } from "@/components/domain/standalone-page";
 import { Avatar } from "@/components/ui/avatar";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -27,8 +27,7 @@ export default async function JoinPage({ params, searchParams }: PageProps<"/joi
   if (preview.status !== "active") {
     const expired = preview.status === "expired";
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-reading flex-col gap-8 px-4 py-12 md:justify-center">
-        <Wordmark />
+      <StandalonePage>
         <h1 className="sr-only">{expired ? t("join.expiredTitle") : t("join.invalidTitle")}</h1>
         <EmptyState
           headingLevel={2}
@@ -40,7 +39,7 @@ export default async function JoinPage({ params, searchParams }: PageProps<"/joi
             </ButtonLink>
           }
         />
-      </main>
+      </StandalonePage>
     );
   }
 
@@ -73,8 +72,7 @@ export default async function JoinPage({ params, searchParams }: PageProps<"/joi
             : null;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-reading flex-col gap-8 px-4 py-12 md:justify-center">
-      <Wordmark />
+    <StandalonePage>
       <div className="flex flex-col gap-4">
         <Avatar person={preview.inviter} size={56} decorative />
         <h1 className="text-display-m text-default break-words">
@@ -104,6 +102,6 @@ export default async function JoinPage({ params, searchParams }: PageProps<"/joi
           {t("join.learnMore")}
         </TextLink>
       </div>
-    </main>
+    </StandalonePage>
   );
 }

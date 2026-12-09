@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Wordmark } from "@/components/domain/wordmark";
+import { StandalonePage } from "@/components/domain/standalone-page";
 import { safeNext } from "@/lib/auth/paths";
 import { requireUser } from "@/lib/auth/session";
 import { t } from "@/lib/messages";
@@ -19,10 +19,9 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
   const initialName = (meta.full_name ?? meta.name ?? "").trim().slice(0, 30);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-reading flex-col gap-8 px-4 py-12 md:justify-center">
-      <Wordmark />
+    <StandalonePage>
       <h1 className="text-display-m text-default">{t("auth.welcome.title")}</h1>
       <WelcomeForm next={next} initialName={initialName} />
-    </main>
+    </StandalonePage>
   );
 }

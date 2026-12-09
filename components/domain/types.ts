@@ -1,3 +1,4 @@
+import type { WordConversationPreview } from "@/lib/conversations/types";
 import type { GenreAccent } from "@/lib/genre-accent";
 import type { Person } from "../ui/avatar";
 import type { Group } from "../ui/chip";
@@ -36,6 +37,9 @@ export type GoodWord = {
   /** Title detail, your own: shared with your friends too (PRD F16.2). */
   friends?: boolean;
 };
+
+/** A good word on the title page (PRD F16.4): its id, and its conversation when it's shared with friends (F16.5). */
+export type TitlePageGoodWord = GoodWord & { goodWordId: string; conversation?: WordConversationPreview };
 
 /** A comment body: text with mention tokens, stored by user id (DS 4.2.11). */
 export type CommentSegment = { kind: "text"; text: string } | { kind: "mention"; userId: string; name: string };

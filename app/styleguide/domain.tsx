@@ -135,40 +135,13 @@ function RecCards() {
           <RecCardRow title={titles.moth} goodWords={[]} href="#rec-card" viewerId={viewer.id} trailing={<VouchButton vouched={false} titleName={titles.moth.name} {...handlers} />} />
         </div>
       </Specimen>
-      <Specimen label="detail: the hero poster, the title, the block vouch button, and the overview with More; each good word with your groups it's in; then Where to watch and Details, collapsed (title-l is its h1; shown lower here)" wide>
-        <Frame>
-          {/* No padding: the hero poster runs to the frame's edges, as on the page. */}
-          <div className="pb-5 md:pb-8">
-            <RecCardDetail
-              title={titles.nightFerry}
-              goodWords={[
-                { person: viewer, note: "the lighthouse episode", at: NOW, groups: [] },
-                ...goodWords.nightFerry.map((g, i) => ({ ...g, groups: i === 0 ? [groups.college, groups.girls] : [groups.college] })),
-              ]}
-              viewerId={viewer.id}
-              headingLevel={4}
-              now={NOW}
-              whereToWatch={<WhereToWatchList providers={providers} headingLevel={5} />}
-              vouchButton={<VouchButton vouched block {...handlers} />}
-              overview={
-                <p className="max-w-reading text-body text-default">
-                  A night ferry crosses the same stretch of water every evening, and its six regulars start to notice that one of them is keeping a secret.
-                </p>
-              }
-            />
-          </div>
-        </Frame>
-      </Specimen>
       <Specimen label="detail, the title page: Back on the poster, how many people you know have it on their list, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch and Details, collapsed" wide>
         <Frame>
           {/* No padding: the hero poster runs to the frame's edges, as on the page. */}
           <div className="pb-5 md:pb-8">
             <RecCardDetail
               title={titles.nightFerry}
-              goodWords={[]}
-              viewerId={viewer.id}
               headingLevel={4}
-              now={NOW}
               whereToWatch={<WhereToWatchList providers={providers} headingLevel={5} />}
               knownCount={2}
               back={<TitleBack href="#rec-card" />}
@@ -179,7 +152,6 @@ function RecCards() {
                   viewerId={viewer.id}
                   headingLevel={5}
                   now={NOW}
-                  noGoodWords={t("titleDetail.noGoodWordsFriends")}
                   goodWords={[
                     {
                       goodWordId: "w-mine",

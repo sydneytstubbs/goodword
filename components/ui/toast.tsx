@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { prefersReducedMotion } from "@/lib/hooks";
 
@@ -87,8 +87,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  const value = useMemo(() => ({ showToast, dismissToast: remove, announce }), [showToast, remove, announce]);
+
   return (
-    <ToastContext.Provider value={{ showToast, dismissToast: remove, announce }}>
+    <ToastContext.Provider value={value}>
       {children}
       <div
         role="status"

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Wordmark } from "@/components/domain/wordmark";
+import { StandalonePage } from "@/components/domain/standalone-page";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { readUnsubscribeToken } from "@/lib/email/secrets";
@@ -16,8 +16,7 @@ export default async function UnsubscribePage({ searchParams }: PageProps<"/unsu
   const parsed = readUnsubscribeToken(raw);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-reading flex-col gap-8 px-4 py-12 md:justify-center">
-      <Wordmark />
+    <StandalonePage>
       {parsed ? (
         <UnsubscribeForm token={raw} pref={parsed.pref} />
       ) : (
@@ -35,6 +34,6 @@ export default async function UnsubscribePage({ searchParams }: PageProps<"/unsu
           />
         </>
       )}
-    </main>
+    </StandalonePage>
   );
 }

@@ -26,7 +26,7 @@ export default async function MyListPage({ searchParams }: PageProps<"/you">) {
   const { user, profile } = await requireOnboardedUser("/you");
   const [groups, list, unfinished] = await Promise.all([
     groupsEnabled ? listMyGroups(user.id) : [],
-    myList(user.id, profile.display_name, profile.region),
+    myList(profile.region),
     unfinishedImport(),
   ]);
   await recordEvent("list_viewed", { list: "mine", filters: filterKeys(await searchParams), new_count: 0 }, user.id);

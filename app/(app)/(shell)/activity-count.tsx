@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { activityCount } from "@/lib/conversations/actions";
 import { useBroadcast } from "@/lib/supabase/realtime";
 
@@ -44,5 +44,6 @@ export function ActivityCountProvider({
 
   useBroadcast(userId ? `activity:${userId}` : null, "activity", refresh);
 
-  return <ActivityCountContext.Provider value={{ count, refresh }}>{children}</ActivityCountContext.Provider>;
+  const value = useMemo(() => ({ count, refresh }), [count, refresh]);
+  return <ActivityCountContext.Provider value={value}>{children}</ActivityCountContext.Provider>;
 }

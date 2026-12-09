@@ -4,7 +4,7 @@ import { peopleTone, type PeopleTone } from "./people-color";
 
 export type GenreAccent = "clay" | "ochre" | "moss" | "plum";
 
-export const genreAccent: Record<string, GenreAccent> = {
+const genreAccent: Record<string, GenreAccent> = {
   // clay: heat and intensity
   Action: "clay",
   Adventure: "clay",

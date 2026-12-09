@@ -1,4 +1,4 @@
-import { Wordmark } from "@/components/domain/wordmark";
+import { StandalonePage } from "@/components/domain/standalone-page";
 import { Avatar } from "@/components/ui/avatar";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
@@ -24,8 +24,7 @@ export function FriendLanding({
   const action = t("friends.landingAction", { name: inviter.name });
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-reading flex-col gap-8 px-4 py-12 md:justify-center">
-      <Wordmark />
+    <StandalonePage>
       <div className="flex flex-col gap-4">
         <Avatar person={inviter} size={56} decorative />
         <h1 className="text-display-m text-default break-words">{t("friends.landingTitle", { name: inviter.name })}</h1>
@@ -52,6 +51,6 @@ export function FriendLanding({
           {t("join.learnMore")}
         </TextLink>
       </div>
-    </main>
+    </StandalonePage>
   );
 }

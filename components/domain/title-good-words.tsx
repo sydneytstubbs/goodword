@@ -10,8 +10,9 @@ import { t } from "@/lib/messages";
 import { Icon } from "../icon";
 import { Avatar, AvatarStack, type Person } from "../ui/avatar";
 import { UnreadDot } from "../ui/badge";
+import { PersonLink } from "./person-link";
 import { GoodWordGroups } from "./rec-card";
-import type { GoodWord, Title } from "./types";
+import type { Title, TitlePageGoodWord } from "./types";
 
 // From your friends, on the title page (PRD F16.4, DS 5.7, v3.6.0): every good
 // word you can see, yours first, then newest first, each with a Comment link
@@ -19,8 +20,6 @@ import type { GoodWord, Title } from "./types";
 // conversations that has comments, opening it. Nothing hints at good words or
 // conversations you can't see (F16.6 rule 4), and a spoiler never previews
 // (DS 4.2.12).
-
-export type TitlePageGoodWord = GoodWord & { goodWordId: string; conversation?: WordConversationPreview };
 
 type HeadingLevel = 2 | 3 | 4 | 5;
 
@@ -40,13 +39,7 @@ function GoodWordRow({ title, goodWord: g, viewerId, now }: { title: Title; good
           {mine ? (
             <span className="inline-flex min-h-target items-center text-body-strong text-default">{t("common.you")}</span>
           ) : (
-            // Their good words you can see (PRD F8).
-            <NextLink
-              href={`/people/${g.person.id}`}
-              className="inline-flex min-h-target items-center rounded-control text-body-strong text-default underline-offset-4 hover:underline"
-            >
-              {g.person.name}
-            </NextLink>
+            <PersonLink person={g.person} />
           )}
           <time dateTime={g.at.toISOString()} title={fullTime(g.at)} className="text-caption text-muted">
             {relativeTime(g.at, now)}
@@ -133,7 +126,6 @@ export function TitleGoodWords({
   title,
   goodWords,
   viewerId,
-  noGoodWords,
   headingLevel = 2,
   now,
 }: {
@@ -141,8 +133,6 @@ export function TitleGoodWords({
   /** Yours first, if you have one, then newest first. */
   goodWords: TitlePageGoodWord[];
   viewerId: string;
-  /** Shown when nobody you know has vouched for it. */
-  noGoodWords: string;
   /** From your friends; Good words and Conversations sit one level below. */
   headingLevel?: HeadingLevel;
   now?: Date;
@@ -168,7 +158,7 @@ export function TitleGoodWords({
         <Sub id={wordsId} className="text-heading text-default">
           {t("title.goodWordsHeading")}
         </Sub>
-        {others.length === 0 && <p className="pt-2 text-body text-muted">{noGoodWords}</p>}
+        {others.length === 0 && <p className="pt-2 text-body text-muted">{t("titleDetail.noGoodWordsFriends")}</p>}
         {goodWords.length > 0 && (
           <ul className="flex flex-col">
             {goodWords.map((g) => (

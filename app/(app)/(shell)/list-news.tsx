@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 // New since your last visit (PRD F5.5): how many new good words each group
 // has, for the group switcher's counts and the List tab's dot. "Last
@@ -21,8 +21,10 @@ export function useListNews(): ListNews {
 export function ListNewsProvider({ counts: serverCounts, children }: { counts: Record<string, number>; children: ReactNode }) {
   // Groups viewed since the server last counted. Fresh counts from the server start over.
   const [viewed, setViewed] = useState({ source: serverCounts, ids: new Set<string>() });
-  const ids = viewed.source === serverCounts ? viewed.ids : new Set<string>();
-  const counts = Object.fromEntries(Object.entries(serverCounts).map(([id, n]) => [id, ids.has(id) ? 0 : n]));
+  const counts = useMemo(() => {
+    const ids = viewed.source === serverCounts ? viewed.ids : new Set<string>();
+    return Object.fromEntries(Object.entries(serverCounts).map(([id, n]) => [id, ids.has(id) ? 0 : n]));
+  }, [viewed, serverCounts]);
 
   const markViewed = useCallback(
     (groupIds: string[]) => {
@@ -43,7 +45,8 @@ export function ListNewsProvider({ counts: serverCounts, children }: { counts: R
     [serverCounts],
   );
 
-  return <ListNewsContext.Provider value={{ counts, markViewed }}>{children}</ListNewsContext.Provider>;
+  const value = useMemo(() => ({ counts, markViewed }), [counts, markViewed]);
+  return <ListNewsContext.Provider value={value}>{children}</ListNewsContext.Provider>;
 }
 
 const VIEW_AFTER_MS = 10_000;

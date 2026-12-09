@@ -12,7 +12,7 @@ export const REGION_CODES = [
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
-export function regionName(code: string): string {
+function regionName(code: string): string {
   try {
     return regionNames.of(code) ?? code;
   } catch {

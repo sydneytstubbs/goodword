@@ -1,6 +1,5 @@
 "use client";
 
-import NextLink from "next/link";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { fullTime, relativeTime, relativeTimeLong } from "@/lib/format";
@@ -12,6 +11,7 @@ import { IconButton } from "../ui/icon-button";
 import { Menu } from "../ui/menu";
 import { Skeleton, SkeletonRegion } from "../ui/skeleton";
 import { Textarea } from "../ui/textarea";
+import { PersonLink } from "./person-link";
 import { SpoilerCover, SpoilerToggle } from "./spoiler-cover";
 import type { CommentData, CommentSegment, Person } from "./types";
 
@@ -206,14 +206,8 @@ export function Comment({
             {isAuthor ? (
               <span className="text-body-strong text-default">{comment.author.name}</span>
             ) : (
-              // Their good words in groups you share (PRD F8). Padding makes the
-              // 44px target; the negative margin keeps the header row's height.
-              <NextLink
-                href={`/people/${comment.author.id}`}
-                className="-my-2.5 inline-flex min-h-target items-center rounded-control text-body-strong text-default underline-offset-4 hover:underline"
-              >
-                {comment.author.name}
-              </NextLink>
+              // The negative margin keeps the header row's height around the 44px target.
+              <PersonLink person={comment.author} className="-my-2.5" />
             )}
             <time dateTime={comment.at.toISOString()} title={fullTime(comment.at)} className="text-caption text-muted">
               {time}

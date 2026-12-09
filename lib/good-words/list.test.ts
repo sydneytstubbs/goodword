@@ -1,51 +1,28 @@
 import { describe, expect, it } from "vitest";
 import type { MyGoodWord, Title } from "@/components/domain/types";
 import { audienceNames } from "@/lib/format";
-import { applyOverlays, cardsFromCardRows, cardsFromRows, type VouchRow } from "./list";
+import { applyOverlays, cardsFromCardRows } from "./list";
 
 const ferry: Title = { id: "tv-101", type: "tv", tmdbId: 101, name: "The Night Ferry", year: 2024, genres: ["Drama"], accent: "plum" };
 const moth: Title = { id: "movie-202", type: "movie", tmdbId: 202, name: "Moth Season", genres: ["Horror"], accent: "clay" };
 const heist: Title = { id: "movie-303", type: "movie", tmdbId: 303, name: "Grandma's Heist", genres: ["Comedy"], accent: "ochre" };
 
 const priya = { id: "priya", name: "Priya" };
-const row = (title: Title, userId: string, name: string, at: string, note: string | null = null): VouchRow => ({
-  title,
-  userId,
-  name,
-  note,
-  at,
-});
+type Vouch = [title: Title, userId: string, name: string, at: string, note?: string];
 
-describe("cardsFromRows", () => {
-  it("makes one card per title with a growing vouched-by row, newest first", () => {
-    const cards = cardsFromRows([
-      row(ferry, "jonah", "Jonah", "2026-09-20T10:00:00Z", "the ferry scene"),
-      row(moth, "tess", "Tess", "2026-09-25T10:00:00Z"),
-      row(ferry, "priya", "Priya", "2026-09-28T10:00:00Z", "ep 3 is where it gets you"),
-    ]);
-    expect(cards.map((c) => c.title.name)).toEqual(["The Night Ferry", "Moth Season"]);
-    expect(cards[0].goodWords.map((g) => g.person.name)).toEqual(["Priya", "Jonah"]);
-    expect(cards[0].goodWords[0].note).toBe("ep 3 is where it gets you");
-  });
-
-  it("lists each person once across groups, at their most recent share (All groups)", () => {
-    const cards = cardsFromRows([
-      row(ferry, "priya", "Priya", "2026-09-20T10:00:00Z", "ep 3"),
-      row(ferry, "priya", "Priya", "2026-09-27T10:00:00Z", "ep 3"),
-      row(ferry, "jonah", "Jonah", "2026-09-22T10:00:00Z"),
-    ]);
-    expect(cards).toHaveLength(1);
-    expect(cards[0].goodWords.map((g) => [g.person.name, g.at.toISOString()])).toEqual([
-      ["Priya", "2026-09-27T10:00:00.000Z"],
-      ["Jonah", "2026-09-22T10:00:00.000Z"],
-    ]);
-  });
-
-  it("leaves out empty notes", () => {
-    const [card] = cardsFromRows([row(moth, "tess", "Tess", "2026-09-25T10:00:00Z", null)]);
-    expect(card.goodWords[0]).not.toHaveProperty("note");
-  });
-});
+/** Cards from good words, one card per title, as title_cards would return them. */
+function cardsOf(...vouches: Vouch[]) {
+  const titles = [...new Map(vouches.map(([title]) => [title.id, title])).values()];
+  return cardsFromCardRows(
+    titles.map((title) => ({
+      title,
+      vouchers: vouches.filter(([t]) => t.id === title.id).map(([, user_id, name, at, note]) => ({ user_id, name, at, note: note ?? null })),
+      isNew: false,
+      groupIds: null,
+      friends: null,
+    })),
+  );
+}
 
 describe("cardsFromCardRows (title_cards, PRD F16.11)", () => {
   const card = (title: Title, vouchers: Array<[string, string, string, string | null]>, extra: { isNew?: boolean; groupIds?: string[]; friends?: boolean } = {}) => ({
@@ -90,10 +67,10 @@ const mine = (groupIds: string[], note = "", createdAt = "2026-09-29T09:00:00Z")
 });
 
 describe("applyOverlays", () => {
-  const list = cardsFromRows([
-    row(ferry, "jonah", "Jonah", "2026-09-20T10:00:00Z", "the ferry scene"),
-    row(heist, "tess", "Tess", "2026-09-26T10:00:00Z"),
-  ]);
+  const list = cardsOf(
+    [ferry, "jonah", "Jonah", "2026-09-20T10:00:00Z", "the ferry scene"],
+    [heist, "tess", "Tess", "2026-09-26T10:00:00Z"],
+  );
 
   it("puts a new card at the top of each list it's shared into", () => {
     const cards = applyOverlays(list, [{ title: moth, mine: mine(["crew"], "so creepy") }], { kind: "group", groupId: "crew" }, priya);
@@ -114,7 +91,7 @@ describe("applyOverlays", () => {
   });
 
   it("takes a card off when your good word was the only one on it", () => {
-    const withMine = cardsFromRows([row(moth, "priya", "Priya", "2026-09-29T09:00:00Z")]);
+    const withMine = cardsOf([moth, "priya", "Priya", "2026-09-29T09:00:00Z"]);
     expect(applyOverlays(withMine, [{ title: moth, mine: null }], { kind: "mine" }, priya)).toEqual([]);
   });
 
@@ -137,11 +114,11 @@ describe("applyOverlays", () => {
   });
 
   it("updates an edited note in place without moving the card", () => {
-    const withMine = cardsFromRows([
-      row(ferry, "priya", "Priya", "2026-09-20T10:00:00Z", "old"),
-      row(heist, "tess", "Tess", "2026-09-26T10:00:00Z"),
-    ]);
-    const edited = { ...mine(["crew"], "new", "2026-09-20T10:00:00Z") };
+    const withMine = cardsOf(
+      [ferry, "priya", "Priya", "2026-09-20T10:00:00Z", "old"],
+      [heist, "tess", "Tess", "2026-09-26T10:00:00Z"],
+    );
+    const edited = mine(["crew"], "new", "2026-09-20T10:00:00Z");
     const cards = applyOverlays(withMine, [{ title: ferry, mine: edited }], { kind: "group", groupId: "crew" }, priya);
     expect(cards.map((c) => c.title.name)).toEqual(["Grandma's Heist", "The Night Ferry"]);
     expect(cards[1].goodWords[0].note).toBe("new");
@@ -159,10 +136,10 @@ describe("audienceNames", () => {
 
 describe("applyOverlays on Home (PRD F16.3)", () => {
   const viewer = { id: "priya", name: "Priya" };
-  const home = cardsFromRows([
-    row(ferry, "jonah", "Jonah", "2026-09-28T10:00:00Z", "the ferry scene"),
-    row(moth, "tess", "Tess", "2026-09-20T10:00:00Z"),
-  ]);
+  const home = cardsOf(
+    [ferry, "jonah", "Jonah", "2026-09-28T10:00:00Z", "the ferry scene"],
+    [moth, "tess", "Tess", "2026-09-20T10:00:00Z"],
+  );
 
   it("names you on a card someone else made, without moving it", () => {
     const [first, second] = applyOverlays(home, [{ title: moth, mine: mine([], "", "2026-09-30T10:00:00Z") }], { kind: "home" }, viewer);

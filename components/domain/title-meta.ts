@@ -13,7 +13,7 @@ export function titleMeta(title: Pick<Title, "type" | "year" | "runtime" | "seas
 }
 
 /** Names on a vouched-by row. Your own good word is listed as "You", first. */
-export function vouchNames(goodWords: GoodWord[], viewerId?: string): string[] {
+function vouchNames(goodWords: GoodWord[], viewerId?: string): string[] {
   const mine = goodWords.filter((g) => g.person.id === viewerId).map(() => t("common.you"));
   const others = goodWords.filter((g) => g.person.id !== viewerId).map((g) => g.person.name);
   return [...mine, ...others];

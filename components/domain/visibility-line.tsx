@@ -18,7 +18,7 @@ export type GroupWithCount = Group & { memberCount: number };
 /** Friends as an audience: whether they're picked, and whether you have any. Absent without the flag. */
 export type FriendsPick = { on: boolean; count: number };
 
-export function visibilityText(groups: GroupWithCount[], peopleCount: number, friends?: FriendsPick): string {
+function visibilityText(groups: GroupWithCount[], peopleCount: number, friends?: FriendsPick): string {
   if (friends?.on) {
     if (groups.length === 0) return friends.count > 0 ? t("visibility.friends") : t("visibility.friendsNone");
     if (groups.length === 1) return t("visibility.friendsAndGroup", { group: groups[0].name });

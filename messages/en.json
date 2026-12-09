@@ -109,7 +109,6 @@
     "errorBody": "Good Word is having a moment. Try again in a minute.",
     "notFoundTitle": "We couldn't find that title",
     "notFoundBody": "The link may be broken, or the title was removed. Try searching for it with Add.",
-    "noGoodWords": "None of your groups have vouched for this yet.",
     "noGoodWordsFriends": "Nobody you know has vouched for this yet."
   },
   "vouch": {

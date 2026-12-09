@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Title } from "@/components/domain/types";
 import { activitySection, collapseActivity, unreadCount, type ActivityRecord } from "./activity";
-import { decodeBody, encodeBody, mentionedIds, plainText, trimSegments } from "./body";
+import { decodeBody, encodeBody, plainText, trimSegments } from "./body";
 
 const priya = { id: "11111111-1111-4111-8111-111111111111", name: "Priya" };
 const jonah = { id: "22222222-2222-4222-8222-222222222222", name: "Jonah" };
@@ -42,7 +42,6 @@ describe("comment bodies", () => {
       { kind: "text", text: "   " },
     ]);
     expect(plainText(segments)).toBe("line one\nline two @Tess @Tess");
-    expect(mentionedIds(segments)).toEqual([tess.id]);
   });
 });
 

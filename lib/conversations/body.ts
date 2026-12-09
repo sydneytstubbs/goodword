@@ -52,8 +52,3 @@ export function trimSegments(segments: CommentSegment[]): CommentSegment[] {
   if (last?.kind === "text") last.text = last.text.replace(/\s+$/, "");
   return out.filter((s) => s.kind === "mention" || s.text.length > 0);
 }
-
-/** The ids of the people a comment mentions, once each. */
-export function mentionedIds(segments: CommentSegment[]): string[] {
-  return [...new Set(segments.flatMap((s) => (s.kind === "mention" ? [s.userId] : [])))];
-}

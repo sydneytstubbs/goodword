@@ -325,7 +325,7 @@ function Browsing() {
           />
         </Specimen>
       </SpecimenGrid>
-      <Note>In the app, every filter lives in the URL: the segmented control adds a history entry, chips and sort replace it (PRD 6.3).</Note>
+      <Note>In the app, every filter lives in the URL: the type filter adds a history entry, everything else replaces it (PRD 6.3).</Note>
     </Component>
   );
 }

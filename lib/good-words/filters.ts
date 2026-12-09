@@ -170,7 +170,7 @@ export function noResultsSubject(
 
 const disjunction = new Intl.ListFormat("en", { style: "long", type: "disjunction" });
 
-export function orList(names: string[]): string {
+function orList(names: string[]): string {
   return disjunction.format(names);
 }
 

@@ -25,7 +25,7 @@ const MAX_SUGGESTIONS = 6;
 export type ComposerSend = { body: CommentSegment[]; spoiler: boolean };
 
 /** Prefix matches on the first name first, then contains (4.2.11). */
-export function matchMembers(members: Person[], query: string): Person[] {
+function matchMembers(members: Person[], query: string): Person[] {
   const q = query.toLocaleLowerCase("en");
   const prefix = members.filter((m) => m.name.toLocaleLowerCase("en").startsWith(q));
   const contains = members.filter((m) => !prefix.includes(m) && m.name.toLocaleLowerCase("en").includes(q));

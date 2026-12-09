@@ -166,7 +166,7 @@ test.describe("choosing", () => {
     await expect(cards(page)).toHaveCount(1);
     await expect(bar.getByRole("button", { name: "Comedy" })).toHaveAttribute("aria-pressed", "true");
 
-    // Chips replace the entry; the segmented control pushed one, so Back undoes Movies and everything after.
+    // Other filters replace the entry; the type filter pushed one, so Back undoes Movies and everything after.
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/list/${crew}$`));
     await expect(cards(page)).toHaveCount(4);

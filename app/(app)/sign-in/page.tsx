@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
-import { Wordmark } from "@/components/domain/wordmark";
+import { StandalonePage } from "@/components/domain/standalone-page";
 import { Icon } from "@/components/icon";
 import { safeNext } from "@/lib/auth/paths";
 import { readSignInRequest } from "@/lib/auth/signin-request";
@@ -22,8 +22,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const previous = expired ? await readSignInRequest() : null;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-reading flex-col gap-8 px-4 py-12 md:justify-center">
-      <Wordmark />
+    <StandalonePage>
       {joining && (
         <p className="flex items-center gap-2 text-label text-muted">
           <Icon name="group" size={20} />
@@ -49,6 +48,6 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
           )
         }
       />
-    </main>
+    </StandalonePage>
   );
 }

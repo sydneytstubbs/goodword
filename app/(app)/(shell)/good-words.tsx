@@ -342,28 +342,28 @@ export function GoodWordsProvider({
     [shown],
   );
 
-  return (
-    <GoodWordsContext.Provider
-      value={{
-        viewer,
-        groups,
-        friends,
-        myServices,
-        overlays: shown,
-        queued,
-        retryQueued,
-        removeQueued,
-        mineFor,
-        put,
-        editNote,
-        setGroups,
-        takeBack,
-        milestone,
-        showMilestone: setMilestone,
-        dismissMilestone: () => setMilestone(null),
-      }}
-    >
-      {children}
-    </GoodWordsContext.Provider>
+  const dismissMilestone = useCallback(() => setMilestone(null), []);
+  const value = useMemo(
+    () => ({
+      viewer,
+      groups,
+      friends,
+      myServices,
+      overlays: shown,
+      queued,
+      retryQueued,
+      removeQueued,
+      mineFor,
+      put,
+      editNote,
+      setGroups,
+      takeBack,
+      milestone,
+      showMilestone: setMilestone,
+      dismissMilestone,
+    }),
+    [viewer, groups, friends, myServices, shown, queued, retryQueued, removeQueued, mineFor, put, editNote, setGroups, takeBack, milestone, dismissMilestone],
   );
+
+  return <GoodWordsContext.Provider value={value}>{children}</GoodWordsContext.Provider>;
 }

@@ -3,19 +3,6 @@
 // for the first render and in the browser for optimistic updates.
 import type { GoodWord, MyGoodWord, Person, ListCard, Title } from "@/components/domain/types";
 
-/** One person's good word on one list: `at` is when it went on that list. */
-export type VouchRow = {
-  title: Title;
-  userId: string;
-  name: string;
-  note: string | null;
-  at: string;
-  /** My list only: the groups it's shared into. */
-  groupIds?: string[];
-  /** My list only: shared with your friends too (PRD F16.2). */
-  friends?: boolean;
-};
-
 const time = (iso: string) => new Date(iso).getTime();
 // Home's cards keep their own time: imports and your good word never move them (PRD F16.3).
 const latest = (card: ListCard) => card.latestAt?.getTime() ?? Math.max(0, ...card.goodWords.map((g) => g.at.getTime()));
@@ -24,28 +11,6 @@ function sortCards(cards: ListCard[]): ListCard[] {
   return cards
     .map((card) => ({ ...card, goodWords: [...card.goodWords].sort((a, b) => b.at.getTime() - a.at.getTime()) }))
     .sort((a, b) => latest(b) - latest(a) || a.title.name.localeCompare(b.title.name));
-}
-
-/**
- * One card per title, newest good word first. The same person on several
- * lists (All groups) appears once, at their most recent share (F5.2).
- */
-export function cardsFromRows(rows: VouchRow[]): ListCard[] {
-  const byTitle = new Map<string, { title: Title; people: Map<string, VouchRow>; groupIds?: string[]; friends?: boolean }>();
-  for (const row of rows) {
-    const entry = byTitle.get(row.title.id) ?? { title: row.title, people: new Map(), groupIds: row.groupIds, friends: row.friends };
-    const seen = entry.people.get(row.userId);
-    if (!seen || time(row.at) > time(seen.at)) entry.people.set(row.userId, row);
-    byTitle.set(row.title.id, entry);
-  }
-  return sortCards(
-    [...byTitle.values()].map(({ title, people, groupIds, friends }) => ({
-      title,
-      goodWords: [...people.values()].map((r) => goodWord({ id: r.userId, name: r.name }, r.note, r.at)),
-      ...(groupIds ? { groupIds } : {}),
-      ...(friends ? { friends } : {}),
-    })),
-  );
 }
 
 /** One row from title_cards (PRD F16.11): a title, who vouched, and what's new. */
@@ -62,7 +27,7 @@ export type CardRow = {
   latestAt?: string | null;
 };
 
-/** Cards from title_cards rows, in the same order and shape as cardsFromRows. */
+/** Cards from title_cards rows: newest card first, and on each card, newest good word first. */
 export function cardsFromCardRows(rows: CardRow[]): ListCard[] {
   return sortCards(
     rows.map((row) => ({

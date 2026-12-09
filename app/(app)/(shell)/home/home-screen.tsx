@@ -25,10 +25,10 @@ import { LiveList } from "../list/live-list";
 
 // Home (PRD F16.3, DS 5.19): what your friends are vouching for, one card
 // per title, newest first. Cards new since your last visit come first, then
-// "You're all caught up", then the 24 most recent earlier cards, always, so
-// Home keeps what's been said. More load 24 at a time, only on a tap, so Home
-// ends. Import roll-up lines sit between cards at their time. The order
-// never changes under you: new good words wait behind the live pill.
+// the 24 most recent earlier cards, always, so Home keeps what's been said.
+// More load 24 at a time, only on a tap, so Home ends. Import roll-up lines
+// sit between cards at their time. The order never changes under you: new
+// good words wait behind the live pill.
 
 const VIEW_AFTER_MS = 10_000;
 
@@ -72,7 +72,7 @@ function useMarkHomeViewed() {
   }, []);
 }
 
-/** home_caught_up (PRD 11.2): once the marker has been seen, sent on leaving with the pages tapped. */
+/** home_caught_up (PRD 11.2): once you've scrolled past what's new, sent on leaving with the pages tapped. */
 function useCaughtUpEvent(newCount: number, pages: number) {
   const ref = useRef<HTMLDivElement>(null);
   const state = useRef({ seen: false, newCount, pages });
@@ -236,12 +236,6 @@ export function HomeScreen({
     else window.history.replaceState(null, "", url);
   };
 
-  const putButton = (
-    <Button variant="primary" size="lg" icon="add" onClick={() => openAdd({ entryPoint: "empty_state" })}>
-      {t("vouch.put")}
-    </Button>
-  );
-
   const renderItems = (items: Item[], first = false) =>
     items.map((item, i) =>
       item.kind === "rollup" ? (
@@ -283,7 +277,17 @@ export function HomeScreen({
           </>
         ) : (
           <>
-            <EmptyState showList headingLevel={2} title={t("home.emptyStartTitle")} body={t("home.emptyStartBody")} action={putButton} />
+            <EmptyState
+              showList
+              headingLevel={2}
+              title={t("home.emptyStartTitle")}
+              body={t("home.emptyStartBody")}
+              action={
+                <Button variant="primary" size="lg" icon="add" onClick={() => openAdd({ entryPoint: "empty_state" })}>
+                  {t("vouch.put")}
+                </Button>
+              }
+            />
             {link && <FriendLinkCard me={viewer} link={link} shareVariant="secondary" />}
           </>
         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Poster } from "@/components/domain/poster";
 import { TitleSearch, type SearchAnnotations } from "@/components/domain/title-search";
@@ -367,8 +367,10 @@ export function AddProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  const value = useMemo(() => ({ openAdd, openEditNote, openChangeGroups }), [openAdd, openEditNote, openChangeGroups]);
+
   return (
-    <AddContext.Provider value={{ openAdd, openEditNote, openChangeGroups }}>
+    <AddContext.Provider value={value}>
       {children}
       <Sheet open={open} onClose={close} title={sheetTitle} footer={footer} tall>
         <ViewFocus viewKey={view.kind} open={open}>

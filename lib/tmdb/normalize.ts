@@ -49,7 +49,7 @@ function isType(v: unknown): v is TitleType {
 }
 
 /** One multi-search result, or null for people, adult titles, and anything malformed. */
-export function searchResultToTitle(raw: Raw): Title | null {
+function searchResultToTitle(raw: Raw): Title | null {
   const type = raw.media_type;
   const tmdbId = num(raw.id);
   if (!isType(type) || !tmdbId || raw.adult === true) return null;

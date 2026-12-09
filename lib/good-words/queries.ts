@@ -1,8 +1,7 @@
 import "server-only";
-import type { CardConversation, GoodWord, GoodWordSource, Group, LatestComment, MyGoodWord, Person, Service, List, ListCard, Title, TitleType } from "@/components/domain/types";
+import type { CardConversation, GoodWordSource, Group, LatestComment, MyGoodWord, Person, Service, List, ListCard, Title, TitlePageGoodWord, TitleType } from "@/components/domain/types";
 import { decodeBody, plainText } from "@/lib/conversations/body";
 import { commentCounts, toComment, type CommentRow } from "@/lib/conversations/queries";
-import type { WordConversationPreview } from "@/lib/conversations/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getTitle } from "@/lib/titles/cache";
@@ -15,8 +14,6 @@ import { cardsFromCardRows, type CardRow } from "./list";
 // on a list the viewer is on, with only the viewer's groups (PRD 8).
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
-
-export const TITLE_COLUMNS = "id, tmdb_id, media_type, title, year, poster_path, genres, runtime_minutes, seasons, accent";
 
 type TitleRow = Omit<TitleRecord, "overview" | "original_title"> & { id: string };
 
@@ -48,7 +45,6 @@ async function withServices(cards: ListCard[], rowIds: Map<string, string>, regi
 
 type CardScope =
   | { kind: "group"; groupId: string }
-  | { kind: "groups" }
   | { kind: "mine" }
   | { kind: "person"; userId: string }
   | { kind: "home" };
@@ -101,14 +97,8 @@ async function listFor(scope: CardScope, commentGroupIds: string[], region: stri
 }
 
 /** A group's list: every title vouched for into it, one card per title (F5.1). */
-export async function groupList(groupId: string, _viewerId: string, region: string): Promise<List> {
+export async function groupList(groupId: string, region: string): Promise<List> {
   return listFor({ kind: "group", groupId }, [groupId], region);
-}
-
-/** All groups: every group you're in, one card per title, each person once (F5.2). */
-export async function allGroupsList(groupIds: string[], _viewerId: string, region: string): Promise<List> {
-  if (groupIds.length === 0) return { cards: [], services: [] };
-  return listFor({ kind: "groups" }, groupIds, region);
 }
 
 /** One import roll-up line on Home (PRD F16.3): only the good words you can see are counted. */
@@ -146,7 +136,7 @@ export async function homeList(viewerId: string, region: string): Promise<HomeDa
             .select("title_id, note, source, created_at, friends_shared_at, good_word_groups(group_id, shared_at)")
             .eq("user_id", viewerId)
             .in("title_id", titleRowIds)
-            .returns<Array<Omit<MineRow, "titles"> & { title_id: string }>>(),
+            .returns<Array<GoodWordRow & { title_id: string }>>(),
           // Others' good words shared with friends that you can see: each has a conversation (F16.5).
           supabase
             .from("good_words")
@@ -232,16 +222,17 @@ export async function personList(userId: string, sharedGroupIds: string[], regio
   return listFor({ kind: "person", userId }, sharedGroupIds, region);
 }
 
-type MineRow = {
+/** A good word's own columns, with the groups it's shared into. */
+type GoodWordRow = {
+  user_id: string;
   note: string | null;
   source: GoodWordSource;
   created_at: string;
   friends_shared_at: string | null;
-  titles: TitleRow;
   good_word_groups: Array<{ group_id: string; shared_at: string }>;
 };
 
-function toMine(row: Omit<MineRow, "titles">): MyGoodWord {
+function toMine(row: Omit<GoodWordRow, "user_id">): MyGoodWord {
   return {
     note: row.note ?? "",
     source: row.source,
@@ -253,7 +244,7 @@ function toMine(row: Omit<MineRow, "titles">): MyGoodWord {
 }
 
 /** My list: only your own good words, including ones in no group (F5.3). */
-export async function myList(_userId: string, _name: string, region: string): Promise<List> {
+export async function myList(region: string): Promise<List> {
   const { cards, rowIds } = await titleCards({ kind: "mine" });
   return withServices(cards, rowIds, region);
 }
@@ -282,18 +273,6 @@ export async function titleRowId(type: TitleType, tmdbId: number): Promise<strin
   return (await find()) ?? null;
 }
 
-type TitleGoodWordRow = {
-  user_id: string;
-  note: string | null;
-  source: GoodWordSource;
-  created_at: string;
-  friends_shared_at: string | null;
-  good_word_groups: Array<{ group_id: string; shared_at: string }>;
-};
-
-/** A good word on the title page (PRD F16.4): which one, and its conversation when it's shared with friends. */
-export type TitleGoodWord = GoodWord & { goodWordId: string; conversation?: WordConversationPreview };
-
 /**
  * The title page with friends (PRD F16.4, F16.6): every good word for a title
  * that the viewer may see, yours first, then newest first, each at the time
@@ -307,7 +286,7 @@ export async function titleGoodWordsWithFriends(
   viewer: Person,
   myGroups: Group[],
   friendIds: string[],
-): Promise<{ goodWords: TitleGoodWord[]; mine: MyGoodWord | null }> {
+): Promise<{ goodWords: TitlePageGoodWord[]; mine: MyGoodWord | null }> {
   const supabase = await createClient();
   const { data: title } = await supabase.from("titles").select("id").eq("media_type", type).eq("tmdb_id", tmdbId).maybeSingle();
   if (!title) return { goodWords: [], mine: null };
@@ -316,7 +295,7 @@ export async function titleGoodWordsWithFriends(
       .from("good_words")
       .select("id, user_id, note, source, created_at, friends_shared_at, good_word_groups(group_id, shared_at)")
       .eq("title_id", title.id)
-      .returns<Array<TitleGoodWordRow & { id: string }>>(),
+      .returns<Array<GoodWordRow & { id: string }>>(),
     supabase.rpc("title_word_conversations", { p_title: title.id }),
   ]);
   if (error) throw new Error(`title good words: ${error.code}`);
@@ -331,11 +310,11 @@ export async function titleGoodWordsWithFriends(
     ]),
   );
   // When it reached you: its newest share into one of your groups, or with friends if you're a friend.
-  const reached = (r: TitleGoodWordRow) =>
+  const reached = (r: GoodWordRow) =>
     [...r.good_word_groups.filter((g) => groupOf.has(g.group_id)).map((g) => g.shared_at), ...(r.friends_shared_at && friends.has(r.user_id) ? [r.friends_shared_at] : [])]
       .sort()
       .at(-1) ?? r.created_at;
-  const toGoodWord = (r: TitleGoodWordRow & { id: string }, person: Person, at: string): TitleGoodWord => {
+  const toGoodWord = (r: GoodWordRow & { id: string }, person: Person, at: string): TitlePageGoodWord => {
     const conversation = conversations.get(r.id);
     return {
       goodWordId: r.id,
@@ -384,7 +363,7 @@ export async function searchAnnotations(titles: Array<Pick<Title, "type" | "tmdb
     .select("title_id, user_id, note, source, created_at, friends_shared_at, good_word_groups(group_id, shared_at)")
     .in("title_id", [...keyOf.keys()])
     .order("created_at", { ascending: false })
-    .returns<Array<TitleGoodWordRow & { title_id: string }>>();
+    .returns<Array<GoodWordRow & { title_id: string }>>();
   const rows = data ?? [];
   const nameOf = await names(supabase, rows.filter((r) => r.user_id !== viewerId).map((r) => r.user_id));
   for (const row of rows) {

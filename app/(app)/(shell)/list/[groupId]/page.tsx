@@ -24,7 +24,7 @@ export default async function GroupListPage({ params, searchParams }: PageProps<
   const summary = groups.find((g) => g.id === groupId);
   if (!group || !summary) notFound();
   const [list, vouchedHere, friendPrompt] = await Promise.all([
-    groupList(groupId, user.id, profile.region),
+    groupList(groupId, profile.region),
     hasGoodWordIn(groupId, user.id),
     // Add the people here as friends (PRD F16.1).
     !group.me.friendPromptDismissedAt ? friendPromptPeople(groupId, user.id) : Promise.resolve([]),

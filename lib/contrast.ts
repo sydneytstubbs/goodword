@@ -27,7 +27,7 @@ export function parseColor(input: string): RGBA | null {
 }
 
 /** Composite a translucent color over an opaque background. */
-export function composite(fg: RGBA, bg: RGBA): RGBA {
+function composite(fg: RGBA, bg: RGBA): RGBA {
   const a = fg.a;
   return {
     r: fg.r * a + bg.r * (1 - a),
@@ -42,7 +42,7 @@ function channel(c: number): number {
   return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
 }
 
-export function luminance({ r, g, b }: RGBA): number {
+function luminance({ r, g, b }: RGBA): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 

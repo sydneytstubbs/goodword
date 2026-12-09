@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Comment, CommentList, NewCommentsDivider, NewCommentsPill } from "@/components/domain/comment";
 import { Composer, type ComposerSend } from "@/components/domain/composer";
 import { Poster } from "@/components/domain/poster";
@@ -134,9 +134,12 @@ export function Conversation({
   /** Title detail, with this conversation selected. */
   backHref: string;
 }) {
-  const key: ConversationKey =
-    place.kind === "group" ? { kind: "group", groupId: place.group.id, titleId } : { kind: "word", goodWordId: place.goodWordId, titleId };
-  const keyId = place.kind === "group" ? `${place.group.id}:${titleId}` : place.goodWordId;
+  const groupId = place.kind === "group" ? place.group.id : null;
+  const goodWordId = place.kind === "word" ? place.goodWordId : null;
+  const key = useMemo<ConversationKey>(
+    () => (groupId ? { kind: "group", groupId, titleId } : { kind: "word", goodWordId: goodWordId ?? "", titleId }),
+    [groupId, goodWordId, titleId],
+  );
   // Group owners, and a good word's author, can delete others' comments (F13, F16.5).
   const canModerate = place.kind === "group" ? place.viewerIsOwner : place.author.id === viewer.id;
   const placeName =
@@ -209,9 +212,7 @@ export function Conversation({
       .catch(() => {
         // Offline: it's marked next time.
       });
-    // The key is rebuilt each render; keyId names the conversation.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [latestAt, keyId, refreshActivity]);
+  }, [latestAt, key, refreshActivity]);
 
   // Spoilers revealed earlier this session stay revealed (DS 4.2.12).
   useEffect(() => {

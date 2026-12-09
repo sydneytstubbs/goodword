@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Wordmark } from "@/components/domain/wordmark";
+import { StandalonePage } from "@/components/domain/standalone-page";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { safeNext } from "@/lib/auth/paths";
@@ -20,8 +20,7 @@ export default async function CheckEmailPage({ searchParams }: PageProps<"/sign-
   if (!request) redirect(`/sign-in?next=${encodeURIComponent(next)}`);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-reading flex-col gap-8 px-4 py-12 md:justify-center">
-      <Wordmark />
+    <StandalonePage>
       {joining && (
         <p className="flex items-center gap-2 text-label text-muted">
           <Icon name="group" size={20} />
@@ -41,6 +40,6 @@ export default async function CheckEmailPage({ searchParams }: PageProps<"/sign-
           </Button>
         </form>
       </div>
-    </main>
+    </StandalonePage>
   );
 }

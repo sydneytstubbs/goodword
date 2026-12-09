@@ -244,44 +244,35 @@ export function TitleDetails({ title, originalTitle }: { title: Title; originalT
  */
 export function RecCardDetail({
   title,
-  goodWords,
-  viewerId,
   headingLevel = 1,
-  whereToWatch,
   vouchButton,
-  noGoodWords,
-  conversation,
   overview,
-  originalTitle,
   people,
+  conversation,
+  whereToWatch,
+  originalTitle,
   back,
   knownCount = 0,
-  now,
-}: Common & {
+}: {
+  title: Title;
   /** title-l is the page's h1 (DS 3.2.2); /styleguide renders it lower. */
   headingLevel?: 1 | 2 | 3 | 4;
-  /** In its own collapsed section, after the conversation. */
-  whereToWatch?: ReactNode;
   /** The page's one primary action, under the title. */
-  vouchButton?: ReactNode;
-  /** Shown when nobody you know has vouched for it yet (PRD F6). */
-  noGoodWords?: ReactNode;
-  /** Group conversations, after the good words (DS 5.7, 5.17). */
-  conversation?: ReactNode;
+  vouchButton: ReactNode;
   /** The overview, clamped with More and Less. */
   overview?: ReactNode;
+  /** From your friends: the good words you can see and their conversations (PRD F16.4). */
+  people: ReactNode;
+  /** Group conversations, after the good words (DS 5.7, 5.17). */
+  conversation?: ReactNode;
+  /** In its own collapsed section. */
+  whereToWatch?: ReactNode;
   /** For Details, when it differs from the title. */
   originalTitle?: string;
-  /**
-   * The title page with friends (PRD F16.4): From your friends, the good
-   * words you can see and their conversations, in place of the good words here.
-   */
-  people?: ReactNode;
   /** Back, floating on the poster's top-left corner. */
   back?: ReactNode;
   /** Good words from people you know, not yours (PRD F16.4); hidden at 0. */
   knownCount?: number;
-  now?: Date;
 }) {
   const Heading = `h${headingLevel}` as const;
   const subLevel = (headingLevel + 1) as 2 | 3 | 4 | 5;
@@ -307,31 +298,6 @@ export function RecCardDetail({
           {vouchButton}
           {overview}
         </div>
-        {!people && goodWords.length === 0 && noGoodWords && <p className="text-body text-muted">{noGoodWords}</p>}
-        {!people && goodWords.length > 0 && (
-          <section aria-label={t("title.goodWords")} className="flex flex-col gap-6">
-            {goodWords.map((g) => (
-              <figure key={g.person.id} className="flex flex-col gap-2">
-                <figcaption className="flex items-center gap-3">
-                  <Avatar person={g.person} size={32} decorative />
-                  {g.person.id === viewerId ? (
-                    <span className="text-body-strong text-default">{t("common.you")}</span>
-                  ) : (
-                    // Their good words in groups you share (PRD F8).
-                    <NextLink href={`/people/${g.person.id}`} className="inline-flex min-h-target items-center rounded-control text-body-strong text-default underline-offset-4 hover:underline">
-                      {g.person.name}
-                    </NextLink>
-                  )}
-                  <time dateTime={g.at.toISOString()} title={fullTime(g.at)} className="text-caption text-muted">
-                    {relativeTime(g.at, now)}
-                  </time>
-                </figcaption>
-                {g.note && <blockquote className="text-quote text-default">“{g.note}”</blockquote>}
-                {g.groups && <GoodWordGroups groups={g.groups} friends={g.friends} />}
-              </figure>
-            ))}
-          </section>
-        )}
         {people}
         {conversation}
         {/* More about this title: collapsed by default (PRD F16.4). */}
@@ -391,7 +357,7 @@ export function GoodWordGroups({ groups: inGroups, friends = false }: { groups: 
 }
 
 /** "Jonah", "Jonah and Tess", "Jonah, Tess and 2 more"; you're "You" (DS 4.2.2 home). */
-export function homeWho(goodWords: GoodWord[], viewerId: string): string {
+function homeWho(goodWords: GoodWord[], viewerId: string): string {
   const names = goodWords.map((g) => (g.person.id === viewerId ? t("common.you") : g.person.name));
   if (names.length === 1) return names[0];
   if (names.length === 2) return t("home.whoTwo", { a: names[0], b: names[1] });
