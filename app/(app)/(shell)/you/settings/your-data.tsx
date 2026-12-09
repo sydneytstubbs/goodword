@@ -2,10 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { buttonBase, buttonSizes, buttonVariants } from "@/components/ui/button-styles";
+import { buttonClass } from "@/components/ui/button-styles";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
-import { cn } from "@/lib/cn";
 import { t } from "@/lib/messages";
 import { deleteAccount } from "./actions";
 
@@ -30,7 +29,7 @@ export function YourData() {
   return (
     <div className="flex flex-col items-start gap-6">
       <div className="flex flex-col items-start gap-2">
-        <a href="/api/me/export" download className={cn(buttonBase, buttonVariants.secondary, buttonSizes.md)}>
+        <a href="/api/me/export" download className={buttonClass()}>
           {t("settings.download")}
         </a>
         <p className="text-caption text-muted">{t("settings.downloadHint")}</p>

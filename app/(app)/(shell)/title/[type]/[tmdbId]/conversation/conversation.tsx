@@ -1,13 +1,16 @@
 "use client";
 
+import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Comment, CommentList, NewCommentsDivider, NewCommentsPill } from "@/components/domain/comment";
-import { Composer, type ComposerSend } from "@/components/domain/composer";
+import { Composer, type ComposerHandle, type ComposerSend } from "@/components/domain/composer";
 import { Poster } from "@/components/domain/poster";
+import { titleMeta } from "@/components/domain/title-meta";
 import type { CommentSegment, Person, Title } from "@/components/domain/types";
 import type { GroupWithCount } from "@/components/domain/visibility-line";
 import { Icon } from "@/components/icon";
+import { Avatar, AvatarStack } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { GroupDot } from "@/components/ui/chip";
 import { ErrorState } from "@/components/ui/empty-state";
@@ -26,6 +29,7 @@ import {
   type CommentWriteResult,
 } from "@/lib/conversations/actions";
 import type { ConversationComment, ConversationKey, ConversationPage } from "@/lib/conversations/types";
+import { nameList } from "@/lib/format";
 import { prefersReducedMotion } from "@/lib/hooks";
 import { backIfHistory } from "@/lib/history";
 import { t } from "@/lib/messages";
@@ -41,6 +45,10 @@ import { OfflineBanner } from "../../../../offline-banner";
 // view; scrolled up, a pill offers them instead. Your own comments appear at
 // once (optimistic) and can be retried if they don't send. Other people's
 // spoilers are fetched only when you reveal them.
+//
+// The header names who's talking; on mobile a title bar links back to the
+// title. With no comments yet it's a new conversation: what it's about,
+// where it lives, and a composer whose send starts it (DS 5.17, v3.7.0).
 
 type Status = "sent" | "sending" | "failed";
 type Entry = { comment: ConversationComment; status: Status };
@@ -163,7 +171,7 @@ export function Conversation({
   const rootRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const composer = useRef<ComposerHandle>(null);
   const lastAnnounced = useRef(0);
   const pendingDeletes = useRef(new Map<string, Promise<CommentWriteResult>>());
   const keepScroll = useRef<number | null>(null);
@@ -441,6 +449,17 @@ export function Conversation({
     return () => observer.disconnect();
   }, [hasOlder]);
 
+  // Who's talking, other than you: the good word's author, then everyone who
+  // has commented, in order of first comment.
+  const participants = [
+    ...new Map(
+      [...(place.kind === "word" ? [place.author] : []), ...entries.map((e) => e.comment.author)]
+        .filter((person) => person.id !== viewer.id)
+        .map((person) => [person.id, person]),
+    ).values(),
+  ];
+  const isNew = initial !== null && entries.length === 0;
+
   // From an email link, with no history, Back goes to title detail.
   const back = (e: React.MouseEvent) => backIfHistory(e, () => router.back());
 
@@ -458,16 +477,37 @@ export function Conversation({
         }
       />
     );
-  } else if (entries.length === 0) {
+  } else if (isNew) {
     body = (
-      // Tapping the empty state focuses the composer (DS 5.17).
-      <button
-        type="button"
-        onClick={() => inputRef.current?.focus()}
-        className="m-auto max-w-reading rounded-card px-4 py-8 text-center text-body text-muted"
-      >
-        {t("conversation.empty")}
-      </button>
+      <div className="m-auto flex w-full max-w-reading flex-col items-start gap-4 py-8">
+        <h2 className="text-label-caps text-muted">{t("conversation.newHeading")}</h2>
+        <NextLink
+          href={backHref}
+          className="flex min-h-target items-center gap-3 rounded-control pe-3 transition duration-fast ease-standard hover:bg-surface-hover fc-edge"
+        >
+          <Poster title={title} size="row" />
+          <span className="text-body-strong text-default">{t("conversation.about", { title: title.name })}</span>
+        </NextLink>
+        <p className="inline-flex items-center gap-2 text-body text-muted">
+          {place.kind === "group" ? (
+            <>
+              <GroupDot group={place.group} />
+              {t("conversation.inGroup", { group: place.group.name })}
+            </>
+          ) : (
+            <>
+              <Avatar person={place.author} size={24} decorative />
+              {place.author.id === viewer.id
+                ? t("conversation.underYourWord")
+                : t("conversation.underWord", { name: place.author.name })}
+            </>
+          )}
+        </p>
+        <p className="text-body text-muted">{t("conversation.empty")}</p>
+        <Button variant="secondary" onClick={() => composer.current?.focus()}>
+          {t("conversation.writeFirst")}
+        </Button>
+      </div>
     );
   } else {
     body = (
@@ -501,6 +541,7 @@ export function Conversation({
                 onSave={(segments, spoiler) => onSave(entry, segments, spoiler)}
                 onDelete={() => onDelete(entry)}
                 onRetry={() => send(entry.comment.id, entry.comment.body, entry.comment.spoiler ?? false)}
+                onReply={() => composer.current?.mention(entry.comment.author)}
               />
             </li>
           );
@@ -528,29 +569,36 @@ export function Conversation({
           />
           <Icon name="back" size={24} className="relative" />
         </a>
-        <Poster title={title} size="row" className="mt-2 lg:hidden" />
-        <div className="flex min-w-0 flex-col gap-1 pt-2">
-          <h1 id="conversation-title" className="line-clamp-2 text-heading text-default">
-            <span className="lg:hidden">{title.name}</span>
-            <span className="hidden lg:inline">
-              {place.kind === "group" ? t("conversation.previewHeading", { group: place.group.name }) : placeName}
-            </span>
+        {participants.length > 0 && (
+          // The names are written beside it.
+          <span aria-hidden="true" className="shrink-0">
+            <AvatarStack people={participants} size={32} />
+          </span>
+        )}
+        <div className="flex min-w-0 flex-col">
+          <h1 id="conversation-title" className="inline-flex items-center gap-2 text-heading text-default">
+            {place.kind === "group" && <GroupDot group={place.group} />}
+            <span className="truncate">{placeName}</span>
           </h1>
-          <p className="inline-flex items-center gap-2 text-caption text-muted lg:hidden">
-            {place.kind === "group" ? (
-              <>
-                <GroupDot group={place.group} />
-                {t("conversation.inGroup", { group: place.group.name })}
-              </>
-            ) : (
-              <>
-                <Icon name="friends" size={16} className="shrink-0" />
-                {placeName}
-              </>
-            )}
-          </p>
+          {participants.length > 0 && (
+            <p className="truncate text-caption text-muted">{nameList(participants.map((person) => person.name))}</p>
+          )}
         </div>
       </header>
+      {!isNew && (
+        // On desktop the title page is beside the conversation.
+        <NextLink
+          href={backHref}
+          className="flex shrink-0 items-center gap-3 border-b border-subtle px-4 py-2 transition duration-fast ease-standard hover:bg-surface-hover fc-edge lg:hidden"
+        >
+          <Poster title={title} size="row" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-body-strong text-default">{title.name}</span>
+            <span className="text-caption text-muted">{titleMeta(title)}</span>
+          </span>
+          <Icon name="forward" size={20} className="shrink-0 text-muted" />
+        </NextLink>
+      )}
       <div className="pt-2 empty:hidden">
         <OfflineBanner />
       </div>
@@ -578,7 +626,8 @@ export function Conversation({
           viewerId={viewer.id}
           draftKey={place.kind === "group" ? `${titleId}:${place.group.id}` : `word:${place.goodWordId}`}
           autoFocus={compose}
-          inputRef={inputRef}
+          ref={composer}
+          sendLabel={isNew ? t("composer.start") : undefined}
           hint={hint ? <p className="text-caption text-muted">{t("conversation.spoilerHint")}</p> : undefined}
           onSend={onSend}
         />

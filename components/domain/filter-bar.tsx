@@ -69,6 +69,7 @@ export function FilterBar({
   onChange,
   stuck = false,
   sortable = true,
+  typeFilter = true,
 }: {
   filters: Filters;
   options: FilterOptions;
@@ -78,6 +79,8 @@ export function FilterBar({
   stuck?: boolean;
   /** Home has no sort: it's always newest first (DS 5.19). */
   sortable?: boolean;
+  /** My list picks the type with its tabs instead (DS 5.6, v3.7.0). */
+  typeFilter?: boolean;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const filtered = isFiltered(filters);
@@ -98,16 +101,18 @@ export function FilterBar({
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <DropdownFilter
-          label={t("filters.typeLabel")}
-          value={typeName(filters.type)}
-          active={filters.type !== "all"}
-          items={TYPES.map((type) => ({
-            label: typeName(type),
-            selected: filters.type === type,
-            onSelect: () => onChange({ ...filters, type }, "push"),
-          }))}
-        />
+        {typeFilter && (
+          <DropdownFilter
+            label={t("filters.typeLabel")}
+            value={typeName(filters.type)}
+            active={filters.type !== "all"}
+            items={TYPES.map((type) => ({
+              label: typeName(type),
+              selected: filters.type === type,
+              onSelect: () => onChange({ ...filters, type }, "push"),
+            }))}
+          />
+        )}
         {options.services.length > 0 && (
           <DropdownFilter
             label={t("filters.services")}

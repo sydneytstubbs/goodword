@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.6.1 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-09
+**Version** 3.7.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-09
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -350,7 +350,7 @@ Computed with the WCAG 2.x relative luminance formula. `/styleguide` must recomp
 | `display-xl` | Instrument Serif | `clamp(56px, 10vw, 144px)` / 0.95 | 400, -0.02em | Marketing hero |
 | `display-l` | Instrument Serif | `clamp(40px, 6vw, 80px)` / 1.0 | 400, -0.015em | Marketing section headlines |
 | `display-m` | Instrument Serif | `clamp(28px, 3.5vw, 44px)` / 1.1 | 400 (often italic), -0.01em | Marketing pull quotes, milestone lines |
-| `title-l` | Instrument Serif | 56 / 0.92 (44 / 0.95 step-down) | 400, -0.025em | App page title (group name, "My list", title name). Big editorial |
+| `title-l` | Instrument Serif | 56 / 0.92 (44 / 0.95 step-down) | 400, -0.025em | App page title (group name, title name). Big editorial |
 | `quote` | Instrument Serif | 24 / 1.25 | 400 italic | A friend's note on title detail |
 | `title-m` | Inter | 20 / 1.3 | 600, -0.01em | Sheet and dialog titles, empty-state headings |
 | `heading` | Inter | 17 / 1.35 | 600, -0.005em | Section headings, card titles on detail |
@@ -360,14 +360,14 @@ Computed with the WCAG 2.x relative luminance formula. `/styleguide` must recomp
 | `card-title` | Inter | 15 / 1.3 | 600 | Titles under posters |
 | `caption` | Inter | 13 / 1.4 | 400 | Meta lines, timestamps, helper text |
 | `overline` | Inter | 12 / 1.3 | 600, +0.08em, uppercase | Marketing eyebrows only |
-| `label-caps` | Inter | 15 / 1.3 | 600, +0.08em, uppercase | The title page's vouch button and section label (v3.6.0) |
+| `label-caps` | Inter | 15 / 1.3 | 600, +0.08em, uppercase | The title page's vouch button and section label (v3.6.0); My list's page name, pill buttons, and tabs, and "New conversation" (v3.7.0) |
 
 #### 3.2.2 Rules
 - **Instrument Serif only at 24px and up.** It's a display face and falls apart smaller. Everything under 24px is Inter.
 - **Italic is emphasis, used once.** At most one italic word or phrase per heading, and never in UI controls.
 - **One `title-l` per screen**, and it is the page's `<h1>`. Visual size never decides heading level; document structure does.
 - **Big editorial page titles.** `title-l` is set large (56px) directly under the top bar, 4px below it, with 12px to the meta line beneath (members, counts) and 18px to the controls. It may wrap to 2 lines. If a name would need 3 lines at 56px, step down to 44px (line height 0.95); never go smaller and never truncate a page title. Because the title is this large, the top bar never repeats it as a heading (the group switcher is a control, not a title).
-- **Sentence case everywhere.** Uppercase only for `overline` on the marketing page and `label-caps` on the title page (v3.6.0). The words are still written in sentence case in `messages/en.json`; CSS sets the case, so screen readers don't spell them out.
+- **Sentence case everywhere.** Uppercase only for `overline` on the marketing page and `label-caps` on the title page (v3.6.0), My list, and a new conversation (v3.7.0). The words are still written in sentence case in `messages/en.json`; CSS sets the case, so screen readers don't spell them out.
 - **Minimum 13px.** Nothing smaller, anywhere.
 - **Inputs are 16px or larger** to prevent iOS Safari's auto-zoom.
 - **Line length** for paragraphs is capped at `--width-reading` (65ch).
@@ -448,6 +448,7 @@ Depth is quiet: most things sit flat on the page, and only temporary layers floa
 | Send comment | `PaperPlaneRight` | Add screenshots (5.18) | `Images` |
 | Friends, friend link | `UserPlus` | Caught up | `Check` |
 | Expand a section (5.7) | `CaretDown` | Collapse a section (5.7) | `CaretUp` |
+| Go to the title (5.17) | `CaretRight` | | |
 | Title details (5.7) | `Info` | | |
 
 ### 3.6 Imagery
@@ -560,13 +561,15 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
   - `secondary`: `--surface-raised` fill, `--border-subtle` hairline, `--shadow-sm`, `--text` label.
   - `ghost`: no fill, border, or shadow; `--surface-hover` on hover. For low-emphasis actions.
   - `danger`: `--surface-raised` fill, hairline, `--danger` label; `--danger-tint` on hover.
+  - `outline` (v3.7.0): `--surface-raised` fill, 1px `--border-strong`, `--text` label. The quieter partner of a primary pill (My list's **Edit profile**, a vouched `block` button).
+- **Shapes** (v3.7.0): `control` (default, `--radius-control`, `label` at 600) and `pill` (`--radius-pill`, `label-caps`). Pills are only for the full-width actions on My list and the title page, at `lg`.
 - **Sizes:** `lg` 48px (main action on a screen or sheet), `md` 40px visual with a 44px hit area (default), `sm` 32px visual with a 44px hit area (dense rows only).
 - **Anatomy:** `--radius-control`, `label` text at weight 600, optional leading 20px icon, 16px horizontal padding (20px for `lg`).
 - **States:** all from 3.8, including the 0.98 press scale.
 - **Behavior:** full-width on mobile when it's the main action of a sheet or form.
 - **Accessibility:** native `<button>`. The accessible name matches the visible label.
 - **Content:** a verb plus an object ("Put in a good word", "Copy link", "Leave group"). Never "OK", "Submit", "Yes", or "Click here".
-- **Don't:** use primary for destructive actions, put two primaries side by side, disable instead of explaining, or use pill-shaped buttons (pills are for chips).
+- **Don't:** use primary for destructive actions, put two primaries side by side, disable instead of explaining, or use the `pill` shape anywhere but My list and the title page (elsewhere pills are for chips).
 
 #### 4.1.2 Icon button
 - **Purpose:** a frequent, well-understood action where space is tight (close, more, back).
@@ -663,6 +666,12 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
 - No confetti, stickers, achievement badges, or sounds.
 - Announced once via a polite live region ("Milestone: your first good word").
 
+#### 4.1.21 Tabs (v3.7.0)
+- **Purpose:** switch between views of one set, where the view is the point of the screen: My list's **All / Movies / Shows**. Elsewhere, choose with a segmented control (4.1.8) or a dropdown filter (5.6).
+- **Anatomy:** equal-width tabs in a row over a hairline `--border-subtle`, each at least 44px tall, labels in `label-caps`. The selected tab is `--text` with a 3px underline in `currentColor`; the others `--text-muted`, `--text` on hover.
+- **Behavior:** selecting a tab changes the view at once (automatic activation) and pushes the URL, so Back returns to the last tab (5.1).
+- **Accessibility:** `tablist` (named, e.g. "Movies or shows") of `tab`s with `aria-selected`; the panel is a `tabpanel` labelled by the selected tab. Left and Right arrows, Home, and End move the selection and focus together; only the selected tab is in the Tab order.
+
 ### 4.2 Domain components
 
 #### 4.2.1 Poster
@@ -688,6 +697,7 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
 #### 4.2.2 Rec card
 One component, four variants. Home uses the same component (`variant="home"`), never a separate card (PRD F16.11).
 - **`grid`** (lists): no card box. The poster (level 1) is the object; beneath it, 10px apart: title (`card-title`, 2 lines max), meta (`caption`, `--text-muted`, "Series · 2024"), the vouched-by row, and, if there is one, the most recent friend note as a quote (`caption` in `--text-muted`, in curly quotes, 2 lines max). When the group's conversation has comments, a comment count sits at the end of the meta line (`ChatCircle` 16px and the number), with a 6px `--action` dot when there are comments you haven't seen. A "New" label badge (4.1.11) sits on the poster's top-left corner, 8px in.
+- **`grid`, poster** (My list, v3.7.0): the poster alone, posters 8px apart (`--space-2`), like a photo grid. The link's accessible name still carries the title, type, year, who vouched, where it's shared ("Only you", "Shared with your friends", groups), New, and comments, so nothing is lost to a screen reader.
 - **`row`** (search results, dense lists): 48×72 poster left; title, meta, and vouched-by right; vouch button trailing. Level 0, hairline `--border-subtle` dividers between rows, 12px vertical padding.
 - **`detail`** (title screen, 5.7, v3.6.0): the `hero` poster, always full width, with Back floating on it, the title as `title-l`, the count of people you know who have it on their list (`caption`, `--text-muted`, `BookmarksSimple`), the vouch button (`block`), the overview to 3 lines with More and Less, then **From your friends**: the good words, then conversation rows; then group conversations (flag on); then the collapsed Where to watch and Details sections, Details showing the meta line in its row.
 - **`home`** (Home, 5.19): image-first, like a photo shared by a friend (v3.5.0). Level 0, no card box, hairline `--border-subtle` dividers between cards, `--space-6` above and below each. Top to bottom:
@@ -715,7 +725,7 @@ One component, four variants. Home uses the same component (`variant="home"`), n
   - Updates are optimistic. On failure, the state reverts and a toast offers Retry.
   - Success cross-fades the icon from `Plus` to `Check` (3.7.2).
 - **Sizes:** `lg` on the detail screen, `md` in rows.
-- **`block`** (the title page, v3.6.0): full width, 48px tall, `--radius-pill`, the label in `label-caps` (`label` size, semibold, uppercase, `overline` tracking). Not vouched: `primary`, `Plus`. Vouched: `--surface` fill with a `--border-strong` outline, `--text` label, `Check`, "Your good word", opening the same menu.
+- **`block`** (the title page, v3.6.0): full width, 48px tall, `--radius-pill`, the label in `label-caps` (`label` size, semibold, uppercase, `overline` tracking). Not vouched: `primary`, `Plus`. Vouched: the `outline` variant (4.1.1), `--text` label, `Check`, "Your good word", opening the same menu.
 
 #### 4.2.4 Title search
 - Full-width field with `MagnifyingGlass` icon and a clear button. Autofocus when opened from Add.
@@ -757,6 +767,7 @@ One component, four variants. Home uses the same component (`variant="home"`), n
 #### 4.2.10 Comment
 - **Purpose:** one message in a conversation: under a good word, or on a title within a group (5.17).
 - **Anatomy:** avatar (32) · name (`body-strong`) · relative time (`caption`, in a `<time>` element) · "edited" (`caption`, if edited) · body (`body`, max `--width-reading`) · more-actions icon button (`DotsThree`) for the author, and for the group owner. Level 0 on `--surface`, no border or shadow. Comments are separated by `--space-4`.
+- **Reply** (v3.7.0): on someone else's comment, **Reply** sits at the end of the name row, quiet like the time (`caption` at 600, `--text-muted`, `--text` on hover, a 44px hit area), named "Reply to Priya". It puts "@Priya " in the composer and focuses it, unless they're already mentioned. Replies are comments like any other; there are no nested threads.
 - **Grouping:** consecutive comments by the same person within 5 minutes collapse the avatar and name, so a burst reads as one turn (standard messaging pattern). The time shows on the first of the group.
 - **Mentions** render as `@Name` in `body-strong`. A mention of **you** is shown in `--action-text` on an `--action-wash` pill (4px horizontal padding), so it's findable at a glance; the text itself (your name) means it never relies on color alone.
 - **Variants:** default, mentions-you (a 2px `--action` bar on the leading edge plus the visually hidden label "Mentions you"), spoiler (4.2.12), sending (body at 60% opacity with "Sending…" caption), failed (`WarningCircle`, "Didn't send." with Retry and Delete), new (the first unseen comment is preceded by a "New" divider).
@@ -770,6 +781,7 @@ One component, four variants. Home uses the same component (`variant="home"`), n
 - **Purpose:** write a comment in the current conversation.
 - **Anatomy:** pinned to the bottom of the conversation screen above the safe area (and above the keyboard, via `visualViewport`, 8.2): the compact visibility line ("College crew will see this", or "Everyone who can see Jonah's good word will see this", 4.2.6), then an auto-growing textarea (1 to 5 lines, `--surface-raised`, 1px `--border-strong`, pill radius at 1 line, `--radius-card` when taller), then a row with the Mention button (`At`), the Spoiler toggle (`EyeSlash`, `aria-pressed`, label "Spoiler", shown in `--action-text` with `fill` weight when on), and the Send button (`PaperPlaneRight` in white on a 36px `--action` circle, 44px hit area). The composer sits on `--surface` with a hairline top border.
 - **Placeholder:** "Say something to College crew…" in a group conversation; "Say something about this…" under a good word.
+- **Send:** named "Send"; in a new conversation, "Start conversation" (5.17, v3.7.0).
 - **Limits:** 500 characters; counter appears at 400 (same behavior as 4.1.5).
 - **Send:** tap Send on touch; on desktop, Enter sends and Shift+Enter adds a line. On mobile, Return adds a line. Sending is optimistic (the comment appears immediately in the "sending" variant).
 - **Empty composer:** Send is `aria-disabled` with the label "Write something to send". This is the one sanctioned exception to 3.8's disabled rule, because an inactive send button is the universal messaging convention (Jakob's law) and needs no explanation.
@@ -895,6 +907,7 @@ Target: median under 10 seconds from tapping Add to seeing the confirmation.
 
 ### 5.6 Browsing and filtering the list
 - **Default sort:** newest good word first. Alternative: "Most vouched". Home has no sort: it's always newest first (5.19).
+- **My list** (v3.7.0) leads with you: the page name ("My list", `label-caps`, centered) with a More menu (`DotsThree`: Friends, Add recs, Settings, Help); your avatar (56) and name (`display-m`); then two `lg` pill buttons side by side, **Add to list** (`primary`, the screen's one primary action) and **Edit profile** (`outline`, to Settings). Below them, tabs (4.1.21) pick **All / Movies / Shows** in place of the Movies or shows dropdown, and the list is a poster grid (4.2.2). Empty, the list shows its empty state without a button of its own.
 - **Controls** stick under the top bar, in one row (v3.6.1): two dropdown filters, **Movies or shows** (All, Movies, Shows) and **Streaming services** (every service on the list with its count, any number picked, each with `Check` when picked), then the "More filters" chip and sort ("Newest" or "Most vouched", opening a menu). A dropdown is a 32px pill (44px hit area) showing its value and a caret; it fills with `--surface-inverse` when not at its default. Genres, length, and (on My list) groups picked in More filters show as selected chips under that row, so every active filter stays visible. A hairline appears under the controls once the list scrolls beneath them.
 - **Active filters are always visible**, with a single "Clear" action and a result count ("12 good words").
 - **Filters combine** with AND across types (Movies + Netflix) and OR within a type (Netflix OR Hulu), and the UI says so implicitly by grouping chips by type.
@@ -1008,7 +1021,7 @@ Nudges are a core part of the strategy, so they have to feel like a friend, not 
 - A robot guess never appears unrequested, never sends a notification, and is never counted as a good word.
 
 ### 5.16 Help and settings
-- **Consistent help location:** Help lives in My list › Help and in the desktop rail footer, in the same place on every screen (WCAG 3.2.6). It includes a short FAQ, keyboard shortcuts, and a way to contact Sydney.
+- **Consistent help location:** Help lives in My list's More menu and in the desktop rail footer, in the same place on every screen (WCAG 3.2.6). It includes a short FAQ, keyboard shortcuts, and a way to contact Sydney.
 - **Contextual help** appears in empty states and helper text at the moment of need, never as a tour.
 - **Settings** take effect immediately (switches and checkboxes), are grouped by topic (Account, Streaming services, Notifications, Share my list, Your data; About lives in Help), and confirm with a toast only when the effect isn't visible. Resetting a share link asks first, like resetting an invite link.
 
@@ -1020,7 +1033,8 @@ Nudges are a core part of the strategy, so they have to feel like a friend, not 
 - **Entry points:** the conversation preview on title detail, the comment count on list cards, the conversation row and Comment action on Home cards, Activity items, and mention emails.
 - **Under a good word on title detail,** each good word's conversation is collapsed to its count and latest comment, and opens in place to its 3 most recent comments, "See all 12 comments", and "Add a comment", which opens the full conversation (`?word=`). Its compact header reads "Jonah's good word" instead of a group name.
 - **On title detail**, the conversation preview shows the group's name, the 3 most recent comments, "See all 12 comments", and a tappable "Add a comment" field that opens the full conversation with the composer focused. If you're in several groups, a group chip row above the preview lists all of them and switches between their conversations (`?group=`). The default is the group you arrived from (`?group=`), then the one with the most recent comment, then one whose list the title is on, then your most recently joined group.
-- **The full conversation** (`/title/[type]/[id]/conversation?group=`) is its own screen: a compact header (poster thumbnail, title, group name, and back), the comment list, and the composer pinned to the bottom (4.2.11). Below 1024px it hides the tab bar, like a messaging screen, and Back leaves it. On desktop it's a panel beside the title detail rather than a separate page.
+- **The full conversation** (`/title/[type]/[id]/conversation?group=`) is its own screen (v3.7.0): a header with Back, an avatar stack (32) of who's talking other than you (the good word's author, then everyone who's commented), the place as the heading (the group's name with its dot, or "Jonah's good word"), and their names beneath; then, below 1024px, a title bar (row poster, title, meta, `CaretRight`) that opens the title page; the comment list; and the composer pinned to the bottom (4.2.11).
+- **A new conversation** (no comments yet) shows, in place of the list: "New conversation" (`label-caps`, `--text-muted`), an **About The Night Ferry** link with the row poster, where it lives ("Under Jonah's good word" with Jonah's avatar, "Under your good word", or the group's dot and name), "No one's said anything about this yet. Start the conversation.", and **Write the first comment** (`secondary`), which focuses the composer. The composer's visibility line says who will see it, and its send reads **Start conversation**. Who can read it doesn't change: everyone who can see the good word, or the group (PRD F16.5). Below 1024px it hides the tab bar, like a messaging screen, and Back leaves it. On desktop it's a panel beside the title detail rather than a separate page.
 
 **How the list behaves** (standard messaging patterns)
 - **Chronological, oldest at the top, newest at the bottom.** Flat, with no nested replies; people reply by mentioning.
@@ -1044,7 +1058,7 @@ Nudges are a core part of the strategy, so they have to feel like a friend, not 
 **States** (5.12)
 | State | Conversation | Activity |
 |---|---|---|
-| Empty | "No one's said anything about this yet. Start the conversation." with the composer focused on tap | See above |
+| Empty | A new conversation: what it's about, where it lives, "No one's said anything about this yet. Start the conversation.", and **Write the first comment**, which focuses the composer (v3.7.0) | See above |
 | Loading | 4 skeleton comments | 5 skeleton rows |
 | Error | Error state with Retry; the composer and any draft stay usable | Error state with Retry |
 | Offline | Cached comments; new comments queue as "Sending when you're back online" | Cached items with the offline banner |
@@ -1240,6 +1254,9 @@ Technical details, when useful for support, go in a collapsed "Details" line.
 | Add a comment field | Add a comment… |
 | Composer placeholder | Say something to College crew… |
 | Empty conversation | No one's said anything about this yet. Start the conversation. |
+| New conversation (v3.7.0) | New conversation · About The Night Ferry · Under Jonah's good word · Write the first comment · Start conversation |
+| Reply (v3.7.0) | Reply (named "Reply to Priya") |
+| My list header (v3.7.0) | Add to list · Edit profile |
 | See all | See all 12 comments |
 | New comments pill | 2 new comments |
 | Spoiler cover | Spoiler from Priya · Tap to reveal |
@@ -1572,6 +1589,8 @@ It is excluded from search indexing and from production navigation, and it's the
 ---
 
 ## 17. Changelog
+
+- **v3.7.0 (2026-12-09):** Step 24 (PRD v1.7.0), My list and conversations from Sydney's UI handoff, keeping cobalt, the glossary, and today's conversation model. Button gains an `outline` variant and a `pill` shape in `label-caps` (4.1.1); the title page's `block` vouch button uses them. New Tabs component (4.1.21). The `grid` rec card gets a poster-only form for My list (4.2.2). My list leads with your avatar, name, **Add to list**, and **Edit profile**, then All / Movies / Shows tabs over a poster grid; Friends, Add recs, Settings, and Help move to a More menu (5.6, 7). Conversations: a header of who's talking, a title bar back to the title, a **Reply** action that mentions the person (4.2.10), and a new-conversation state whose send reads **Start conversation** (4.2.11, 5.17). New icon `CaretRight` (3.5). The handoff's bio, usernames, nested threads, and chosen participants aren't built: the first two need data the app doesn't have, and the last two would change who can read a conversation.
 
 - **v3.6.1 (2026-12-09):** PRD v1.6.3, from Sydney's screenshots. Code cleanup: the `detail` card always takes From your friends; its plain variant, used only by the styleguide, is gone (4.2.2). The `home` card's `feature` poster becomes full width and flush, edge to edge on phones (4.2.1, 4.2.2). The Streaming services dropdown lists every service on the list, not the five most common. The caught-up marker is retired (4.2.14, 5.19). The filter bar's segmented control and service chips become two dropdown filters, Movies or shows and Streaming services, at the top of the bar (5.6).
 - **v3.6.0 (2026-12-09):** Step 23 (PRD v1.6.2), the title page from Sydney's UI handoff, keeping cobalt and the glossary (her call). New `hero` poster size: always the full width of the screen, flush, with TMDB's original in its srcset (4.2.1). New type style `label-caps`, the only uppercase in the app (3.2.1, 3.2.2). The `detail` rec card and 5.7: Back floats on the poster and the page has no app header below 1024px (4.2.8); the title, then the count of people you know who have it on their list, a `block` vouch button (4.2.3: full width, 48px pill, uppercase label, an outline with `Check` once vouched), the overview to 3 lines with More and Less, From your friends (good words with a Comment link, then conversation rows with an avatar stack and the latest comment), then the collapsed sections, now 60px rows with an optional summary (Details shows the meta line). Replaces the conversations open under each good word (v3.4.7, v3.5.0). Copy in 6.6.

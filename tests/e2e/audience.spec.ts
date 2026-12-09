@@ -107,11 +107,10 @@ test.describe("friends as an audience", () => {
       .poll(async () => (await admin().from("good_words").select("friends_shared_at").eq("user_id", priya.id).maybeSingle()).data?.friends_shared_at)
       .not.toBeNull();
 
-    // My list: the Friends chip beside the group chip.
+    // My list: the poster's name says it's shared with friends and the group.
     await page.goto("/you");
     const card = page.getByRole("link", { name: /^The Night Ferry, series, 2024\. .*Shared with your friends\. On College crew\./ });
     await expect(card).toBeVisible();
-    await expect(card).toContainText("Friends");
     await expectNoViolations(page);
   });
 

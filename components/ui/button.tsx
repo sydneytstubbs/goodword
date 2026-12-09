@@ -5,10 +5,10 @@ import { cn } from "@/lib/cn";
 import { useDelayedFlag } from "@/lib/hooks";
 import { t } from "@/lib/messages";
 import { Icon, type IconName } from "../icon";
-import { buttonBase, buttonSizes, buttonVariants, type ButtonSize, type ButtonVariant } from "./button-styles";
+import { buttonClass, type ButtonShape, type ButtonSize, type ButtonVariant } from "./button-styles";
 import { Spinner } from "./spinner";
 
-export { buttonBase, buttonSizes, buttonVariants, type ButtonSize, type ButtonVariant };
+export { buttonClass, type ButtonShape, type ButtonSize, type ButtonVariant };
 
 // Button (DESIGN-SYSTEM.md 4.1.1). One primary per screen. Prefer
 // aria-disabled plus an explanation over disabling (3.8).
@@ -16,6 +16,7 @@ export { buttonBase, buttonSizes, buttonVariants, type ButtonSize, type ButtonVa
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  shape?: ButtonShape;
   icon?: IconName;
   /** Replaces the label with a spinner after 300ms, keeping the width. */
   loading?: boolean;
@@ -24,7 +25,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "secondary", size = "md", icon, loading = false, fullWidth, className, children, onClick, type = "button", ...props },
+  { variant, size, shape, icon, loading = false, fullWidth, className, children, onClick, type = "button", ...props },
   ref,
 ) {
   const showSpinner = useDelayedFlag(loading);
@@ -42,7 +43,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       type={type}
-      className={cn(buttonBase, buttonVariants[variant], buttonSizes[size], fullWidth && "w-full", className)}
+      className={cn(buttonClass({ variant, size, shape, fullWidth }), className)}
       aria-busy={loading || undefined}
       onClick={handleClick}
       {...props}

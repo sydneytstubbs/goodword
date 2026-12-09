@@ -3,7 +3,7 @@
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/messages";
 import { Icon } from "../icon";
-import { buttonBase, buttonSizes, buttonVariants } from "../ui/button";
+import { buttonClass } from "../ui/button";
 import { Menu } from "../ui/menu";
 
 // Vouch button (DESIGN-SYSTEM.md 4.2.3), the signature component.
@@ -40,10 +40,6 @@ export type VouchButtonProps = {
   block?: boolean;
 };
 
-// buttonBase without its radius and type, which block replaces (cn doesn't merge conflicting classes).
-const blockBase =
-  "relative inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill px-5 text-label-caps whitespace-nowrap select-none transition duration-fast ease-standard motion-ok:active:scale-98 fc-edge";
-
 function CrossFadeIcon({ vouched }: { vouched: boolean }) {
   return (
     <span className="relative grid size-5 place-items-center" aria-hidden="true">
@@ -75,11 +71,12 @@ export function VouchButton({
   putLabel,
   block = false,
 }: VouchButtonProps) {
-  const base = block ? blockBase : cn(buttonBase, buttonSizes[size], fullWidth && "w-full");
+  // block: the title page's full-width pill, an outline once vouched (DS 4.2.3).
+  const style = block ? ({ size: "lg", shape: "pill", fullWidth: true } as const) : { size, fullWidth };
 
   if (!vouched) {
     return (
-      <button type="button" aria-pressed={false} onClick={onPut} className={cn(base, block ? buttonVariants.primary : buttonVariants[emphasis])}>
+      <button type="button" aria-pressed={false} onClick={onPut} className={buttonClass({ ...style, variant: block ? "primary" : emphasis })}>
         <CrossFadeIcon vouched={false} />
         {putLabel ? (
           <>
@@ -116,12 +113,11 @@ export function VouchButton({
           type="button"
           aria-pressed={true}
           {...props}
-          className={cn(
-            base,
+          className={
             block
-              ? "border border-strong bg-surface-raised text-default hover:bg-surface-hover active:bg-surface-pressed"
-              : "bg-action-wash text-action-text fc-selected hover:bg-action-wash active:bg-action-wash",
-          )}
+              ? buttonClass({ ...style, variant: "outline" })
+              : cn(buttonClass(style), "bg-action-wash text-action-text fc-selected hover:bg-action-wash active:bg-action-wash")
+          }
         >
           <CrossFadeIcon vouched />
           {t("vouch.yours")}

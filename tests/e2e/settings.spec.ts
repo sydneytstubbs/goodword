@@ -120,7 +120,8 @@ test.describe("settings and help", () => {
 
   test("Help: questions, shortcuts, attributions, and feedback", async ({ browser }) => {
     const page = await signedIn(browser, tess, "/you");
-    await page.getByRole("link", { name: "Help" }).first().click();
+    await page.getByRole("main").getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: "Help" }).click();
     await expect(page).toHaveURL(/\/you\/help$/);
     await expect(page.getByRole("heading", { name: "What's a good word?" })).toBeVisible();
     await expect(page.getByRole("img", { name: "The Movie Database (TMDB)" })).toBeVisible();

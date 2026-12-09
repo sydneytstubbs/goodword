@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.6.3 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-09
+**Version** 1.7.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-09
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -472,8 +472,8 @@ Group lists and My list share one layout: a grid of rec cards (DS 4.2.2) with th
 - Group chips on the detail screen show which of **your** groups each good word is in.
 
 #### F5.3 My list (the My list tab, `/you`)
-- A main navigation destination, labeled **My list** in the tab bar and rail. The page is titled "My list". Below your good words: your groups, then links to Settings and Help. Shows only your own good words, including ones with zero groups.
-- Each card shows group chips for where it's shared, or "Only you".
+- A main navigation destination, labeled **My list** in the tab bar and rail. The page is titled "My list" (v1.7.0): your avatar and name, **Add to list** (opens Add) and **Edit profile** (Settings), and a More menu with Friends, Add recs, Settings, and Help. Then All / Movies / Shows tabs over a grid of posters, then (with the groups flag on) your groups. Shows only your own good words, including ones with zero groups.
+- Each poster's accessible name says where it's shared, or "Only you" (the poster grid shows no chips, v1.7.0).
 - A group filter lets you see what you've shared into a specific group.
 
 #### F5.4 Sorting and filtering
@@ -643,7 +643,7 @@ Interaction and visual details are in DS 4.2.10 to 4.2.12 and DS 5.17. These are
 - **Scope:** a group conversation belongs to one title in one group. Conversations under a good word follow F16.5; everything in F13 applies to both kinds unless F16.5 says otherwise. Any title can have one, whether or not it's on that group's list (open question 11). The same title can have separate conversations in each group, and no group can see another group's conversation or learn whether one exists.
 - **Starting a conversation:** the first comment in a group's conversation about a title gives every other member of that group an Activity item ("Tess started a conversation about The Night Ferry in College crew"), so a conversation on a title that isn't on the list can still be found. Later comments notify participants only.
 - **Who can take part:** current members of the group. Comments are visible to every current member.
-- **Structure:** flat and chronological (oldest first), no nested replies. Replying is done by mentioning.
+- **Structure:** flat and chronological (oldest first), no nested replies. Replying is done by mentioning: **Reply** on someone's comment starts yours with "@Name" (v1.7.0).
 - **Comment:** 1 to 500 characters, plain text. Line breaks are kept. URLs are shown as text, not links, in the MVP.
 - **Mentions:** only members of that group (in a conversation under a good word, only people who can see it, F16.5), chosen from the autocomplete (DS 4.2.11). Stored by user id. Up to 10 mentions per comment. You can't mention yourself.
 - **Spoilers:** the author can mark a comment as a spoiler when writing or editing. Spoiler text is never rendered for others until they tap to reveal, and never appears in previews, Activity, or email (DS 4.2.12).
@@ -1115,7 +1115,7 @@ First-party, minimal, and privacy-respecting. Events go to the `events` table. N
 | `group_created` | `group_id` | J1 |
 | `group_joined` | `group_id`, `via` (`invite`) | H1 |
 | `sign_in_completed` | `method` (`magic_link`, `google`), `new_user` | Funnel |
-| `add_opened` | `entry_point` (`tab`, `rail`, `shortcut`, `title`, `search_row`, `join_prompt`, `empty_state`, `email`, `home_card`) | H3 |
+| `add_opened` | `entry_point` (`tab`, `rail`, `shortcut`, `title`, `search_row`, `join_prompt`, `empty_state`, `email`, `home_card`, `my_list`) | H3 |
 | `search_performed` | `query_length`, `result_count` | H3 |
 | `good_word_created` | `title_id`, `groups_count`, `friends` (boolean), `has_note`, `source`, `ms_from_add_opened` | H2, H3, H4 |
 | `good_word_edited` | `field` (`note`, `groups`, `friends`) | |
@@ -1185,6 +1185,7 @@ Build in this order. Each slice ends with a phone-testable demo. Stop after each
 | **21. Copy pass** | Marketing page, BRAND.md's positioning line, onboarding, and FAQ rewritten for a friends-first app with "list" | The marketing spec and page agree; the promises in F16's source spec ("Followers", "Public profiles", "Endless scrolling", "Reviews from strangers" stay crossed out) still hold |
 | **22. Image-first Home, title page, and Add; groups behind a flag** | Home cards led by the poster, with the note as the first comment and no title data; earlier cards always shown under the caught-up marker; the title page in F16.4's v1.6.0 order with Where to watch and Details collapsed; a lighter Add sheet; the groups flag, off by default (F16.7) | F16.3's and F16.4's acceptance criteria pass; with the flag off no group entry point shows and every existing good word, list, and conversation still works |
 | **23. Title page from the UI handoff** | The title page in F16.4's v1.6.2 layout: a full-bleed poster with a floating Back, the count of people you know who have it on their list, a full-width vouch button, the overview to 3 lines with More and Less, From your friends (good words, then conversation rows), and restyled collapsed sections. No data, query, or visibility changes | F16.4's and F16.6's acceptance criteria pass; Sydney accepts it on her phone |
+| **24. My list and conversations from the UI handoff** | My list in F5.3's v1.7.0 layout (you, Add to list, Edit profile, a More menu, All / Movies / Shows tabs over a poster grid); conversations with a header of who's talking, a title bar back to the title, Reply, and a new-conversation state (DS 5.17). Same data, queries, and visibility | F5.3's and F13's acceptance criteria pass; Sydney accepts it on her phone |
 
 **Across every slice:** each new screen meets DS 12.1 before the slice is called done, and is checked on iOS Safari first.
 
@@ -1258,6 +1259,8 @@ Decide before the slice that needs them.
 ---
 
 ## 16. Changelog
+
+- **v1.7.0 (2026-12-09):** Sydney accepted steps 23 and 23a. Step 24, from her UI handoff (2026-12-09): My list leads with you, **Add to list**, and **Edit profile**, then All / Movies / Shows tabs over a poster grid; Friends, Add recs, Settings, and Help move to a More menu (F5.3). Conversations get a header of who's talking, a title bar back to the title, **Reply** (a mention, F13), and a new-conversation state (DS 5.17). New `add_opened` entry point `my_list` (11.2). Not built, because they need a schema change or would change who can read a conversation: the profile bio and username, nested reply threads, and conversations with chosen participants (conversations keep F16.5's model).
 
 - **v1.6.3 (2026-12-09):** Home and the filter bar, from Sydney's screenshots the same day. Home drops the caught-up marker and its **Put in a good word** button: new cards run straight into earlier ones (F16.3; `home_caught_up` is still recorded when you reach the end of what's new). Home's poster runs the full width of the column, edge to edge on phones. The filter bar's service chips and All / Movies / Shows control become two dropdown filters at the top, Type and Streaming services (F5.4).
 - **v1.6.2 (2026-12-09):** Step 23, from Sydney's "Good Word: UI update handoff" (2026-12-09), title page only (F16.4). Her calls: conversations keep today's model (one under each good word, F16.5), so the handoff's chosen-participant conversations and "Start a conversation" aren't built; the count is of people you know, never a global one (F16.6 rule 4); the layouts come across but cobalt and the glossary stay ("good word", not "recommendation"). New order: the poster at the full width of the screen at every size (Sydney's follow-up the same day), with a floating Back and no app header below 1024px, title, the count, a full-width vouch button, the overview to 3 lines with More and Less, From your friends (good words with a Comment link, then one row per conversation with comments), group conversations (flag on), then Where to watch and Details, whose row shows the meta line. Cast and crew stays out (open question 19). Home, My list, and the conversation screen from the same handoff follow as later steps.

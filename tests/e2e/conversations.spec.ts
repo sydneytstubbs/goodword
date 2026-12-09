@@ -119,7 +119,7 @@ test.describe("conversations", () => {
     await tessPage.getByRole("option", { name: "Priya" }).click();
     await tessPage.getByRole("textbox", { name: "Comment" }).pressSequentially("you were SO right");
     await tessPage.getByRole("button", { name: "Spoiler" }).click();
-    await tessPage.getByRole("button", { name: "Send", exact: true }).click();
+    await tessPage.getByRole("button", { name: "Start conversation" }).click();
     await expect(tessPage.getByRole("article", { name: /^Tess/ })).toContainText("you were SO right");
     await expect(tessPage.getByText("Marked as spoiler").filter({ visible: true })).toBeVisible();
     await expect(tessPage.getByText("Sending…")).toHaveCount(0);
@@ -209,7 +209,7 @@ test.describe("conversations", () => {
     await expect(jonahPage.getByText("Nobody you know has vouched for this yet.").filter({ visible: true })).toBeVisible();
     await jonahPage.getByRole("link", { name: "Add a comment…" }).click();
     await jonahPage.getByRole("textbox", { name: "Comment" }).fill("anyone seen this?");
-    await jonahPage.getByRole("button", { name: "Send", exact: true }).click();
+    await jonahPage.getByRole("button", { name: "Start conversation" }).click();
     await expect(jonahPage.getByText("Sending…")).toHaveCount(0);
 
     const tessPage = await signedIn(browser, tess, "/activity");

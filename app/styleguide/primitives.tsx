@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Avatar, AvatarStack } from "@/components/ui/avatar";
 import { CountBadge, LabelBadge, UnreadDot } from "@/components/ui/badge";
@@ -17,6 +17,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
+import { tabId, Tabs } from "@/components/ui/tabs";
 import { TextField } from "@/components/ui/text-field";
 import { TextLink } from "@/components/ui/text-link";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,10 +26,11 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { groups, members, people } from "./fixtures";
 import { Component, Frame, Note, Section, Specimen, SpecimenGrid } from "./parts";
 
-const VARIANTS: ButtonVariant[] = ["primary", "secondary", "ghost", "danger"];
+const VARIANTS: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "danger"];
 const LABELS: Record<ButtonVariant, string> = {
   primary: "Put in a good word",
   secondary: "Copy link",
+  outline: "Edit profile",
   ghost: "Cancel",
   danger: "Leave group",
 };
@@ -60,6 +62,16 @@ function Buttons() {
               Size {size}
             </Button>
           ))}
+        </Specimen>
+        <Specimen label="pill: full-width actions on My list and the title page, in label-caps">
+          <div className="flex w-full max-w-title-page gap-3">
+            <Button variant="primary" size="lg" shape="pill" icon="add" fullWidth>
+              Add to list
+            </Button>
+            <Button variant="outline" size="lg" shape="pill" fullWidth>
+              Edit profile
+            </Button>
+          </div>
         </Specimen>
         <Specimen label="With icon">
           <Button variant="primary" icon="add">
@@ -219,6 +231,8 @@ function Toggles() {
   const [digest, setDigest] = useState(true);
   const [mentions, setMentions] = useState(false);
   const [view, setView] = useState<"all" | "movies" | "shows">("all");
+  const [tab, setTab] = useState<"all" | "movie" | "tv">("all");
+  const tabPanel = useId();
   return (
     <>
       <Component id="checkbox" title="Checkbox" spec="4.1.6">
@@ -238,6 +252,28 @@ function Toggles() {
           <Switch label="Weekly digest" description="Thursdays at 5pm" checked={digest} onCheckedChange={setDigest} />
           <Switch label="Mention emails" checked={mentions} onCheckedChange={setMentions} />
         </div>
+      </Component>
+      <Component id="tabs" title="Tabs" spec="4.1.21">
+        <SpecimenGrid>
+          <Specimen label="My list: label-caps, a 3px underline on the selected tab; arrow keys, Home, and End move">
+            <div className="w-full max-w-80">
+              <Tabs
+                label="Movies or shows"
+                tabs={[
+                  { value: "all", label: "All" },
+                  { value: "movie", label: "Movies" },
+                  { value: "tv", label: "Shows" },
+                ]}
+                value={tab}
+                onValueChange={setTab}
+                panelId={tabPanel}
+              />
+              <p id={tabPanel} role="tabpanel" aria-labelledby={tabId(tabPanel, tab)} className="pt-3 text-caption text-muted">
+                {{ all: "Everything on the list", movie: "Movies only", tv: "Shows only" }[tab]}
+              </p>
+            </div>
+          </Specimen>
+        </SpecimenGrid>
       </Component>
       <Component id="segmented" title="Segmented control" spec="4.1.8">
         <SpecimenGrid>

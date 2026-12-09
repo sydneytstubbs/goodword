@@ -82,7 +82,7 @@ test.describe("conversations under a good word", () => {
     await expect(priyaPage.getByRole("option")).toHaveCount(1);
     await priyaPage.getByRole("option", { name: "Jonah" }).click();
     await field.pressSequentially("the lighthouse bit got me");
-    await priyaPage.getByRole("button", { name: "Send", exact: true }).click();
+    await priyaPage.getByRole("button", { name: "Start conversation" }).click();
     await expect(priyaPage.getByText("Sending…")).toHaveCount(0);
 
     // Live delivery needs a websocket, which this test environment's proxy can't

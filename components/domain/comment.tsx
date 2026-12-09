@@ -15,8 +15,9 @@ import { PersonLink } from "./person-link";
 import { SpoilerCover, SpoilerToggle } from "./spoiler-cover";
 import type { CommentData, CommentSegment, Person } from "./types";
 
-// Comment (DESIGN-SYSTEM.md 4.2.10): one message in a title's conversation
-// within a group. Flat, no nested replies, no reactions, no read receipts.
+// Comment (DESIGN-SYSTEM.md 4.2.10): one message in a conversation. Flat: no
+// nested replies, reactions, or read receipts. Reply answers someone by
+// mentioning them in the composer.
 
 export type CommentStatus = "sent" | "sending" | "failed";
 
@@ -82,6 +83,7 @@ export function Comment({
   onSave,
   onDelete,
   onRetry,
+  onReply,
 }: {
   comment: CommentData;
   viewerId: string;
@@ -104,6 +106,8 @@ export function Comment({
   onSave: (body: CommentSegment[], spoiler: boolean) => void;
   onDelete: () => void;
   onRetry?: () => void;
+  /** Someone else's comment: starts your reply with "@Name" (DS 4.2.10). */
+  onReply?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -213,6 +217,17 @@ export function Comment({
               {time}
             </time>
             {comment.edited && <span className="text-caption text-muted">{t("comment.edited")}</span>}
+            {onReply && !isAuthor && status === "sent" && (
+              // Quiet, like the time beside it; the hit area still reaches 44px.
+              <button
+                type="button"
+                aria-label={t("comment.replyTo", { name: comment.author.name })}
+                onClick={onReply}
+                className="relative rounded-control text-caption font-semibold text-muted transition-colors duration-fast ease-standard before:absolute before:-inset-x-3 before:-inset-y-3.5 hover:text-default fc-edge"
+              >
+                {t("comment.reply")}
+              </button>
+            )}
           </div>
         )}
         <div className={cn(status === "sending" && "opacity-60")}>{body}</div>

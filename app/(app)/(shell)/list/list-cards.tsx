@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { FilterBar, type FilterChange } from "@/components/domain/filter-bar";
 import { RecCardGrid } from "@/components/domain/rec-card";
 import type { Group, Service, ListCard } from "@/components/domain/types";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Milestone } from "@/components/ui/milestone";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
+import { tabId, Tabs } from "@/components/ui/tabs";
 import {
   article,
   clearFilters,
@@ -21,6 +22,7 @@ import {
   parseFilters,
   serviceCounts,
   type Filters,
+  type TypeFilter,
 } from "@/lib/good-words/filters";
 import { applyOverlays, type ListScope } from "@/lib/good-words/list";
 import { t } from "@/lib/messages";
@@ -34,6 +36,14 @@ import { useGoodWords } from "../good-words";
 // time, with infinite scroll, a Load more fallback, and an end footer.
 
 const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4";
+// Posters only (My list): they sit close, like a photo grid (DS 5.6, v3.7.0).
+const POSTER_GRID = "grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4";
+
+const TYPE_TABS: Array<{ value: TypeFilter; key: "filters.all" | "filters.movies" | "filters.shows" }> = [
+  { value: "all", key: "filters.all" },
+  { value: "movie", key: "filters.movies" },
+  { value: "tv", key: "filters.shows" },
+];
 
 // Pages shown per list and filter, kept for the session, so Back from a
 // title returns to the same place (DS 5.1). Read only after the first
@@ -99,6 +109,7 @@ export function ListCards({
   scope,
   empty,
   after,
+  layout = "cards",
 }: {
   cards: ListCard[];
   /** Streaming services on the list in the viewer's region. */
@@ -108,7 +119,11 @@ export function ListCards({
   empty: ReactNode;
   /** Below the cards: the first-good-word prompt. */
   after?: ReactNode;
+  /** posters: My list's poster grid, with Recent / Movies / Shows tabs in place of the type filter. */
+  layout?: "cards" | "posters";
 }) {
+  const posters = layout === "posters";
+  const panelId = useId();
   const { overlays, viewer, groups, myServices } = useGoodWords();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -158,13 +173,66 @@ export function ListCards({
     );
   }
 
+  const results =
+    shown.length === 0 ? (
+      <NoResults
+        filters={filters}
+        services={services}
+        mine={scope.kind === "mine"}
+        unknownLength={unknownLength}
+        onClear={() => onChange(clearFilters(filters), "replace")}
+      />
+    ) : (
+      <section aria-label={t("list.goodWords", { count: shown.length })} className="flex flex-col gap-10">
+        <ul className={posters ? POSTER_GRID : GRID}>
+          {visible.map((card, i) => (
+            <li key={card.title.id} className={onServer.has(card.title.id) ? undefined : "motion-ok:animate-card-in"}>
+              <RecCardGrid
+                title={card.title}
+                goodWords={card.goodWords}
+                viewerId={viewer.id}
+                href={`/title/${card.title.type}/${card.title.tmdbId}${scope.kind === "group" ? `?group=${scope.groupId}` : ""}`}
+                variant={posters ? "poster" : "card"}
+                isNew={card.isNew}
+                commentCount={card.comments?.count}
+                unseenComments={card.comments?.unseen}
+                eager={i < 4}
+                lists={scope.kind === "mine" ? sharedLists(card, groupOf) : undefined}
+                friends={scope.kind === "mine" && card.friends}
+              />
+            </li>
+          ))}
+        </ul>
+        {after}
+        {hasMore ? (
+          <div ref={sentinel} className="flex justify-center">
+            <Button variant="secondary" onClick={loadMore}>
+              {t("list.loadMore")}
+            </Button>
+          </div>
+        ) : (
+          <p className="text-center text-caption text-muted">{t("list.end")}</p>
+        )}
+      </section>
+    );
+
   return (
     <>
       <ListMilestone />
+      {posters && (
+        <Tabs
+          label={t("filters.typeLabel")}
+          tabs={TYPE_TABS.map(({ value, key }) => ({ value, label: t(key) }))}
+          value={filters.type}
+          onValueChange={(type) => onChange({ ...filters, type }, "push")}
+          panelId={panelId}
+        />
+      )}
       <div ref={stuckRef} aria-hidden="true" className="-mb-8 h-px" />
       <FilterBar
         filters={filters}
         stuck={stuck}
+        typeFilter={!posters}
         resultCount={shown.length}
         onChange={onChange}
         options={{
@@ -175,45 +243,12 @@ export function ListCards({
           ...(scope.kind === "mine" && groupsEnabled ? { groups: groups.map(({ id, name }) => ({ id, name })) } : {}),
         }}
       />
-      {shown.length === 0 ? (
-        <NoResults
-          filters={filters}
-          services={services}
-          mine={scope.kind === "mine"}
-          unknownLength={unknownLength}
-          onClear={() => onChange(clearFilters(filters), "replace")}
-        />
+      {posters ? (
+        <div id={panelId} role="tabpanel" aria-labelledby={tabId(panelId, filters.type)}>
+          {results}
+        </div>
       ) : (
-        <section aria-label={t("list.goodWords", { count: shown.length })} className="flex flex-col gap-10">
-          <ul className={GRID}>
-            {visible.map((card, i) => (
-              <li key={card.title.id} className={onServer.has(card.title.id) ? undefined : "motion-ok:animate-card-in"}>
-                <RecCardGrid
-                  title={card.title}
-                  goodWords={card.goodWords}
-                  viewerId={viewer.id}
-                  href={`/title/${card.title.type}/${card.title.tmdbId}${scope.kind === "group" ? `?group=${scope.groupId}` : ""}`}
-                  isNew={card.isNew}
-                  commentCount={card.comments?.count}
-                  unseenComments={card.comments?.unseen}
-                  eager={i < 4}
-                  lists={scope.kind === "mine" ? sharedLists(card, groupOf) : undefined}
-                  friends={scope.kind === "mine" && card.friends}
-                />
-              </li>
-            ))}
-          </ul>
-          {after}
-          {hasMore ? (
-            <div ref={sentinel} className="flex justify-center">
-              <Button variant="secondary" onClick={loadMore}>
-                {t("list.loadMore")}
-              </Button>
-            </div>
-          ) : (
-            <p className="text-center text-caption text-muted">{t("list.end")}</p>
-          )}
-        </section>
+        results
       )}
     </>
   );

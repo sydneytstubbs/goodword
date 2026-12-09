@@ -139,7 +139,7 @@ test.describe("signed in", () => {
     if (link.error) throw link.error;
     await page.goto(`/auth/confirm?token_hash=${link.data.properties.hashed_token}&next=%2Fyou`);
     await expect(page).toHaveURL(/\/you$/);
-    await expect(page.getByText("Signed in as Tess").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Tess", { exact: true }).filter({ visible: true })).toBeVisible();
     await expectNoViolations(page);
 
     await page.goto("/sign-in");

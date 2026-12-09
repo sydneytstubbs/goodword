@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/cn";
 import { isDesktopPointer } from "@/lib/hooks";
 import { t } from "@/lib/messages";
@@ -17,6 +17,7 @@ import { VisibilityLine, type GroupWithCount } from "./visibility-line";
 // who can see it and whom you already know (PRD F16.5). An inserted mention is atomic:
 // Backspace removes the whole "@Name". Desktop: Enter sends, Shift+Enter
 // adds a line. Mobile: Return adds a line. Drafts survive for the session.
+// The screen can focus the field, or start a reply by mentioning someone.
 
 const MAX = 500;
 const COUNTER_AT = 400;
@@ -32,6 +33,13 @@ function matchMembers(members: Person[], query: string): Person[] {
   return [...prefix, ...contains].slice(0, MAX_SUGGESTIONS);
 }
 
+/** What the conversation screen can do to the composer. */
+export type ComposerHandle = {
+  focus: () => void;
+  /** Reply (DS 4.2.10): "@Name " at the caret, unless they're already mentioned. */
+  mention: (person: Person) => void;
+};
+
 /** Under a good word: whose it is, and whether it's yours (PRD F16.5). */
 export type ComposerWord = { authorName: string; mine: boolean };
 
@@ -43,7 +51,8 @@ export function Composer({
   draftKey,
   autoFocus = false,
   hint,
-  inputRef,
+  sendLabel,
+  ref,
   onSend,
 }: {
   /** A group's conversation. */
@@ -59,8 +68,9 @@ export function Composer({
   autoFocus?: boolean;
   /** A one-time hint above the field, e.g. suggesting Spoiler (DS 5.17). */
   hint?: ReactNode;
-  /** The text field, so the screen can focus it (the empty conversation, DS 5.17). */
-  inputRef?: RefObject<HTMLTextAreaElement | null>;
+  /** The send button's name, e.g. "Start conversation" for the first comment (DS 5.17). */
+  sendLabel?: string;
+  ref?: Ref<ComposerHandle>;
   onSend: (comment: ComposerSend) => void;
 }) {
   const [text, setText] = useState("");
@@ -135,6 +145,27 @@ export function Composer({
     updateQuery(value, caret);
   }
 
+  /** Puts `insert` at `caret` (after a space if it would touch a word) and moves the caret past it. */
+  function insertAt(caret: number, insert: string) {
+    const spaced = caret > 0 && !/\s/.test(text[caret - 1]) ? ` ${insert}` : insert;
+    pendingCaret.current = Math.min(caret + spaced.length, MAX);
+    setText((text.slice(0, caret) + spaced + text.slice(caret)).slice(0, MAX));
+  }
+
+  useImperativeHandle(ref, () => ({
+    focus: () => textareaRef.current?.focus(),
+    mention: (person) => {
+      const el = textareaRef.current;
+      if (!el) return;
+      if (text.includes(`@${person.name}`)) {
+        el.focus();
+        return;
+      }
+      insertAt(document.activeElement === el ? el.selectionStart : text.length, `@${person.name} `);
+      setQuery(null);
+    },
+  }));
+
   function insertMention(person: Person) {
     const el = textareaRef.current;
     if (!el) return;
@@ -197,12 +228,7 @@ export function Composer({
   function mentionButton() {
     const el = textareaRef.current;
     if (!el) return;
-    const caret = el.selectionStart;
-    const needsSpace = caret > 0 && !/\s/.test(text[caret - 1]);
-    const insert = `${needsSpace ? " " : ""}@`;
-    const next = text.slice(0, caret) + insert + text.slice(caret);
-    setText(next);
-    pendingCaret.current = caret + insert.length;
+    insertAt(el.selectionStart, "@");
     setQuery("");
     setActive(0);
   }
@@ -256,10 +282,7 @@ export function Composer({
       </label>
       <textarea
         id={`${listId}-input`}
-        ref={(el) => {
-          textareaRef.current = el;
-          if (inputRef) inputRef.current = el;
-        }}
+        ref={textareaRef}
         rows={1}
         value={text}
         maxLength={MAX}
@@ -287,7 +310,7 @@ export function Composer({
           type="button"
           onClick={send}
           aria-disabled={empty || undefined}
-          aria-label={empty ? t("composer.sendEmpty") : t("composer.send")}
+          aria-label={empty ? t("composer.sendEmpty") : (sendLabel ?? t("composer.send"))}
           className={cn(
             "group grid size-target place-items-center",
             text.length < COUNTER_AT && "ms-auto",

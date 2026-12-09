@@ -40,6 +40,21 @@ test("segmented control moves with arrow keys", async ({ page }) => {
   await expect(group.getByRole("radio", { name: "Movies" })).toBeFocused();
 });
 
+test("tabs: arrow keys, Home, and End move the selection; the panel follows", async ({ page }) => {
+  await open(page, "light");
+  const tabs = page.getByRole("tablist", { name: "Movies or shows" });
+  await tabs.getByRole("tab", { name: "All" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.getByRole("tab", { name: "Movies" })).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.getByRole("tab", { name: "Movies" })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Movies" })).toHaveText("Movies only");
+  await page.keyboard.press("End");
+  await expect(tabs.getByRole("tab", { name: "Shows" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.getByRole("tab", { name: "All" })).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.getByRole("tab", { name: "Shows" })).toHaveAttribute("tabindex", "-1");
+});
+
 test("dialog: focus goes to the title, Esc closes and returns focus", async ({ page }) => {
   await open(page, "light");
   const trigger = page.getByRole("button", { name: "Open the leave dialog" });

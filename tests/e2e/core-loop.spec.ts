@@ -207,7 +207,7 @@ test.describe("the core loop", () => {
   test("with no groups or friends yet: shared with friends for later, and an Invite action", async ({ browser }) => {
     const page = await signedIn(browser, mo, "/you");
     await expect(page.getByRole("heading", { level: 2, name: "No recs yet" })).toBeVisible();
-    await page.getByRole("main").getByRole("button", { name: "Put in a good word" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Add to list" }).click();
     const sheet = await pick(page, "Moth Season");
     await expect(sheet.getByText("Visible to your friends, once you add some").filter({ visible: true })).toBeVisible();
     await sheet.getByRole("button", { name: "Put in a good word" }).click();

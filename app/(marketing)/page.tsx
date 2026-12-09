@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Wordmark } from "@/components/domain/wordmark";
-import { buttonBase, buttonSizes, buttonVariants } from "@/components/ui/button-styles";
+import { buttonClass } from "@/components/ui/button-styles";
 import { groups, members, people, titles } from "@/components/marketing/content";
 import { ComingSoon, MarketingNav } from "@/components/marketing/nav";
 import { PhoneFrame } from "@/components/marketing/phone-frame";
@@ -63,7 +63,7 @@ function Hero() {
           <p className="max-w-subhead text-body-marketing text-muted">{t("marketing.hero.subhead")}</p>
           <div>
             {/* It goes somewhere (in-page), so it's a link with the primary button's look. */}
-            <a href="#how-it-works" className={cn(buttonBase, buttonVariants.primary, buttonSizes.lg)}>
+            <a href="#how-it-works" className={buttonClass({ variant: "primary", size: "lg" })}>
               {t("marketing.hero.cta")}
             </a>
           </div>

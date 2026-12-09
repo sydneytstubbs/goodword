@@ -128,6 +128,15 @@ function RecCards() {
           <RecCardGrid title={titles.moth} goodWords={[{ person: people.bea, at: NOW }]} href="#rec-card" viewerId={viewer.id} />
         </div>
       </Specimen>
+      <Specimen label="grid, poster: My list. Posters only, close together; the link still names the title, who vouched, and where it's shared" wide>
+        <ul className="grid w-full grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+          {[titles.nightFerry, titles.lowTide, titles.heist, titles.moth].map((title) => (
+            <li key={title.id}>
+              <RecCardGrid variant="poster" title={title} goodWords={[{ person: viewer, at: NOW }]} href="#rec-card" viewerId={viewer.id} lists={[]} />
+            </li>
+          ))}
+        </ul>
+      </Specimen>
       <Specimen label="row: the vouch button is a separate target; it says “Add” below 768px" wide>
         <div className="w-full max-w-detail">
           <RecCardRow title={titles.nightFerry} goodWords={goodWords.nightFerry} href="#rec-card" viewerId={viewer.id} trailing={<VouchButton vouched={false} titleName={titles.nightFerry.name} {...handlers} />} />
@@ -480,6 +489,7 @@ function Conversation() {
                   status={sendState[comment.id] ?? "sent"}
                   onSave={(body) => setList((l) => l.map((c) => (c.id === comment.id ? { ...c, body, edited: true } : c)))}
                   onDelete={() => remove(comment.id)}
+                  onReply={() => {}}
                 />
               </li>
             ))}

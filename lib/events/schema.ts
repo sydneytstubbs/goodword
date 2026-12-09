@@ -19,7 +19,7 @@ export const EVENTS = {
   sign_in_completed: { client: false, props: { method: ["magic_link", "google"], new_user: "bool" } },
   add_opened: {
     client: true,
-    props: { entry_point: ["tab", "rail", "shortcut", "title", "search_row", "join_prompt", "empty_state", "email", "home_card"] },
+    props: { entry_point: ["tab", "rail", "shortcut", "title", "search_row", "join_prompt", "empty_state", "email", "home_card", "my_list"] },
   },
   search_performed: { client: false, props: { query_length: "int", result_count: "int" } },
   good_word_created: {

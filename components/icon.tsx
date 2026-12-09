@@ -6,6 +6,7 @@ import {
   Bell,
   CaretDown,
   CaretLeft,
+  CaretRight,
   CaretUp,
   ChatCircle,
   Check,
@@ -43,6 +44,8 @@ export const icons = {
   search: MagnifyingGlass,
   close: X,
   back: CaretLeft,
+  // Onward to a page, like the conversation's title bar (DS 5.17)
+  forward: CaretRight,
   switcher: CaretDown,
   // Collapsible sections on the title page (DS 5.7)
   expand: CaretDown,

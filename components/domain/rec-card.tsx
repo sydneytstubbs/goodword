@@ -40,12 +40,17 @@ function latestNote(goodWords: GoodWord[]): string | undefined {
   return [...goodWords].filter((g) => g.note).sort((a, b) => b.at.getTime() - a.at.getTime())[0]?.note;
 }
 
-/** grid: lists. No card box; the poster is the object. */
+/**
+ * grid: lists. No card box; the poster is the object. The poster variant
+ * (My list, DS 4.2.2 v3.7.0) shows only the poster; its link still names
+ * everything the card would show.
+ */
 export function RecCardGrid({
   title,
   goodWords,
   viewerId,
   href,
+  variant = "card",
   isNew = false,
   commentCount = 0,
   unseenComments = false,
@@ -55,6 +60,7 @@ export function RecCardGrid({
   className,
 }: Common & {
   href: string;
+  variant?: "card" | "poster";
   isNew?: boolean;
   commentCount?: number;
   unseenComments?: boolean;
@@ -85,37 +91,41 @@ export function RecCardGrid({
         <Poster title={title} eager={eager} className="transition-shadow duration-fast ease-standard group-hover:shadow-md" />
         {isNew && <LabelBadge className="absolute top-2 start-2" />}
       </span>
-      <span className="flex flex-col gap-1">
-        <span className="line-clamp-2 text-card-title text-default">{title.name}</span>
-        <span className="flex items-center gap-2 text-caption text-muted">
-          {titleMeta(title)}
-          {commentCount > 0 && (
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Icon name="comment" size={16} />
-              {commentCount}
-              {unseenComments && <UnreadDot size={6} />}
+      {variant === "card" && (
+        <>
+          <span className="flex flex-col gap-1">
+            <span className="line-clamp-2 text-card-title text-default">{title.name}</span>
+            <span className="flex items-center gap-2 text-caption text-muted">
+              {titleMeta(title)}
+              {commentCount > 0 && (
+                <span className="inline-flex items-center gap-1 tabular-nums">
+                  <Icon name="comment" size={16} />
+                  {commentCount}
+                  {unseenComments && <UnreadDot size={6} />}
+                </span>
+              )}
+            </span>
+          </span>
+          <VouchedByRow goodWords={goodWords} viewerId={viewerId} />
+          {note && <span className="line-clamp-2 text-caption text-muted">“{note}”</span>}
+          {lists && (
+            <span className="flex flex-wrap gap-1">
+              {lists.length === 0 && !friends ? (
+                <span className="inline-flex items-center gap-1 text-caption text-muted">
+                  <Icon name="private" size={16} />
+                  {t("vouch.onlyYou")}
+                </span>
+              ) : (
+                <>
+                  {friends && <FriendsChip label={t("vouch.friendsChip")} />}
+                  {lists.map((group) => (
+                    <GroupChip key={group.id} group={group} />
+                  ))}
+                </>
+              )}
             </span>
           )}
-        </span>
-      </span>
-      <VouchedByRow goodWords={goodWords} viewerId={viewerId} />
-      {note && <span className="line-clamp-2 text-caption text-muted">“{note}”</span>}
-      {lists && (
-        <span className="flex flex-wrap gap-1">
-          {lists.length === 0 && !friends ? (
-            <span className="inline-flex items-center gap-1 text-caption text-muted">
-              <Icon name="private" size={16} />
-              {t("vouch.onlyYou")}
-            </span>
-          ) : (
-            <>
-              {friends && <FriendsChip label={t("vouch.friendsChip")} />}
-              {lists.map((group) => (
-                <GroupChip key={group.id} group={group} />
-              ))}
-            </>
-          )}
-        </span>
+        </>
       )}
     </NextLink>
   );

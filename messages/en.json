@@ -265,7 +265,9 @@
     "deleted": "Comment deleted.",
     "markedSpoiler": "Marked as spoiler",
     "editLabel": "Edit your comment",
-    "list": "Comments"
+    "list": "Comments",
+    "reply": "Reply",
+    "replyTo": "Reply to {name}"
   },
   "composer": {
     "label": "Comment",
@@ -280,7 +282,8 @@
     "placeholderWord": "Say something about this…",
     "suggestionsLabelWord": "People who can see this good word",
     "audienceWord": "Everyone who can see {name}'s good word will see this",
-    "audienceYourWord": "Everyone who can see your good word will see this"
+    "audienceYourWord": "Everyone who can see your good word will see this",
+    "start": "Start conversation"
   },
   "spoiler": {
     "cover": "Spoiler from {name} · Tap to reveal",
@@ -323,7 +326,12 @@
     "offline": "You're offline. You can keep reading what's already loaded.",
     "wordHeading": "{name}'s good word",
     "yourWordHeading": "Your good word",
-    "wordDocumentTitle": "{title} · {name}'s good word · Good Word"
+    "wordDocumentTitle": "{title} · {name}'s good word · Good Word",
+    "newHeading": "New conversation",
+    "about": "About {title}",
+    "underWord": "Under {name}'s good word",
+    "underYourWord": "Under your good word",
+    "writeFirst": "Write the first comment"
   },
   "activityScreen": {
     "title": "Activity",
@@ -529,15 +537,13 @@
     "emptyBody": "What's something you'd tell a friend to watch?",
     "groupsHeading": "Your groups",
     "noGroups": "You're not in any groups yet.",
-    "accountHeading": "Account",
-    "signedInAs": "Signed in as {name}",
-    "signOut": "Sign out",
-    "goodWordsHeading": "Your good words",
     "settingsLink": "Settings",
     "helpLink": "Help",
     "homeScreenTip": "Add Good Word to your Home Screen for one-tap access. In Safari, tap Share, then Add to Home Screen.",
     "homeScreenDismiss": "Dismiss",
-    "friendsLink": "Friends"
+    "friendsLink": "Friends",
+    "addToList": "Add to list",
+    "editProfile": "Edit profile"
   },
   "join": {
     "invited": "{name} invited you to {group}.",
