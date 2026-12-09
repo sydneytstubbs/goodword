@@ -325,8 +325,8 @@ export function HomeScreen({
               <ul className="flex flex-col">{renderItems(interleave(fresh, freshLines), true)}</ul>
             </section>
           )}
-          {/* No caught-up marker (Sydney, v1.6.3); this still records reaching the end of what's new. */}
-          <div ref={caughtUpRef} aria-hidden="true" className="h-px" />
+          {/* No marker here since PRD v1.6.3; this sentinel still records reaching the end of what's new. */}
+          <div ref={caughtUpRef} className="h-px" />
           {earlierShown.length + earlierLines.length > 0 && (
             <section aria-label={t("home.earlierCards")} className="flex flex-col gap-8">
               <ul className="flex flex-col">

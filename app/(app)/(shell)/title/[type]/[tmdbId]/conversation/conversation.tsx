@@ -27,6 +27,7 @@ import {
 } from "@/lib/conversations/actions";
 import type { ConversationComment, ConversationKey, ConversationPage } from "@/lib/conversations/types";
 import { prefersReducedMotion } from "@/lib/hooks";
+import { backIfHistory } from "@/lib/history";
 import { t } from "@/lib/messages";
 import { useBroadcast } from "@/lib/supabase/realtime";
 import { useActivityCount } from "../../../../activity-count";
@@ -439,13 +440,8 @@ export function Conversation({
     return () => observer.disconnect();
   }, [hasOlder]);
 
-  function back(e: React.MouseEvent) {
-    // Back returns to wherever you came from (PRD 6.2); from an email link, to title detail.
-    if (window.history.length > 1) {
-      e.preventDefault();
-      router.back();
-    }
-  }
+  // From an email link, with no history, Back goes to title detail.
+  const back = (e: React.MouseEvent) => backIfHistory(e, () => router.back());
 
   let body: ReactNode;
   if (!initial) {

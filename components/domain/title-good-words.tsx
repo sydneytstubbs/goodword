@@ -91,8 +91,6 @@ function ConversationRow({
     if (!people.some((p) => p.id === person.id)) people.push(person);
   }
   const nameOf = (person: Person) => (person.id === viewerId ? t("common.you") : person.name);
-  // A spoiler never previews, even your own (DS 4.2.12).
-  const preview = latest && (latest.spoiler ? null : plainText(latest.body));
   return (
     <li>
       <NextLink
@@ -106,12 +104,13 @@ function ConversationRow({
           <span className="truncate text-body-strong text-default">{nameList(people.map(nameOf))}</span>
           {latest && (
             <span className="truncate text-caption text-muted">
-              {preview === null ? (
+              {/* A spoiler never previews, even your own (DS 4.2.12). */}
+              {latest.spoiler ? (
                 <>
                   {nameOf(latest.author)}: <span className="italic">{t("spoiler.preview")}</span>
                 </>
               ) : (
-                t("title.latestComment", { name: nameOf(latest.author), text: preview ?? "" })
+                t("title.latestComment", { name: nameOf(latest.author), text: plainText(latest.body) })
               )}
             </span>
           )}

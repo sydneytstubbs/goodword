@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { ListCard, Title } from "@/components/domain/types";
 import {
   article,
-  barServices,
   clearFilters,
   DEFAULT_FILTERS,
   filterList,
@@ -133,12 +132,6 @@ describe("chip counts (PRD F5.4)", () => {
       ["Netflix", 3, 2],
       ["Hulu", 2, 2],
     ]);
-  });
-
-  it("shows five services, plus any other that's selected", () => {
-    const ranked = Array.from({ length: 8 }, (_, i) => ({ id: i + 1, name: `Service ${i + 1}` }));
-    expect(barServices(ranked, f({})).map((s) => s.id)).toEqual([1, 2, 3, 4, 5]);
-    expect(barServices(ranked, f({ services: [7, 2] })).map((s) => s.id)).toEqual([1, 2, 3, 4, 5, 7]);
   });
 
   it("lists genres present on the list, most common first", () => {

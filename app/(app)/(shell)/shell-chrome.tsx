@@ -19,8 +19,8 @@ import { QueuedGoodWords } from "./queued-good-words";
 // screen, so it gets neither; nor does the review deck, with its action bar.
 // The title page keeps the tab bar but has no header: its poster runs to the
 // top, with Back floating on it (DS 5.7, v3.6.0).
-
 const TITLE_PAGE = /^\/title\/(?:movie|tv)\/\d+$/;
+
 export function ShellChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { count } = useActivityCount();

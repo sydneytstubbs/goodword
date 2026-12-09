@@ -21,8 +21,8 @@ const sizes: Record<PosterSize, string> = {
   confirm: "w-32",
   grid: "w-full",
   detail: "w-full max-w-80",
-  // Home cards: the column's width, up to 384px (DS 4.2.1).
-  feature: "w-full max-w-96",
+  // Home cards: the column's full width, flush (DS 4.2.1, v3.6.1).
+  feature: "w-full",
   // The title page: the full width of the screen (beside the rail on desktop), flush (DS 4.2.1, v3.6.0).
   hero: "w-full",
 };
@@ -35,7 +35,8 @@ const renderedWidths: Record<PosterSize, string> = {
   confirm: "128px",
   grid: "(min-width: 768px) 240px, 50vw",
   detail: "320px",
-  feature: "(min-width: 416px) 384px, calc(100vw - 32px)",
+  // Home's column is at most 65ch, about 640px.
+  feature: "(min-width: 640px) 640px, 100vw",
   hero: "(min-width: 1024px) calc(100vw - 240px), 100vw",
 };
 
@@ -59,8 +60,8 @@ export function Poster({
 }) {
   const [failed, setFailed] = useState(false);
   const small = size === "row" || size === "activity";
-  // The hero sits flush: no radius, shadow, or edge ring.
-  const flush = size === "hero";
+  // Full-width posters sit flush: no radius, shadow, or edge ring.
+  const flush = size === "hero" || size === "feature";
   const src = title.posterPath ? posterSrc(title.posterPath) : title.posterUrl;
   const showImage = src && !failed;
 
@@ -83,7 +84,7 @@ export function Poster({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
-          srcSet={title.posterPath ? (flush ? heroSrcSet(title.posterPath) : posterSrcSet(title.posterPath)) : undefined}
+          srcSet={title.posterPath ? (size === "hero" ? heroSrcSet(title.posterPath) : posterSrcSet(title.posterPath)) : undefined}
           sizes={title.posterPath ? renderedWidths[size] : undefined}
           alt=""
           width={342}

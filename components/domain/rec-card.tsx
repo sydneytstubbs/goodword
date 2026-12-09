@@ -238,9 +238,9 @@ export function TitleDetails({ title, originalTitle }: { title: Title; originalT
 /**
  * detail: the title screen (DS 4.2.2, 5.7; PRD F16.4, v3.6.0): the hero
  * poster, always the full width of the screen, with Back floating on it;
- * then, in a 480px column with side padding, the title, the count of people you know who have it on their
- * list, the vouch button, and the overview; then From your friends; then the
- * group conversations; then where to watch and details, collapsed.
+ * then, in a 480px column, the title, how many people you know have it on
+ * their list, the vouch button, and the overview; then From your friends;
+ * then the group conversations; then where to watch and details, collapsed.
  */
 export function RecCardDetail({
   title,
@@ -304,7 +304,7 @@ export function RecCardDetail({
               </p>
             )}
           </div>
-          {vouchButton && <div>{vouchButton}</div>}
+          {vouchButton}
           {overview}
         </div>
         {!people && goodWords.length === 0 && noGoodWords && <p className="text-body text-muted">{noGoodWords}</p>}
@@ -453,9 +453,9 @@ export function RecCardHome({
         )}
         {group && <GroupChip group={group} />}
       </div>
-      {/* The poster runs the full width, edge to edge past the column's padding (DS 4.2.2 home, v3.6.1). */}
+      {/* Edge to edge, past the column's padding (DS 4.2.2 home, v3.6.1). */}
       <NextLink href={href} aria-label={card.isNew ? `${title.name}. ${t("common.new")}.` : title.name} className="relative -mx-4 block">
-        <Poster title={title} size="hero" eager={eager} />
+        <Poster title={title} size="feature" eager={eager} />
         {card.isNew && <LabelBadge className="absolute top-3 start-4" />}
       </NextLink>
       <div className="-ms-3 flex flex-wrap items-center gap-2">

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import {
-  barServices,
   clearFilters,
   isFiltered,
   toggle,
@@ -50,10 +49,12 @@ const LENGTHS: Array<{ value: Length; key: "filters.length30" | "filters.length1
 
 const sortLabel = (sort: Sort) => t(sort === "newest" ? "filters.newest" : "filters.vouched");
 
-/** Filters inside the More filters sheet that are on. */
-function moreCount(filters: Filters, barIds: number[]): number {
+const TYPES: TypeFilter[] = ["all", "movie", "tv"];
+const typeName = (type: TypeFilter) => t(type === "movie" ? "filters.movies" : type === "tv" ? "filters.shows" : "filters.all");
+
+/** Filters on in the More filters sheet that the bar's dropdowns don't show. */
+function moreCount(filters: Filters): number {
   return (
-    filters.services.filter((id) => !barIds.includes(id)).length +
     filters.genres.length +
     (filters.length ? 1 : 0) +
     filters.groups.length +
@@ -79,14 +80,11 @@ export function FilterBar({
   sortable?: boolean;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const bar = barServices(options.services, filters);
-  // Every service is in the Services dropdown, so More filters counts none of them.
   const filtered = isFiltered(filters);
-  const more = moreCount(filters, bar.map((s) => s.id));
+  const more = moreCount(filters);
   const groupName = new Map((options.groups ?? []).map((g) => [g.id, g.name]));
-  const chips = filters.genres.length > 0 || filters.length !== null || filters.mine || filters.groups.length > 0;
-  const typeLabel = t(filters.type === "movie" ? "filters.movies" : filters.type === "tv" ? "filters.shows" : "filters.all");
-  const picked = bar.filter((s) => filters.services.includes(s.id));
+  const chips = more > 0;
+  const picked = options.services.filter((s) => filters.services.includes(s.id));
   const servicesLabel =
     picked.length === 0 ? t("filters.servicesShort") : picked.length === 1 ? picked[0].name : t("filters.servicesCount", { count: picked.length });
 
@@ -102,28 +100,26 @@ export function FilterBar({
       <div className="flex flex-wrap items-center gap-2">
         <DropdownFilter
           label={t("filters.typeLabel")}
-          value={typeLabel}
+          value={typeName(filters.type)}
           active={filters.type !== "all"}
-          items={(["all", "movie", "tv"] as TypeFilter[]).map((type) => ({
-            label: t(type === "movie" ? "filters.movies" : type === "tv" ? "filters.shows" : "filters.all"),
+          items={TYPES.map((type) => ({
+            label: typeName(type),
             selected: filters.type === type,
             onSelect: () => onChange({ ...filters, type }, "push"),
           }))}
         />
-        <DropdownFilter
-          label={t("filters.services")}
-          value={servicesLabel}
-          active={picked.length > 0}
-          items={
-            bar.length === 0
-              ? [{ label: t("filters.noServices"), selected: false, onSelect: () => {} }]
-              : bar.map((service) => ({
-                  label: t("filters.serviceItem", { name: service.name, count: service.count }),
-                  selected: filters.services.includes(service.id),
-                  onSelect: () => onChange({ ...filters, services: toggle(filters.services, service.id) }, "replace"),
-                }))
-          }
-        />
+        {options.services.length > 0 && (
+          <DropdownFilter
+            label={t("filters.services")}
+            value={servicesLabel}
+            active={picked.length > 0}
+            items={options.services.map((service) => ({
+              label: t("filters.serviceItem", { name: service.name, count: service.count }),
+              selected: filters.services.includes(service.id),
+              onSelect: () => onChange({ ...filters, services: toggle(filters.services, service.id) }, "replace"),
+            }))}
+          />
+        )}
         <ChipButton
           label={t("filters.more")}
           count={more}
@@ -217,7 +213,7 @@ function DropdownFilter({
     <Menu
       label={label}
       align="start"
-      items={items.map((item) => ({ label: item.label, ...(item.selected ? { icon: "vouched" as const } : {}), onSelect: item.onSelect }))}
+      items={items.map(({ label, selected, onSelect }) => ({ label, icon: selected ? "vouched" : undefined, onSelect }))}
       trigger={(props) => (
         <button
           type="button"

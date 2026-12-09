@@ -13,6 +13,7 @@ import { Poster } from "@/components/domain/poster";
 import { ImportRollupLine, RecCardDetail, RecCardGrid, RecCardHome, RecCardRow, VouchedByRow } from "@/components/domain/rec-card";
 import { RobotGuessCard } from "@/components/domain/robot-guess-card";
 import { SpoilerCover } from "@/components/domain/spoiler-cover";
+import { TitleBack } from "@/components/domain/title-back";
 import { TitleGoodWords } from "@/components/domain/title-good-words";
 import { TitleSearch } from "@/components/domain/title-search";
 import type { CommentData } from "@/components/domain/types";
@@ -20,7 +21,6 @@ import { GroupPicker, VisibilityLine } from "@/components/domain/visibility-line
 import { VouchButton } from "@/components/domain/vouch-button";
 import { WhereToWatchList, WhereToWatchSkeleton } from "@/components/domain/where-to-watch";
 import { Wordmark } from "@/components/domain/wordmark";
-import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { t } from "@/lib/messages";
@@ -171,11 +171,7 @@ function RecCards() {
               now={NOW}
               whereToWatch={<WhereToWatchList providers={providers} headingLevel={5} />}
               knownCount={2}
-              back={
-                <a href="#rec-card" aria-label={t("title.back")} className="grid size-target place-items-center rounded-pill bg-surface-raised text-default shadow-sm fc-edge">
-                  <Icon name="back" size={24} />
-                </a>
-              }
+              back={<TitleBack href="#rec-card" />}
               vouchButton={<VouchButton vouched block withFriends {...handlers} />}
               people={
                 <TitleGoodWords

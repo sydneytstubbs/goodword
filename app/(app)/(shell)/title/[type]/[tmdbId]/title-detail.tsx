@@ -4,11 +4,11 @@ import { RecCardDetail } from "@/components/domain/rec-card";
 import type { ReactNode } from "react";
 import { TitleGoodWords, type TitlePageGoodWord } from "@/components/domain/title-good-words";
 import type { GoodWord, MyGoodWord, Title } from "@/components/domain/types";
+import { TitleBack } from "@/components/domain/title-back";
 import { VouchButton } from "@/components/domain/vouch-button";
 import { t } from "@/lib/messages";
 import { useAdd } from "../../../add";
 import { useGoodWords } from "../../../good-words";
-import { TitleBack } from "./title-back";
 
 // Title detail (PRD F6, DS 4.2.2 `detail`): who in your groups vouched, yours
 // first as "You", where to watch, and the vouch button, this screen's one

@@ -27,7 +27,6 @@ export type Filters = {
 export const DEFAULT_FILTERS: Filters = { type: "all", services: [], genres: [], length: null, sort: "newest", groups: [], mine: false, myServices: [] };
 
 export const PAGE_SIZE = 24;
-export const TOP_SERVICES = 5;
 
 type Params = { get(name: string): string | null };
 
@@ -148,16 +147,6 @@ export function genreCounts(cards: ListCard[], filters: Filters): Array<{ name: 
   return [...totals.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([name]) => ({ name, count: others.filter((c) => c.title.genres.includes(name)).length }));
-}
-
-/**
- * The service chips on the bar: the five most common on the list, in a
- * stable order so chips don't jump as filters change, plus any other
- * selected service, so every active filter stays visible (DS 5.6).
- */
-export function barServices<T extends Service>(ranked: T[], filters: Filters): T[] {
-  const top = ranked.slice(0, TOP_SERVICES);
-  return [...top, ...ranked.filter((s) => !top.includes(s) && filters.services.includes(s.id))];
 }
 
 /**
