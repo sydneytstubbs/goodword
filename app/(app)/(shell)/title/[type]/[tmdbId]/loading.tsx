@@ -5,10 +5,10 @@ import { t } from "@/lib/messages";
 // the title, the count, the vouch button, and the overview.
 export default function TitleLoading() {
   return (
-    <main className="mx-auto w-full max-w-title-page pb-12">
+    <main className="w-full pb-12">
       <SkeletonRegion label={t("titleDetail.loading")} className="flex flex-col">
         <Skeleton className="aspect-2/3 w-full" />
-        <div className="flex flex-col gap-4 px-4 pt-5">
+        <div className="mx-auto flex w-full max-w-title-page flex-col gap-4 px-4 pt-5">
           <Skeleton className="h-12 w-3/4 rounded-control" />
           <Skeleton className="h-4 w-1/2 rounded-control" />
           <Skeleton className="h-12 w-full rounded-pill" />

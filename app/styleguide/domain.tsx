@@ -137,7 +137,8 @@ function RecCards() {
       </Specimen>
       <Specimen label="detail: the hero poster, the title, the block vouch button, and the overview with More; each good word with your groups it's in; then Where to watch and Details, collapsed (title-l is its h1; shown lower here)" wide>
         <Frame>
-          <div className="p-5 md:p-8">
+          {/* No padding: the hero poster runs to the frame's edges, as on the page. */}
+          <div className="pb-5 md:pb-8">
             <RecCardDetail
               title={titles.nightFerry}
               goodWords={[
@@ -160,7 +161,8 @@ function RecCards() {
       </Specimen>
       <Specimen label="detail, the title page: Back on the poster, how many people you know have it on their list, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch and Details, collapsed" wide>
         <Frame>
-          <div className="p-5 md:p-8">
+          {/* No padding: the hero poster runs to the frame's edges, as on the page. */}
+          <div className="pb-5 md:pb-8">
             <RecCardDetail
               title={titles.nightFerry}
               goodWords={[]}

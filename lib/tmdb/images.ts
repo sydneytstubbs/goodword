@@ -16,6 +16,11 @@ export function posterSrcSet(path: string): string {
   return WIDTHS.map((w) => `${posterSrc(path, w)} ${w}w`).join(", ");
 }
 
+/** The title page's full-width poster (DS 4.2.1 `hero`): the four sizes plus TMDB's original (about 2000px wide), so it stays sharp on wide screens. */
+export function heroSrcSet(path: string): string {
+  return `${posterSrcSet(path)}, ${TMDB_IMAGE_BASE}original${path} 2000w`;
+}
+
 /** Provider logos are square; w92 covers 32px at 2x and 3x (DS 9). */
 export function logoSrc(path: string): string {
   return `${TMDB_IMAGE_BASE}w92${path}`;

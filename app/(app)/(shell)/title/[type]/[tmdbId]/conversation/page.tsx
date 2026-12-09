@@ -191,10 +191,8 @@ function ConversationScreen({
   return (
     <main className="lg:flex lg:items-start">
       {/* Beside the conversation on desktop, title detail stays in view (DS 5.17). */}
-      <div className="hidden min-w-0 flex-1 px-4 pt-8 pb-12 lg:block">
-        <div className="mx-auto max-w-detail">
-          <TitleContent type={parsed.type} tmdbId={parsed.tmdbId} title={title} viewer={viewer} region={region} headingLevel={2} />
-        </div>
+      <div className="hidden min-w-0 flex-1 pb-12 lg:block">
+        <TitleContent type={parsed.type} tmdbId={parsed.tmdbId} title={title} viewer={viewer} region={region} headingLevel={2} />
       </div>
       <Conversation
         key={place.kind === "group" ? `${place.group.id}:${titleId}` : place.goodWordId}

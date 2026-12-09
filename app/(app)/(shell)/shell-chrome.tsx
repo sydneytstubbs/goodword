@@ -37,7 +37,8 @@ export function ShellChrome({ children }: { children: ReactNode }) {
           <ActivityBell count={count} />
         </header>
       )}
-      <div className={cn(!immersive && "lg:pt-8")}>
+      {/* The title page's poster starts at the very top, on desktop too. */}
+      <div className={cn(!headerless && "lg:pt-8")}>
         {!immersive && <OfflineBanner />}
         {!immersive && <QueuedGoodWords />}
         {children}

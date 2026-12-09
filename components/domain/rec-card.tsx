@@ -236,9 +236,9 @@ export function TitleDetails({ title, originalTitle }: { title: Title; originalT
 }
 
 /**
- * detail: the title screen (DS 4.2.2, 5.7; PRD F16.4, v3.6.0), in one 480px
- * column: the hero poster, full bleed, with Back floating on it; then, with
- * side padding, the title, the count of people you know who have it on their
+ * detail: the title screen (DS 4.2.2, 5.7; PRD F16.4, v3.6.0): the hero
+ * poster, always the full width of the screen, with Back floating on it;
+ * then, in a 480px column with side padding, the title, the count of people you know who have it on their
  * list, the vouch button, and the overview; then From your friends; then the
  * group conversations; then where to watch and details, collapsed.
  */
@@ -288,12 +288,12 @@ export function RecCardDetail({
   // Step down to 44px when 56px would need three lines (DS 3.2.2).
   const long = title.name.length > 22;
   return (
-    <div className="mx-auto flex w-full max-w-title-page flex-col">
+    <div className="flex w-full flex-col">
       <div className="relative">
         <Poster title={title} size="hero" eager />
         {back && <div className="absolute inset-x-0 top-0 flex p-3 pt-safe">{back}</div>}
       </div>
-      <div className="flex flex-col gap-6 px-4 pt-5">
+      <div className="mx-auto flex w-full max-w-title-page flex-col gap-6 px-4 pt-5">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Heading className={cn("text-default", long ? "text-title-l-step" : "text-title-l")}>{title.name}</Heading>

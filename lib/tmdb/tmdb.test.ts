@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RateLimit } from "@/lib/rate-limit";
-import { posterSrc, posterSrcSet } from "./images";
+import { heroSrcSet, posterSrc, posterSrcSet } from "./images";
 import { detailsToRecord, normalizeQuery, providersForRegion, recordToTitle, regionProviders, searchResultsToTitles, yearOf } from "./normalize";
 import { SearchCache } from "./search-cache";
 
@@ -150,6 +150,8 @@ describe("poster images", () => {
     expect(posterSrcSet("/f.jpg")).toBe(
       "https://image.tmdb.org/t/p/w154/f.jpg 154w, https://image.tmdb.org/t/p/w342/f.jpg 342w, https://image.tmdb.org/t/p/w500/f.jpg 500w, https://image.tmdb.org/t/p/w780/f.jpg 780w",
     );
+    // The full-width hero adds the original, for wide screens.
+    expect(heroSrcSet("/f.jpg")).toBe(`${posterSrcSet("/f.jpg")}, https://image.tmdb.org/t/p/original/f.jpg 2000w`);
   });
 });
 

@@ -44,8 +44,8 @@ export default async function TitlePage({ params, searchParams }: PageProps<"/ti
   await recordEvent("title_viewed", from ? { from } : {}, user.id);
 
   return (
-    // One 480px column; the poster runs edge to edge (DS 5.7, v3.6.0).
-    <main className="mx-auto w-full max-w-title-page pb-12">
+    // The poster runs edge to edge at every width; the rest sits in a 480px column (DS 5.7, v3.6.0).
+    <main className="w-full pb-12">
       <TitleContent
         type={parsed.type}
         tmdbId={parsed.tmdbId}

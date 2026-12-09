@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { accentToTone } from "@/lib/genre-accent";
 import { toneBg } from "@/lib/people-color";
-import { posterSrc, posterSrcSet } from "@/lib/tmdb/images";
+import { heroSrcSet, posterSrc, posterSrcSet } from "@/lib/tmdb/images";
 import { titleMeta } from "./title-meta";
 import type { Title } from "./types";
 
@@ -23,7 +23,7 @@ const sizes: Record<PosterSize, string> = {
   detail: "w-full max-w-80",
   // Home cards: the column's width, up to 384px (DS 4.2.1).
   feature: "w-full max-w-96",
-  // The title page: full bleed across its 480px column, flush (DS 4.2.1, v3.6.0).
+  // The title page: the full width of the screen (beside the rail on desktop), flush (DS 4.2.1, v3.6.0).
   hero: "w-full",
 };
 
@@ -36,7 +36,7 @@ const renderedWidths: Record<PosterSize, string> = {
   grid: "(min-width: 768px) 240px, 50vw",
   detail: "320px",
   feature: "(min-width: 416px) 384px, calc(100vw - 32px)",
-  hero: "(min-width: 480px) 480px, 100vw",
+  hero: "(min-width: 1024px) calc(100vw - 240px), 100vw",
 };
 
 export function Poster({
@@ -83,7 +83,7 @@ export function Poster({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
-          srcSet={title.posterPath ? posterSrcSet(title.posterPath) : undefined}
+          srcSet={title.posterPath ? (flush ? heroSrcSet(title.posterPath) : posterSrcSet(title.posterPath)) : undefined}
           sizes={title.posterPath ? renderedWidths[size] : undefined}
           alt=""
           width={342}
