@@ -166,6 +166,7 @@ export function CollapsibleSection({
   title,
   headingLevel = 2,
   defaultOpen = false,
+  summary,
   children,
 }: {
   id: string;
@@ -173,6 +174,8 @@ export function CollapsibleSection({
   title: string;
   headingLevel?: 2 | 3 | 4 | 5;
   defaultOpen?: boolean;
+  /** One line on the right of the row ("Film · 2023 · 1h 52m"); the panel holds the same facts, so it's not in the button's name. */
+  summary?: string;
   children: ReactNode;
 }) {
   const Heading = `h${headingLevel}` as const;
@@ -189,16 +192,19 @@ export function CollapsibleSection({
   return (
     // Not a landmark: its heading gives it structure, and the page can hold two (the styleguide does).
     <div id={id} className="scroll-mt-20 border-b border-subtle">
-      <Heading className="text-heading text-default">
+      <Heading className="text-body-strong text-default">
         <button
           type="button"
           aria-expanded={open}
           aria-controls={regionId}
           onClick={() => setOpen((o) => !o)}
-          className="-mx-2 flex min-h-14 w-full items-center gap-3 rounded-control px-2 text-start transition duration-fast ease-standard hover:bg-surface-hover"
+          className="-mx-2 flex min-h-15 w-full items-center gap-3 rounded-control px-2 text-start transition duration-fast ease-standard hover:bg-surface-hover"
         >
           <Icon name={icon} size={20} className="shrink-0" />
-          <span className="flex-1">{title}</span>
+          <span className="shrink-0">{title}</span>
+          <span aria-hidden="true" className="min-w-0 flex-1 truncate text-end text-caption text-muted">
+            {summary}
+          </span>
           <Icon name={open ? "collapse" : "expand"} size={20} className="shrink-0 text-muted" />
         </button>
       </Heading>
@@ -230,10 +236,11 @@ export function TitleDetails({ title, originalTitle }: { title: Title; originalT
 }
 
 /**
- * detail: the title screen (DS 4.2.2, 5.7; PRD F16.4). The poster, the title
- * right under it, and a short preview (meta and the overview with View more);
- * then the good words, each with its conversation; then the group
- * conversations; then where to watch and details, collapsed.
+ * detail: the title screen (DS 4.2.2, 5.7; PRD F16.4, v3.6.0), in one 480px
+ * column: the hero poster, full bleed, with Back floating on it; then, with
+ * side padding, the title, the count of people you know who have it on their
+ * list, the vouch button, and the overview; then From your friends; then the
+ * group conversations; then where to watch and details, collapsed.
  */
 export function RecCardDetail({
   title,
@@ -247,83 +254,96 @@ export function RecCardDetail({
   overview,
   originalTitle,
   people,
+  back,
+  knownCount = 0,
   now,
 }: Common & {
   /** title-l is the page's h1 (DS 3.2.2); /styleguide renders it lower. */
   headingLevel?: 1 | 2 | 3 | 4;
   /** In its own collapsed section, after the conversation. */
   whereToWatch?: ReactNode;
-  /** Without `people`, the vouch button follows the good words. */
+  /** The page's one primary action, under the title. */
   vouchButton?: ReactNode;
   /** Shown when nobody you know has vouched for it yet (PRD F6). */
   noGoodWords?: ReactNode;
   /** Group conversations, after the good words (DS 5.7, 5.17). */
   conversation?: ReactNode;
-  /** The preview, under the meta line: clamped with View more. */
+  /** The overview, clamped with More and Less. */
   overview?: ReactNode;
   /** For Details, when it differs from the title. */
   originalTitle?: string;
   /**
-   * The title page with friends (PRD F16.4): the good words you can see, each
-   * with its conversation, in place of the good words and vouch button here.
+   * The title page with friends (PRD F16.4): From your friends, the good
+   * words you can see and their conversations, in place of the good words here.
    */
   people?: ReactNode;
+  /** Back, floating on the poster's top-left corner. */
+  back?: ReactNode;
+  /** Good words from people you know, not yours (PRD F16.4); hidden at 0. */
+  knownCount?: number;
   now?: Date;
 }) {
   const Heading = `h${headingLevel}` as const;
   const subLevel = (headingLevel + 1) as 2 | 3 | 4 | 5;
   // Step down to 44px when 56px would need three lines (DS 3.2.2).
   const long = title.name.length > 22;
-  // Side by side on desktop, when there's room: beside a conversation panel
-  // at 1024px it stays stacked (DS 5.17).
   return (
-    <div className="@container">
-      <div className="flex flex-col gap-6 lg:@2xl:flex-row lg:@2xl:items-start lg:@2xl:gap-10">
-        <Poster title={title} size="detail" eager className="self-center lg:@2xl:w-72 lg:@2xl:self-start" />
-        <div className="flex min-w-0 flex-1 flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-title-page flex-col">
+      <div className="relative">
+        <Poster title={title} size="hero" eager />
+        {back && <div className="absolute inset-x-0 top-0 flex p-3 pt-safe">{back}</div>}
+      </div>
+      <div className="flex flex-col gap-6 px-4 pt-5">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Heading className={cn("text-default", long ? "text-title-l-step" : "text-title-l")}>{title.name}</Heading>
-            <p className="text-caption text-muted">{titleMeta(title, true)}</p>
-            {overview && <div className="pt-1">{overview}</div>}
-          </div>
-          {!people && goodWords.length === 0 && noGoodWords && <p className="text-body text-muted">{noGoodWords}</p>}
-          {!people && goodWords.length > 0 && (
-            <section aria-label={t("title.goodWords")} className="flex flex-col gap-6">
-              {goodWords.map((g) => (
-                <figure key={g.person.id} className="flex flex-col gap-2">
-                  <figcaption className="flex items-center gap-3">
-                    <Avatar person={g.person} size={32} decorative />
-                    {g.person.id === viewerId ? (
-                      <span className="text-body-strong text-default">{t("common.you")}</span>
-                    ) : (
-                      // Their good words in groups you share (PRD F8).
-                      <NextLink href={`/people/${g.person.id}`} className="inline-flex min-h-target items-center rounded-control text-body-strong text-default underline-offset-4 hover:underline">
-                        {g.person.name}
-                      </NextLink>
-                    )}
-                    <time dateTime={g.at.toISOString()} title={fullTime(g.at)} className="text-caption text-muted">
-                      {relativeTime(g.at, now)}
-                    </time>
-                  </figcaption>
-                  {g.note && <blockquote className="text-quote text-default">“{g.note}”</blockquote>}
-                  {g.groups && <GoodWordGroups groups={g.groups} friends={g.friends} />}
-                </figure>
-              ))}
-            </section>
-          )}
-          {people ?? <div>{vouchButton}</div>}
-          {conversation}
-          {/* More about this title: collapsed by default (PRD F16.4). */}
-          <div className="flex flex-col border-t border-subtle">
-            {whereToWatch && (
-              <CollapsibleSection id="where-to-watch" icon="whereToWatch" title={t("title.whereToWatch")} headingLevel={subLevel}>
-                {whereToWatch}
-              </CollapsibleSection>
+            {knownCount > 0 && (
+              <p className="flex items-center gap-2 text-caption text-muted">
+                <Icon name="list" size={16} className="shrink-0" />
+                {t("title.knownCount", { count: knownCount })}
+              </p>
             )}
-            <CollapsibleSection id="title-details" icon="details" title={t("title.details")} headingLevel={subLevel}>
-              <TitleDetails title={title} originalTitle={originalTitle} />
-            </CollapsibleSection>
           </div>
+          {vouchButton && <div>{vouchButton}</div>}
+          {overview}
+        </div>
+        {!people && goodWords.length === 0 && noGoodWords && <p className="text-body text-muted">{noGoodWords}</p>}
+        {!people && goodWords.length > 0 && (
+          <section aria-label={t("title.goodWords")} className="flex flex-col gap-6">
+            {goodWords.map((g) => (
+              <figure key={g.person.id} className="flex flex-col gap-2">
+                <figcaption className="flex items-center gap-3">
+                  <Avatar person={g.person} size={32} decorative />
+                  {g.person.id === viewerId ? (
+                    <span className="text-body-strong text-default">{t("common.you")}</span>
+                  ) : (
+                    // Their good words in groups you share (PRD F8).
+                    <NextLink href={`/people/${g.person.id}`} className="inline-flex min-h-target items-center rounded-control text-body-strong text-default underline-offset-4 hover:underline">
+                      {g.person.name}
+                    </NextLink>
+                  )}
+                  <time dateTime={g.at.toISOString()} title={fullTime(g.at)} className="text-caption text-muted">
+                    {relativeTime(g.at, now)}
+                  </time>
+                </figcaption>
+                {g.note && <blockquote className="text-quote text-default">“{g.note}”</blockquote>}
+                {g.groups && <GoodWordGroups groups={g.groups} friends={g.friends} />}
+              </figure>
+            ))}
+          </section>
+        )}
+        {people}
+        {conversation}
+        {/* More about this title: collapsed by default (PRD F16.4). */}
+        <div className="flex flex-col border-t border-subtle">
+          {whereToWatch && (
+            <CollapsibleSection id="where-to-watch" icon="whereToWatch" title={t("title.whereToWatch")} headingLevel={subLevel}>
+              {whereToWatch}
+            </CollapsibleSection>
+          )}
+          <CollapsibleSection id="title-details" icon="details" title={t("title.details")} headingLevel={subLevel} summary={titleMeta(title, true)}>
+            <TitleDetails title={title} originalTitle={originalTitle} />
+          </CollapsibleSection>
         </div>
       </div>
     </div>

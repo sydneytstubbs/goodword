@@ -20,6 +20,7 @@ import { GroupPicker, VisibilityLine } from "@/components/domain/visibility-line
 import { VouchButton } from "@/components/domain/vouch-button";
 import { WhereToWatchList, WhereToWatchSkeleton } from "@/components/domain/where-to-watch";
 import { Wordmark } from "@/components/domain/wordmark";
+import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { t } from "@/lib/messages";
@@ -98,6 +99,12 @@ function VouchButtons() {
           <VouchButton vouched size="lg" {...handlers} />
           <VouchButton vouched size="md" {...handlers} />
         </Specimen>
+        <Specimen label="block (the title page): full width, a pill, label-caps; an outline with Check once vouched">
+          <div className="flex w-full max-w-title-page flex-col gap-3">
+            <VouchButton vouched={false} block {...handlers} />
+            <VouchButton vouched block withFriends {...handlers} />
+          </div>
+        </Specimen>
       </SpecimenGrid>
     </Component>
   );
@@ -128,7 +135,7 @@ function RecCards() {
           <RecCardRow title={titles.moth} goodWords={[]} href="#rec-card" viewerId={viewer.id} trailing={<VouchButton vouched={false} titleName={titles.moth.name} {...handlers} />} />
         </div>
       </Specimen>
-      <Specimen label="detail: poster, title, and preview with View more; each good word with your groups it's in; the vouch button; then Where to watch and Details, collapsed (title-l is its h1; shown lower here)" wide>
+      <Specimen label="detail: the hero poster, the title, the block vouch button, and the overview with More; each good word with your groups it's in; then Where to watch and Details, collapsed (title-l is its h1; shown lower here)" wide>
         <Frame>
           <div className="p-5 md:p-8">
             <RecCardDetail
@@ -141,7 +148,7 @@ function RecCards() {
               headingLevel={4}
               now={NOW}
               whereToWatch={<WhereToWatchList providers={providers} headingLevel={5} />}
-              vouchButton={<VouchButton vouched size="lg" emphasis="primary" {...handlers} />}
+              vouchButton={<VouchButton vouched block {...handlers} />}
               overview={
                 <p className="max-w-reading text-body text-default">
                   A night ferry crosses the same stretch of water every evening, and its six regulars start to notice that one of them is keeping a secret.
@@ -151,7 +158,7 @@ function RecCards() {
           </div>
         </Frame>
       </Specimen>
-      <Specimen label="detail, the title page: the good words you can see, yours first, each read as the first comment of its conversation, open beneath it; then Where to watch and Details, collapsed" wide>
+      <Specimen label="detail, the title page: Back on the poster, how many people you know have it on their list, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch and Details, collapsed" wide>
         <Frame>
           <div className="p-5 md:p-8">
             <RecCardDetail
@@ -161,6 +168,13 @@ function RecCards() {
               headingLevel={4}
               now={NOW}
               whereToWatch={<WhereToWatchList providers={providers} headingLevel={5} />}
+              knownCount={2}
+              back={
+                <a href="#rec-card" aria-label={t("title.back")} className="grid size-target place-items-center rounded-pill bg-surface-raised text-default shadow-sm fc-edge">
+                  <Icon name="back" size={24} />
+                </a>
+              }
+              vouchButton={<VouchButton vouched block withFriends {...handlers} />}
               people={
                 <TitleGoodWords
                   title={titles.nightFerry}
@@ -168,9 +182,20 @@ function RecCards() {
                   headingLevel={5}
                   now={NOW}
                   noGoodWords={t("titleDetail.noGoodWordsFriends")}
-                  vouchButton={<VouchButton vouched size="lg" emphasis="primary" withFriends {...handlers} />}
                   goodWords={[
-                    { goodWordId: "w-mine", person: viewer, note: "the lighthouse episode", at: NOW, groups: [], friends: true, conversation: { count: 0, unseen: false, recent: [] } },
+                    {
+                      goodWordId: "w-mine",
+                      person: viewer,
+                      note: "the lighthouse episode",
+                      at: NOW,
+                      groups: [],
+                      friends: true,
+                      conversation: {
+                        count: 1,
+                        unseen: false,
+                        recent: [{ id: "m1", author: people.mo, body: [], at: new Date(NOW.getTime() - 300_000), spoiler: true, covered: true }],
+                      },
+                    },
                     {
                       goodWordId: "w-jonah",
                       person: people.jonah,

@@ -84,8 +84,9 @@ test.describe("the title page", () => {
   }
 
   const goodWords = (page: Page) => page.getByRole("group", { name: "Good words" });
+  const conversations = (page: Page) => page.getByRole("group", { name: "Conversations" });
 
-  test("Priya sees all three good words, hers first, with the conversation under Jonah's open", async ({ browser }) => {
+  test("Priya sees all three good words, hers first, and the conversation under Jonah's as a row", async ({ browser }) => {
     const page = await signedIn(browser, priya, path);
     const section = goodWords(page);
     await expect(section.getByRole("listitem").filter({ has: page.getByRole("figure") })).toHaveCount(3);
@@ -97,12 +98,18 @@ test.describe("the title page", () => {
     const order = await page.getByRole("heading", { name: /^(Where to watch|Good words)$/ }).allTextContents();
     expect(order).toEqual(["Good words", "Where to watch"]);
     await expect(page.getByRole("button", { name: "Where to watch" })).toHaveAttribute("aria-expanded", "false");
+    // Only people she knows are counted, never herself (PRD F16.4, v1.6.2).
+    await expect(page.getByText("2 people you know have this on their list")).toBeVisible();
 
-    // The conversation under Jonah's good word is open.
-    await expect(section.getByRole("list", { name: "Comments, Under Jonah's good word" })).toContainText("the lighthouse bit got me");
+    // The conversation under Jonah's good word is a row with its latest comment (v1.6.2).
+    const row = conversations(page).getByRole("link", { name: /Under Jonah's good word$/ });
+    await expect(row).toContainText("the lighthouse bit got me");
     await expectNoViolations(page);
-    await section.getByRole("link", { name: /^Add a comment….*Under Jonah's good word$/ }).click();
+    await row.click();
     await expect(page).toHaveURL(new RegExp(`conversation\\?word=${words.jonah}`));
+    await page.goBack();
+    await goodWords(page).getByRole("link", { name: "Comment, Under Jonah's good word" }).click();
+    await expect(page).toHaveURL(new RegExp(`conversation\\?word=${words.jonah}&compose=1`));
   });
 
   test("Bea sees only her own, with no count or hint of anyone else's", async ({ browser }) => {
@@ -110,6 +117,8 @@ test.describe("the title page", () => {
     const section = goodWords(page);
     await expect(section.getByRole("figure")).toHaveCount(1);
     await expect(section).toContainText("Nobody you know has vouched for this yet.");
+    await expect(page.getByText(/people? you know ha(s|ve) this on their list/)).toHaveCount(0);
+    await expect(conversations(page)).toHaveCount(0);
     const text = await page.locator("body").innerText();
     for (const hidden of ["Priya", "Jonah", "Tess", "the ferry scene", "the lighthouse bit got me"]) expect(text).not.toContain(hidden);
     // And not by URL either.
@@ -124,8 +133,9 @@ test.describe("the title page", () => {
     await expect(section).toContainText("the ferry scene");
     await expect(section).not.toContainText("ep 3 is where it gets you");
     await expect(section).not.toContainText("strange and perfect");
-    // Open under the good word (PRD F16.4, v1.6.0).
-    await expect(section.getByRole("list", { name: /^Comments, Under Jonah's good word$/ })).toContainText("the lighthouse bit got me");
+    // A row for the conversation under it (PRD F16.4, v1.6.2).
+    await expect(conversations(page).getByRole("link", { name: /Under Jonah's good word$/ })).toContainText("the lighthouse bit got me");
+    await expect(page.getByText("1 person you know has this on their list")).toBeVisible();
 
     // Jonah's name opens his person view: his good words Mo can see.
     await section.getByRole("link", { name: "Jonah", exact: true }).click();

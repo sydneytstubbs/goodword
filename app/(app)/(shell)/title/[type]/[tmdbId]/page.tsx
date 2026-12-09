@@ -44,13 +44,15 @@ export default async function TitlePage({ params, searchParams }: PageProps<"/ti
   await recordEvent("title_viewed", from ? { from } : {}, user.id);
 
   return (
-    <main className="mx-auto flex w-full max-w-detail flex-col gap-8 px-4 pt-2 pb-12">
+    // One 480px column; the poster runs edge to edge (DS 5.7, v3.6.0).
+    <main className="mx-auto w-full max-w-title-page pb-12">
       <TitleContent
         type={parsed.type}
         tmdbId={parsed.tmdbId}
         title={title}
         viewer={{ id: user.id, name: profile.display_name }}
         region={profile.region}
+        withBack
         conversation={
           // Group conversations, only with the groups flag on (PRD F16.4, F16.7).
           groupsEnabled && groups.length > 0 ? (

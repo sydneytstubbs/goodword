@@ -22,6 +22,7 @@ export async function TitleContent({
   region,
   conversation,
   headingLevel,
+  withBack,
 }: {
   type: TitleType;
   tmdbId: number;
@@ -30,6 +31,7 @@ export async function TitleContent({
   region: string;
   conversation?: ReactNode;
   headingLevel?: 1 | 2;
+  withBack?: boolean;
 }) {
   const groups = await listMyGroups(viewer.id);
   const { goodWords, mine } = await titleGoodWordsWithFriends(type, tmdbId, viewer, groups, await friendIds(viewer.id));
@@ -40,6 +42,7 @@ export async function TitleContent({
       goodWords={goodWords}
       mine={mine}
       headingLevel={headingLevel}
+      withBack={withBack}
       whereToWatch={
         <Suspense fallback={<WhereToWatchSkeleton />}>
           <WhereToWatch type={type} tmdbId={tmdbId} region={safeRegion(region)} fromGoodWord={goodWords.length > 0} />

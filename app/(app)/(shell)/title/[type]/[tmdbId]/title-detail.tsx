@@ -8,16 +8,18 @@ import { VouchButton } from "@/components/domain/vouch-button";
 import { t } from "@/lib/messages";
 import { useAdd } from "../../../add";
 import { useGoodWords } from "../../../good-words";
+import { TitleBack } from "./title-back";
 
 // Title detail (PRD F6, DS 4.2.2 `detail`): who in your groups vouched, yours
 // first as "You", where to watch, and the vouch button, this screen's one
 // primary action, then the conversation preview (DS 5.17). Your own good word,
 // and the groups it's in, reflect pending changes at once.
 //
-// It's the title page (PRD F16.4): the poster, the title and its preview, then
-// every good word you can see (yours first, or the vouch button in its place),
-// each with its conversation open under it, then your groups' conversations
-// (groups flag on), then where to watch and details, collapsed.
+// It's the title page (PRD F16.4, v1.6.2): the poster with Back on it, the
+// title, how many people you know have it on their list, the vouch button,
+// the overview, then From your friends (every good word you can see, yours
+// first, then a row for each conversation with comments), then your groups'
+// conversations (groups flag on), then where to watch and details, collapsed.
 export function TitleDetail({
   title,
   goodWords,
@@ -27,6 +29,7 @@ export function TitleDetail({
   overview,
   originalTitle,
   headingLevel = 1,
+  withBack = false,
 }: {
   title: Title;
   /** With the flag, each good word carries its id and conversation. */
@@ -38,6 +41,8 @@ export function TitleDetail({
   originalTitle?: string;
   /** Beside a conversation on desktop, the conversation has the page's h1. */
   headingLevel?: 1 | 2;
+  /** Back on the poster: the title page on its own, not beside a conversation. */
+  withBack?: boolean;
 }) {
   const { viewer, groups, friends, mineFor, takeBack } = useGoodWords();
   const { openAdd, openEditNote, openChangeGroups } = useAdd();
@@ -60,8 +65,7 @@ export function TitleDetail({
   const vouchButton = (
     <VouchButton
       vouched={mine !== null}
-      size="lg"
-      emphasis="primary"
+      block
       onPut={() => openAdd({ title, entryPoint: "title" })}
       onEditNote={() => mine && openEditNote(title, mine)}
       onChangeGroups={() => mine && openChangeGroups(title, mine)}
@@ -78,7 +82,6 @@ export function TitleDetail({
         title={title}
         goodWords={shown.map((g) => ({ goodWordId: `pending-${g.person.id}`, ...g }) as TitlePageGoodWord)}
         viewerId={viewer.id}
-        vouchButton={vouchButton}
         noGoodWords={t("titleDetail.noGoodWordsFriends")}
         headingLevel={headingLevel === 1 ? 2 : 3}
       />
@@ -97,6 +100,8 @@ export function TitleDetail({
       headingLevel={headingLevel}
       vouchButton={vouchButton}
       people={people}
+      back={withBack ? <TitleBack /> : undefined}
+      knownCount={others.length}
     />
   );
 }

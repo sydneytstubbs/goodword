@@ -92,7 +92,7 @@ test.describe("step 22", () => {
     await expect(main.getByRole("heading", { level: 1, name: "The Night Ferry" })).toBeVisible();
     await expect(main.getByText(titles.ferry.overview!)).toBeVisible();
     await expect(main.getByText("strange and perfect")).toBeVisible();
-    await expect(main.getByRole("link", { name: /Add a comment/ })).toBeVisible();
+    await expect(main.getByRole("link", { name: /^Comment, Under / }).first()).toBeVisible();
 
     const where = main.getByRole("button", { name: "Where to watch" });
     const details = main.getByRole("button", { name: "Details" });

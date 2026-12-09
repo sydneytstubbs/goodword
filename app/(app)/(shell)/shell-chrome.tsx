@@ -17,14 +17,19 @@ import { QueuedGoodWords } from "./queued-good-words";
 // wordmark and the Activity bell, and room for the tab bar. The conversation
 // screen has its own compact header and composer instead, like a messaging
 // screen, so it gets neither; nor does the review deck, with its action bar.
+// The title page keeps the tab bar but has no header: its poster runs to the
+// top, with Back floating on it (DS 5.7, v3.6.0).
+
+const TITLE_PAGE = /^\/title\/(?:movie|tv)\/\d+$/;
 export function ShellChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { count } = useActivityCount();
   const immersive = isConversationPath(pathname) || isImportDeckPath(pathname);
+  const headerless = immersive || TITLE_PAGE.test(pathname);
 
   return (
     <div className={cn("lg:ps-rail lg:pb-0", !immersive && "pb-tabbar-safe")}>
-      {!immersive && (
+      {!headerless && (
         <header className="flex h-14 items-center justify-between ps-4 pe-2 lg:hidden">
           <NextLink href="/home" aria-label={t("wordmark.name")}>
             <Wordmark />
