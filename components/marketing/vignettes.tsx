@@ -37,8 +37,7 @@ function HomeCard({ title, words, comments, latest }: { title: Title; words: typ
       viewerId={viewer.id}
       href="#"
       conversationHref="#"
-      whereToWatchHref="#"
-      vouchButton={<VouchButton vouched={false} putLabel={t("vouch.vouchToo")} onPut={noop} onEditNote={noop} onChangeGroups={noop} onTakeBack={noop} />}
+      vouchButton={<VouchButton vouched={false} putLabel={t("vouch.vouchToo")} titleName={title.name} onPut={noop} onEditNote={noop} onChangeGroups={noop} onTakeBack={noop} />}
       now={NOW}
     />
   );

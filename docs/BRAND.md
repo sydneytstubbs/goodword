@@ -158,4 +158,4 @@ Quiet and quick. Things fade and settle a few pixels into place; nothing bounces
 
 ## Changelog
 
-- **v2.0.2 (2026-11-06):** The positioning line says list, not shelf (PRD slice 21). Drafted by Claude; waiting on Sydney's review.
+- **v2.0.2 (2026-11-06):** The positioning line says list, not shelf (PRD slice 21). Accepted by Sydney (2026-12-09).

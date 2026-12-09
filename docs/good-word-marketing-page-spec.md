@@ -291,7 +291,7 @@ Follow BRAND 3 and DS 6. On this page specifically:
 
 ## 12. Changelog
 
-- **v2.3 (2026-11-06):** Copy pass for the friends-first app (PRD slice 21): shelf becomes list throughout; the hero phone and How it works 02 show Home; Talk about it covers conversations under a good word; Humans only says Home; What it isn't strikes "Endless scrolling" and "Reviews from strangers" (the promises from the Home and friends spec, and no "feeds"); FAQ answers for friends, plus "Do I need a group?". Drafted by Claude; waiting on Sydney's review.
+- **v2.3 (2026-11-06):** Copy pass for the friends-first app (PRD slice 21): shelf becomes list throughout; the hero phone and How it works 02 show Home; Talk about it covers conversations under a good word; Humans only says Home; What it isn't strikes "Endless scrolling" and "Reviews from strangers" (the promises from the Home and friends spec, and no "feeds"); FAQ answers for friends, plus "Do I need a group?". Accepted by Sydney (2026-12-09).
 
 - **v2.2 (2026-09-30):** The footer links to the Privacy and Terms pages (6.11).
 - **v2.1 (2026-09-29):** The sticky nav turns solid `--surface` after scrolling, not 90% (it read grey over the ink section). Two more invented titles, Borrowed Weather and The Tuesday Choir, so the Groups columns (6.5) don't repeat titles other than Low Tide Club. The simulated mobile LCP of 2.3–2.7s is accepted (8.4).
