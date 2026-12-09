@@ -12,7 +12,7 @@ import type { CachedMatch, PipelineDeps } from "./pipeline";
 // The real dependencies for an import (PRD F15.2): TMDB, the model, the
 // shared match cache, and the person's own list for duplicates.
 
-/** "tv-1396" keys for every title already on this person's list. */
+/** "tv-1396" keys for every title already in this person's Recs. */
 export async function existingKeys(supabase: SupabaseClient, userId: string): Promise<Set<string>> {
   const { data } = await supabase
     .from("good_words")

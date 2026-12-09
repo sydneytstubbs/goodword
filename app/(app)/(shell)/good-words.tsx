@@ -266,7 +266,7 @@ export function GoodWordsProvider({
         showToast({ message: t("vouch.queued") });
         return;
       }
-      // "On your list. Priya, Jonah, and 4 others will see it." with Undo, or,
+      // "In your Recs. Priya, Jonah, and 4 others will see it." with Undo, or,
       // with nobody else to see it yet, an Invite action (F4).
       const message = audienceToast(input.groupIds, input.friends);
       if (message) {

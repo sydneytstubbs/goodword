@@ -16,7 +16,7 @@ import { YourData } from "./your-data";
 export const metadata: Metadata = { title: "Settings · Good Word" };
 
 // Settings (PRD F11, DS 5.16), grouped: Account, Streaming services (P1),
-// Notifications (F7.7), Share my list (F9), Your data (F1). Email footers
+// Notifications (F7.7), Share my Recs (F9), Your data (F1). Email footers
 // link to #notifications; "On my services" links to #services.
 export default async function SettingsPage() {
   const { user, profile } = await requireOnboardedUser("/you/settings");

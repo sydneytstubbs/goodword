@@ -27,7 +27,7 @@ async function names(supabase: Supabase, userIds: string[]): Promise<Map<string,
 }
 
 /** Cards with their streaming services in the viewer's region, and every service on the list. */
-async function withServices(cards: ListCard[], rowIds: Map<string, string>, region: string): Promise<List> {
+export async function withServices(cards: ListCard[], rowIds: Map<string, string>, region: string): Promise<List> {
   const refs = cards.flatMap((c) => {
     const rowId = rowIds.get(c.title.id);
     return rowId && c.title.tmdbId ? [{ rowId, type: c.title.type, tmdbId: c.title.tmdbId }] : [];
@@ -243,8 +243,8 @@ function toMine(row: Omit<GoodWordRow, "user_id">): MyGoodWord {
   };
 }
 
-/** My list: only your own good words, including ones in no group (F5.3). */
-export async function myList(region: string): Promise<List> {
+/** My Recs: only your own good words, including ones in no group (F5.3). */
+export async function myRecs(region: string): Promise<List> {
   const { cards, rowIds } = await titleCards({ kind: "mine" });
   return withServices(cards, rowIds, region);
 }
@@ -344,7 +344,7 @@ export type SearchAnnotations = {
   friends: Record<string, Person[]>;
 };
 
-/** "On your list" and "Priya vouched for this" for search results (F3). */
+/** "In your Recs" and "Priya vouched for this" for search results (F3). */
 export async function searchAnnotations(titles: Array<Pick<Title, "type" | "tmdbId">>, viewerId: string): Promise<SearchAnnotations> {
   const result: SearchAnnotations = { mine: {}, friends: {} };
   const tmdbIds = [...new Set(titles.map((t) => t.tmdbId).filter((id): id is number => typeof id === "number"))];

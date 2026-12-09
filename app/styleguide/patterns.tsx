@@ -130,7 +130,7 @@ function Lists() {
           </ul>
         </div>
       </Frame>
-      <Frame label="My list: each card says where it's shared (Friends, groups), or Only you">
+      <Frame label="My Recs: each card says where it's shared (Friends, groups), or Only you">
         <div className="p-4">
           <ul className={GRID}>
             <li>
@@ -213,7 +213,7 @@ function Lists() {
             }
           />
         </Specimen>
-        <Specimen label="Empty My list">
+        <Specimen label="Empty My Recs">
           <EmptyState
             showList
             headingLevel={4}
@@ -271,11 +271,11 @@ function Browsing() {
   const { cards } = filterList(listCards, filters);
   return (
     <Component id="browsing" title="Browsing and filtering the list" spec="5.6">
-      <Frame label="Live: a Movies or shows dropdown, a Streaming services dropdown with counts, More filters, sort. Active filters stay visible with a count and Clear">
+      <Frame label="Live: Filters (with how many are on), then Movies, Shows, and the most common services as chips that scroll sideways; sort sits apart. Anything picked in the sheet shows as a chip you can take off, with the count and Clear all">
         <div className="flex flex-col gap-6 px-4 pb-4">
           <FilterBar
             filters={filters}
-            resultCount={cards.length}
+            resultLabel={t("list.goodWords", { count: cards.length })}
             onChange={(next) => setFilters(next)}
             options={{ services: serviceCounts(listCards, listServices, filters), genres: genreCounts(listCards, filters) }}
           />
@@ -316,7 +316,7 @@ function Browsing() {
             action={<Button variant="secondary">{t("filters.clearFilters")}</Button>}
           />
         </Specimen>
-        <Specimen label="No results on My list">
+        <Specimen label="No results on My Recs">
           <EmptyState
             headingLevel={4}
             title={t("filters.noResultsMine")}

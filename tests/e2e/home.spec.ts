@@ -132,7 +132,7 @@ test.describe("Home", () => {
     await expect(ferry).not.toContainText("College crew");
 
     // The import is one line, not a card.
-    await expect(main.getByRole("link", { name: /Luis added 1 title to their list/ })).toBeVisible();
+    await expect(main.getByRole("link", { name: /Luis added 1 title to their Recs/ })).toBeVisible();
     await expect(main.getByRole("article", { name: /Moth Season/ })).toHaveCount(0);
 
     // Then the earlier cards, without a tap and with no caught-up marker (PRD v1.6.3).
@@ -176,8 +176,7 @@ test.describe("Home", () => {
   test("filters narrow the cards and live in the URL", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/home");
     const main = page.getByRole("main");
-    await main.getByRole("button", { name: "Movies or shows: All" }).click();
-    await page.getByRole("menuitem", { name: "Movies" }).click();
+    await main.getByRole("group", { name: "Filter the list" }).getByRole("button", { name: "Movies" }).click();
     await expect(page).toHaveURL(/type=movie/);
     await expect(main.getByRole("article", { name: /Grandma's Heist/ })).toBeVisible();
     await expect(main.getByRole("article", { name: /The Night Ferry/ })).toHaveCount(0);
@@ -185,10 +184,10 @@ test.describe("Home", () => {
     await expect(main.getByRole("button", { name: /^Sort/ })).toHaveCount(0);
   });
 
-  test("knowing nobody: Start your own list, with your friend link", async ({ browser }) => {
+  test("knowing nobody: Start your own Recs, with your friend link", async ({ browser }) => {
     const page = await signedIn(browser, bea, "/home");
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 2, name: "Start your own list" })).toBeVisible();
+    await expect(main.getByRole("heading", { level: 2, name: "Start your own Recs" })).toBeVisible();
     await expect(main.getByRole("region", { name: /Your friend link/ })).toBeVisible();
     await expectNoViolations(page);
   });

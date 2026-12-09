@@ -19,6 +19,7 @@ import { applyOverlays } from "@/lib/good-words/list";
 import { t } from "@/lib/messages";
 import { useAdd } from "../add";
 import { useGoodWords } from "../good-words";
+import { WantToWatchButton } from "../want-to-watch";
 import { ListBar } from "../list/list-bar";
 import { ListMilestone, NoResults, useStuck } from "../list/list-cards";
 import { LiveList } from "../list/live-list";
@@ -157,6 +158,7 @@ function HomeCard({ card, serverMine, group, eager }: { card: ListCard; serverMi
           withFriends={friends !== null}
         />
       }
+      wantToWatchButton={mine === null && <WantToWatchButton title={title} />}
     />
   );
 }
@@ -306,7 +308,7 @@ export function HomeScreen({
         filters={filters}
         stuck={stuck}
         sortable={false}
-        resultCount={shown.length}
+        resultLabel={t("list.goodWords", { count: shown.length })}
         onChange={onChange}
         options={{
           services: serviceCounts(cards, services, filters),
@@ -318,7 +320,6 @@ export function HomeScreen({
         <NoResults
           filters={filters}
           services={services}
-          mine={false}
           unknownLength={unknownLength}
           onClear={() => onChange(clearFilters(filters), "replace")}
         />

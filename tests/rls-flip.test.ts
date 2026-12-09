@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-// The flip (PRD F16.10), against the real project: "Share your list with
+// The flip (PRD F16.10), against the real project: "Share your Recs with
 // friends?" shows once, only to accounts from before the flip with a friend
 // and something to share; answering shares exactly what was asked and
 // nothing else; and nothing becomes more visible without its author.
@@ -14,7 +14,7 @@ const enabled = Boolean(url && anon && service);
 
 type User = { id: string; client: SupabaseClient };
 
-describe.skipIf(!enabled)("the flip: Share your list with friends?", () => {
+describe.skipIf(!enabled)("the flip: Share your Recs with friends?", () => {
   const admin = enabled ? createClient(url!, service!, { auth: { persistSession: false } }) : (null as unknown as SupabaseClient);
   const run = randomUUID().slice(0, 8);
   const people: Record<string, User> = {};

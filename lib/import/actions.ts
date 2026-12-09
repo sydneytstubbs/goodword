@@ -79,7 +79,7 @@ async function currentGroups(supabase: Awaited<ReturnType<typeof createClient>>,
 
 /**
  * Add: the chosen candidate, or `searched` (a title picked with Search
- * instead). Already on your list counts as added, without a second good word.
+ * instead). Already in your Recs counts as added, without a second good word.
  */
 export async function addImportCard(
   cardId: string,

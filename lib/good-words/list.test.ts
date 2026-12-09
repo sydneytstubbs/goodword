@@ -46,7 +46,7 @@ describe("cardsFromCardRows (title_cards, PRD F16.11)", () => {
     expect(cards[1].goodWords[0]).not.toHaveProperty("note");
   });
 
-  it("carries New, and My list's groups and friends, only when set", () => {
+  it("carries New, and My Recs' groups and friends, only when set", () => {
     const [plain, mineCard] = cardsFromCardRows([
       card(heist, [["tess", "Tess", "2026-09-29T10:00:00Z", null]], { isNew: true }),
       card(moth, [["priya", "Priya", "2026-09-28T10:00:00Z", null]], { groupIds: ["crew"], friends: true }),
@@ -101,7 +101,7 @@ describe("applyOverlays", () => {
     expect(cards.find((c) => c.title.id === ferry.id)!.goodWords.map((g) => g.person.name)).toEqual(["Jonah"]);
   });
 
-  it("shows zero-group good words on My list with no groups", () => {
+  it("shows zero-group good words on My Recs with no groups", () => {
     const cards = applyOverlays([], [{ title: moth, mine: mine([]) }], { kind: "mine" }, priya);
     expect(cards).toHaveLength(1);
     expect(cards[0].groupIds).toEqual([]);

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FilterBar, type FilterChange } from "@/components/domain/filter-bar";
 import { RecCardGrid } from "@/components/domain/rec-card";
 import type { Group, Service, ListCard } from "@/components/domain/types";
@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Milestone } from "@/components/ui/milestone";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
-import { tabId, Tabs } from "@/components/ui/tabs";
 import {
   article,
   clearFilters,
@@ -22,11 +21,12 @@ import {
   parseFilters,
   serviceCounts,
   type Filters,
-  type TypeFilter,
 } from "@/lib/good-words/filters";
 import { applyOverlays, type ListScope } from "@/lib/good-words/list";
 import { t } from "@/lib/messages";
+import { useAdd } from "../add";
 import { useGoodWords } from "../good-words";
+import { useWantToWatch } from "../want-to-watch";
 
 // A list's cards (PRD F5, DS 4.2.2, 5.6): the filter bar, then a grid of 2,
 // 3, then 4 columns (DS 8.1), with the viewer's pending changes applied. A
@@ -36,14 +36,11 @@ import { useGoodWords } from "../good-words";
 // time, with infinite scroll, a Load more fallback, and an end footer.
 
 const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4";
-// Posters only (My list): they sit close, like a photo grid (DS 5.6, v3.7.0).
-const POSTER_GRID = "grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4";
+// Posters only (My Recs, Want to watch): they sit close, like a photo grid (DS 5.6).
+const POSTER_GRID = "grid grid-cols-2 gap-x-2 gap-y-4 md:grid-cols-3 lg:grid-cols-4";
 
-const TYPE_TABS: Array<{ value: TypeFilter; key: "filters.all" | "filters.movies" | "filters.shows" }> = [
-  { value: "all", key: "filters.all" },
-  { value: "movie", key: "filters.movies" },
-  { value: "tv", key: "filters.shows" },
-];
+/** Which list: a group's, yours, or your private Want to watch (PRD F17). */
+export type ListCardsScope = ListScope | { kind: "wantToWatch" };
 
 // Pages shown per list and filter, kept for the session, so Back from a
 // title returns to the same place (DS 5.1). Read only after the first
@@ -90,7 +87,7 @@ export function useStuck() {
 }
 
 /**
- * My list: the groups a card is shared into, for its chips. With the groups
+ * My Recs: the groups a card is shared into, for its chips. With the groups
  * flag off (PRD F16.7) there are no chips, and a good word that's in a group
  * shows nothing rather than "Only you", so it never understates who sees it.
  */
@@ -114,24 +111,27 @@ export function ListCards({
   cards: ListCard[];
   /** Streaming services on the list in the viewer's region. */
   services: Service[];
-  scope: ListScope;
+  scope: ListCardsScope;
   /** The empty state, when there's nothing on the list. */
   empty: ReactNode;
   /** Below the cards: the first-good-word prompt. */
   after?: ReactNode;
-  /** posters: My list's poster grid, with Recent / Movies / Shows tabs in place of the type filter. */
+  /** posters: the poster grid of My Recs and Want to watch. */
   layout?: "cards" | "posters";
 }) {
   const posters = layout === "posters";
-  const panelId = useId();
+  const wantToWatch = scope.kind === "wantToWatch";
   const { overlays, viewer, groups, myServices } = useGoodWords();
+  const { has } = useWantToWatch();
+  const { openAdd } = useAdd();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const filters = useMemo(() => ({ ...parseFilters(searchParams), myServices }), [searchParams, myServices]);
   const query = filtersToQuery(filters);
   const key = `${pathname}${query}`;
 
-  const cards = applyOverlays(serverCards, overlays, scope, viewer);
+  // Want to watch follows your changes at once; good words follow theirs (DS 5.10).
+  const cards = scope.kind === "wantToWatch" ? serverCards.filter((c) => has(c.title)) : applyOverlays(serverCards, overlays, scope, viewer);
   const { cards: shown, unknownLength } = filterList(cards, filters);
   const onServer = new Set(serverCards.map((c) => c.title.id));
   const groupOf = new Map(groups.map((g) => [g.id, { id: g.id, name: g.name }]));
@@ -173,17 +173,18 @@ export function ListCards({
     );
   }
 
+  const resultLabel = wantToWatch ? t("wantToWatch.count", { count: shown.length }) : t("list.goodWords", { count: shown.length });
   const results =
     shown.length === 0 ? (
       <NoResults
         filters={filters}
         services={services}
-        mine={scope.kind === "mine"}
+        title={wantToWatch ? t("wantToWatch.noResults") : scope.kind === "mine" ? t("filters.noResultsMine") : undefined}
         unknownLength={unknownLength}
         onClear={() => onChange(clearFilters(filters), "replace")}
       />
     ) : (
-      <section aria-label={t("list.goodWords", { count: shown.length })} className="flex flex-col gap-10">
+      <section aria-label={resultLabel} className="flex flex-col gap-10">
         <ul className={posters ? POSTER_GRID : GRID}>
           {visible.map((card, i) => (
             <li key={card.title.id} className={onServer.has(card.title.id) ? undefined : "motion-ok:animate-card-in"}>
@@ -200,6 +201,19 @@ export function ListCards({
                 lists={scope.kind === "mine" ? sharedLists(card, groupOf) : undefined}
                 friends={scope.kind === "mine" && card.friends}
               />
+              {/* Watched it? Make it a good word; putting it in takes it off (F17). */}
+              {wantToWatch && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon="add"
+                  aria-label={t("wantToWatch.recommendFor", { title: card.title.name })}
+                  onClick={() => openAdd({ title: card.title, entryPoint: "want_to_watch" })}
+                  className="mt-1 -ms-1"
+                >
+                  {t("wantToWatch.recommend")}
+                </Button>
+              )}
             </li>
           ))}
         </ul>
@@ -219,37 +233,22 @@ export function ListCards({
   return (
     <>
       <ListMilestone />
-      {posters && (
-        <Tabs
-          label={t("filters.typeLabel")}
-          tabs={TYPE_TABS.map(({ value, key }) => ({ value, label: t(key) }))}
-          value={filters.type}
-          onValueChange={(type) => onChange({ ...filters, type }, "push")}
-          panelId={panelId}
-        />
-      )}
       <div ref={stuckRef} aria-hidden="true" className="-mb-8 h-px" />
       <FilterBar
         filters={filters}
         stuck={stuck}
-        typeFilter={!posters}
-        resultCount={shown.length}
+        sortable={!wantToWatch}
+        resultLabel={resultLabel}
         onChange={onChange}
         options={{
           services: serviceCounts(cards, services, filters),
           genres: genreCounts(cards, filters),
           hasMyServices: myServices.length > 0,
-          // My list's group filter, only with the groups flag on (PRD F16.7).
+          // My Recs' group filter, only with the groups flag on (PRD F16.7).
           ...(scope.kind === "mine" && groupsEnabled ? { groups: groups.map(({ id, name }) => ({ id, name })) } : {}),
         }}
       />
-      {posters ? (
-        <div id={panelId} role="tabpanel" aria-labelledby={tabId(panelId, filters.type)}>
-          {results}
-        </div>
-      ) : (
-        results
-      )}
+      {results}
     </>
   );
 }
@@ -257,13 +256,14 @@ export function ListCards({
 export function NoResults({
   filters,
   services,
-  mine,
+  title: fixedTitle,
   unknownLength,
   onClear,
 }: {
   filters: Filters;
   services: Service[];
-  mine: boolean;
+  /** In place of the title naming what was filtered for: My Recs and Want to watch say it their own way. */
+  title?: string;
   unknownLength: number;
   onClear: () => void;
 }) {
@@ -273,11 +273,11 @@ export function NoResults({
     anythingOn: (names) => t("filters.anythingOn", { services: names }),
     a: (noun) => t(article(noun) === "an" ? "filters.anNoun" : "filters.aNoun", { noun }),
   });
-  const title = mine
-    ? t("filters.noResultsMine")
-    : subject
+  const title =
+    fixedTitle ??
+    (subject
       ? t("filters.noResults", { subject })
-      : t("filters.noResultsAny");
+      : t("filters.noResultsAny"));
   return (
     <EmptyState
       headingLevel={2}

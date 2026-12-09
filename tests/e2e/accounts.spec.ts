@@ -119,7 +119,7 @@ test.describe("signed in", () => {
     await page.getByLabel("Your name").fill("Tess");
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole("heading", { level: 2, name: "Start your own list" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Start your own Recs" })).toBeVisible();
     await expectNoViolations(page);
 
     const { data } = await admin!.from("profiles").select("display_name, region, timezone, onboarded_at").eq("user_id", userId).single();

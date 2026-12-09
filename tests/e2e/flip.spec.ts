@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { admin, createUser, deleteUsers, expectNoViolations, live, openMagicLink, type TestUser } from "./helpers/accounts";
 
 // Step 20 acceptance (PRD F16.10, slice 20): an account from before the flip
-// lands on Home and gets "Share your list with friends?" once; nothing is
+// lands on Home and gets "Share your Recs with friends?" once; nothing is
 // shared until its author says so. Priya and Jonah are friends; Priya has two
 // good words her friends can't see yet. Invented titles go straight into the
 // title cache.
@@ -56,7 +56,7 @@ test.describe("the flip", () => {
 
   test("lands on Home and asks once; Choose shares only what's picked", async ({ browser }) => {
     const page = await signIn(browser, priya);
-    const sheet = page.getByRole("dialog", { name: "Share your list with friends?" });
+    const sheet = page.getByRole("dialog", { name: "Share your Recs with friends?" });
     await expect(sheet).toBeVisible();
     await expect(sheet).toContainText("Jonah");
     await expectNoViolations(page);
@@ -85,7 +85,7 @@ test.describe("the flip", () => {
     await admin().from("profiles").update({ share_prompt_answered_at: null }).eq("user_id", priya.id);
     await admin().from("good_words").update({ friends_shared_at: null }).eq("user_id", priya.id);
     const page = await signIn(browser, priya);
-    await page.getByRole("dialog", { name: "Share your list with friends?" }).getByRole("button", { name: "Not now" }).click();
+    await page.getByRole("dialog", { name: "Share your Recs with friends?" }).getByRole("button", { name: "Not now" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect
       .poll(async () => (await admin().from("profiles").select("share_prompt_answered_at").eq("user_id", priya.id).single()).data?.share_prompt_answered_at)

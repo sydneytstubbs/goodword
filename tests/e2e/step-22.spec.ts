@@ -132,7 +132,7 @@ test.describe("step 22", () => {
     await expect(sheet.getByRole("checkbox", { name: /Your friends/ })).toBeVisible();
     await expect(sheet.getByRole("checkbox", { name: /College crew/ })).toHaveCount(0);
 
-    // My list has no groups section; group screens and group invites are 404s.
+    // My Recs has no groups section; group screens and group invites are 404s.
     await page.goto("/you");
     await expect(page.getByRole("heading", { name: "Your groups" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Create a group/ })).toHaveCount(0);

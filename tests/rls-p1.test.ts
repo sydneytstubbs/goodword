@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 // The P1 extras (PRD 12, slice 10), against the real project: streaming
-// services, share my list, who hears a list's new good words, and the
+// services, share my Recs, who hears a list's new good words, and the
 // weekend prompt. Priya owns College crew with Jonah; Tess is in no group.
 // Invented people and titles only. Skipped without the Supabase env vars.
 // Needs the step 10 migration applied.
@@ -14,7 +14,7 @@ const enabled = Boolean(url && anon && service);
 
 type User = { id: string; client: SupabaseClient };
 
-describe.skipIf(!enabled)("P1: services, share my list, live lists, weekend prompt", () => {
+describe.skipIf(!enabled)("P1: services, share my Recs, live lists, weekend prompt", () => {
   const admin = enabled ? createClient(url!, service!, { auth: { persistSession: false } }) : (null as unknown as SupabaseClient);
   const run = randomUUID().slice(0, 8);
   const people: Record<string, User> = {};

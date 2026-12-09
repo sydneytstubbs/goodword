@@ -96,7 +96,7 @@ describe.skipIf(!enabled)("row-level security: friends as an audience", () => {
     expect(links).toEqual([]);
   });
 
-  it("keeps a good word with everything off on My list only", async () => {
+  it("keeps a good word with everything off on My Recs only", async () => {
     const moth = titles["Moth Season"];
     expect(await put(people.priya, moth, [], false)).toBe("created");
     expect(await seenBy(people.priya, moth)).toEqual([people.priya.id]);

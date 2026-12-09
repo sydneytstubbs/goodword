@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.7.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-09
+**Version** 1.8.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-09
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -36,7 +36,7 @@ The build brief for the Good Word web app. It defines **what** the product does:
 - **Don't invent features, screens, or settings** that aren't here. If something seems missing, ask. If a requirement seems wrong or contradicts the design system, flag it before building.
 - **Priority labels:** **P0** is required for the MVP. **P1** should ship in the MVP if time allows, after all P0 work in its slice. **Later** is documented for context only; do not build it.
 - **Acceptance criteria are tests.** A requirement is done only when its acceptance criteria pass and the screen meets the screen definition of done (DS 12.1).
-- **Use the glossary** (DS 1.4) in UI copy: good word, list, My list, Home, friend, group, member, note, conversation, comment, mention, activity. Never post, item, feed, timeline, follower, review, rating, like, chat, or thread.
+- **Use the glossary** (DS 1.4) in UI copy: good word, list, My Recs, Home, friend, group, member, note, conversation, comment, mention, activity. Never post, item, feed, timeline, follower, review, rating, like, chat, or thread.
 - **Invented sample content** for seeds, tests, and the styleguide: titles The Night Ferry, Low Tide Club, Grandma's Heist, Moth Season; people Priya, Jonah, Tess, Mo, Luis, Bea; groups College crew, The girls, Sunday book club. Never use real people's data in seeds.
 
 ### 0.2 Document map
@@ -140,7 +140,7 @@ The same person moves between these roles. Design for all four in every flow.
 | Titles | Title search (movies and shows, via TMDB) | P0 |
 | Good words | Put in a good word with optional note and audience | P0 |
 | Good words | Edit note, change who sees it, take it back (with Undo) | P0 |
-| Lists | Home, group list, My list | P0 |
+| Lists | Home, group list, My Recs | P0 |
 | Friends | Mutual friends: friend link, requests from your groups, Friends screen, remove a friend (F16.1) | P0 |
 | Good words | Audience: friends, any of your groups, or only you (F16.2) | P0 |
 | Home | Every good word you can see, one card per title, newest first, import roll-ups (F16.3) | P0 |
@@ -224,7 +224,7 @@ Each journey is the end-to-end story the MVP must support. Detailed requirements
 1. Priya finishes a show she loved. She opens Good Word from her Home Screen and taps **Add**.
 2. She types "night fe" and taps The Night Ferry (2024, Series).
 3. The confirm sheet shows the poster, an optional note, and who will see it: Friends on, her groups off. She types "ep 3 is where it gets you" and taps **Put in a good word**.
-4. The sheet closes and a toast says "Your friends can see this." with Undo. The good word is on My list and on her friends' Home.
+4. The sheet closes and a toast says "Your friends can see this." with Undo. The good word is on My Recs and on her friends' Home.
 
 **Success:** median under 10 seconds from tapping Add to the toast, excluding typing the note.
 
@@ -252,12 +252,12 @@ Each journey is the end-to-end story the MVP must support. Detailed requirements
 **Success:** a mention reaches the right person within 15 minutes, and nobody outside College crew can see or search any of it.
 
 ### J7. Sharing my list with someone outside Good Word (P1)
-1. A coworker asks Sydney what to watch. She goes to **My list › Settings › Share my list**, turns it on, and copies the link.
+1. A coworker asks Sydney what to watch. She goes to **My Recs › Settings › Share my Recs**, turns it on, and copies the link.
 2. The coworker opens a read-only page: "Sydney's good words", with posters, titles, and Sydney's notes, and a small "Made with Good Word" link.
 3. Later, Sydney turns the link off, and it stops working immediately.
 
 ### J8. Adding a friend and opening Home
-1. Priya opens My list › Friends and taps **Share** on her friend link, sending it to Jonah.
+1. Priya opens My Recs › Friends and taps **Share** on her friend link, sending it to Jonah.
 2. Jonah opens it on his iPhone: "Priya wants to be friends on Good Word." He taps **Add Priya as a friend** and signs in.
 3. He lands on Home. Priya's good words for The Night Ferry and Low Tide Club are there, one card each, with her notes first.
 4. He taps **Vouch too** on Low Tide Club, and the confirm sheet opens with the title chosen and Friends on.
@@ -287,7 +287,7 @@ Extends DS 5.1.
 | `/title/[type]/[tmdbId]/conversation?word=[goodWordId]` | The conversation under a good word (F16.5) | Can see that good word | P0 |
 | `/title/[type]/[tmdbId]/conversation?group=[groupId]` | A group's conversation about a title (on desktop, a panel beside title detail) | Member of that group | P0 |
 | `/activity` | Activity: mentions, new comments in your conversations, joins | Signed in | P0 |
-| `/you` | My list (a main tab): your good words, Friends, your groups, settings entry | Signed in | P0 |
+| `/you` | My Recs (a main tab): your good words, Friends, your groups, settings entry | Signed in | P0 |
 | `/you/friends` | Friends: your friend link, requests, people from your groups, your friends (F16.1) | Signed in | P0 |
 | `/you/import` | Add recs: paste, dictate, or upload screenshots (F15) | Signed in | P1 |
 | `/you/import/[importId]` | Review deck and done screen for one import (`?card=` is the card shown) | Signed in, own import | P1 |
@@ -304,7 +304,7 @@ Extends DS 5.1.
 **Sheets over the current route (no navigation):** Add (search and confirm), group switcher, filters, vouch menu, confirm dialogs. Opening a sheet pushes a history entry so the Back gesture closes it (DS 5.1).
 
 ### 6.2 Navigation model
-- **Mobile:** bottom tab bar with **Home**, **Add** (center), and **My list** (DS 4.2.8, F16.8). The header holds the wordmark on the left and the Activity bell with an unread count on the right. Home's own bar holds the switcher (Home, then each group, then Create a group); on a group list, the list's own bar holds the switcher, group details, and the invite button. The conversation screen hides the tab bar so the composer sits at the bottom, and its compact header's Back leaves it.
+- **Mobile:** bottom tab bar with **Home**, **Add** (center), and **My Recs** (DS 4.2.8, F16.8). The header holds the wordmark on the left and the Activity bell with an unread count on the right. Home's own bar holds the switcher (Home, then each group, then Create a group); on a group list, the list's own bar holds the switcher, group details, and the invite button. The conversation screen hides the tab bar so the composer sits at the bottom, and its compact header's Back leaves it.
 - **Desktop (1024px and up):** left rail with the same destinations plus the group list.
 - **Home tab** opens Home. Groups are reached from the switcher or the rail.
 - **Add** opens the log sheet over whatever screen you're on, and returns you there afterward.
@@ -312,7 +312,7 @@ Extends DS 5.1.
 - **Conversations** open from title detail, a card's comment count, Activity, or a mention email. Back from a conversation returns to wherever you came from.
 
 ### 6.3 URL state
-Query parameters on list routes: `type` (`movie`, `tv`), `services` (comma list of provider ids), `genres` (comma list of TMDB genre names), `length` (`30`, `120`), `sort` (`newest`, `vouched`), `groups` (My list only: comma list of group ids, F5.3), `mine` (P1, `1` for "On my services"). All filter changes use `history.replaceState` for chip toggles within a session and push a new entry only when the segmented control changes, so Back feels natural rather than stepping through every chip tap.
+Query parameters on list routes: `type` (`movie`, `tv`), `services` (comma list of provider ids), `genres` (comma list of TMDB genre names), `length` (`30`, `120`), `sort` (`newest`, `vouched`), `groups` (My Recs only: comma list of group ids, F5.3), `mine` (P1, `1` for "On my services"). All filter changes use `history.replaceState` for chip toggles within a session and push a new entry only when the segmented control changes, so Back feels natural rather than stepping through every chip tap.
 
 ### 6.4 Access rules
 - Signed-out visitors to any signed-in route go to `/sign-in?next=<route>` and return there after signing in.
@@ -338,6 +338,7 @@ Each feature lists user stories, rules, acceptance criteria, states, and edge ca
 - Sign-in and sign-up are the same flow. Never ask the user which one they want.
 - Sessions last 90 days per device, refreshed on use. (Supabase's free plan can't cap a session at exactly 90 days; sessions stay alive while in use. Accepted for the MVP.)
 - **Display name** is required, 1 to 30 characters, asked once on first sign-in at `/welcome` ("What should friends call you?"), prefilled from Google when available. It's what appears on every good word.
+- **Profile photo** (v1.8.0): optional. **Edit profile** in My Recs' More menu lets you upload, change, or remove it. JPG, PNG, HEIC, or WebP up to 15 MB; you drag and zoom a square crop in a circular preview, and it's resized and compressed on your device to a 512px JPEG before upload. It shows wherever your avatar does, and initials show when there's none. Stored in the public `avatars` bucket under a folder named for your user id (section 8).
 - **Region** defaults from the browser locale (fallback `US`) and is editable in Settings. It controls where-to-watch data.
 - **Resend link** is available after 30 seconds (visible countdown). Sign-in emails are rate limited to 5 per email address per hour, with a clear message when hit.
 - If a magic link is opened in a different browser or device, sign the user in there.
@@ -395,7 +396,7 @@ Each feature lists user stories, rules, acceptance criteria, states, and edge ca
 Sections, in order: invite card; members list (avatar, name, "Owner" label, "You" label, joined date); group settings (owner only: rename, reset invite link); danger zone (leave group; owner: remove members via each member's menu, delete group).
 
 #### F2.6 Leaving and removal
-- **Leave:** dialog per DS 5.8. Your good words are removed from that group's list (they stay on My list and in your other groups). Your past comments in that group's conversations stay, attributed to you, so conversations still make sense (confirm, Section 15).
+- **Leave:** dialog per DS 5.8. Your good words are removed from that group's list (they stay on My Recs and in your other groups). Your past comments in that group's conversations stay, attributed to you, so conversations still make sense (confirm, Section 15).
 - **Owner leaving:** the dialog names who becomes owner (the longest-standing member). If the owner is the only member, leaving deletes the group, and the dialog says so.
 - **Remove member (owner):** dialog naming the person. Their good words leave that list; their past comments stay attributed. They are not notified in the MVP, and they can rejoin only with a new or unreset link, so the dialog suggests resetting the link if needed.
 - **Delete group (owner):** irreversible dialog stating the number of members and good words affected (DS 5.8). Members' good words stay on their own lists and other groups.
@@ -415,13 +416,13 @@ Sections, in order: invite card; members list (avatar, name, "Owner" label, "You
 - Queries go to TMDB multi-search through the app's own server route (the TMDB key never reaches the browser). Only `movie` and `tv` results are shown; people are excluded; adult content excluded.
 - Minimum 2 characters, 250ms debounce, cancel in-flight requests when the query changes.
 - Results show poster, title, year, and "Film" or "Series", ordered by TMDB relevance.
-- **Duplicate annotations:** "On your list" if you've already put in a good word; avatars and "Priya vouched for this" if people in your groups have.
+- **Duplicate annotations:** "In your Recs" if you've already put in a good word; avatars and "Priya vouched for this" if people in your groups have.
 - **Recent searches** (up to 5) show when the field is empty, stored on the device, clearable.
 - Server responses are cached briefly (5 minutes per normalized query) to stay within TMDB limits.
 
 **Acceptance**
 - Given a user types "nigh", then results appear within 1 second on a normal connection, showing only movies and shows.
-- Given a title already vouched for by the user, then its row shows "On your list".
+- Given a title already vouched for by the user, then its row shows "In your Recs".
 - Given TMDB is unreachable, then the search error state from DS 4.2.4 shows with Retry, and the rest of the app still works.
 
 **Edge cases:** titles with the same name (year and type disambiguate); titles without posters (typographic fallback); non-English original titles (show TMDB's localized title for the user's language).
@@ -439,7 +440,7 @@ The core feature. The flow is defined in DS 5.4; these are the product rules.
 **Rules**
 - **One good word per person per title.** A person's good word has one note and can be shared into any number of their groups. Adding the same title again means editing the existing good word (DS 5.4, "already vouched").
 - **Note:** optional, up to 140 characters, plain text, no links rendered as links, emoji allowed.
-- **Audience** (F16.2): **Friends** on and groups off by default. The visibility line (DS 4.2.6) shows the audience and opens the picker. A good word may be shared with nobody ("Only you, for now"), in which case it lives only on My list. This keeps Good Word useful before friends join.
+- **Audience** (F16.2): **Friends** on and groups off by default. The visibility line (DS 4.2.6) shows the audience and opens the picker. A good word may be shared with nobody ("Only you, for now"), in which case it lives only on My Recs. This keeps Good Word useful before friends join.
 - **One card per title per group.** When several members vouch for the same title, the list shows one card with a growing vouched-by row and their notes (most recent note on the grid card, all notes on detail).
 - **Take it back** removes the good word from all groups immediately with an 8-second Undo toast (DS 5.11). Undo restores the note and groups exactly.
 - **Edits** to the note or groups are saved immediately, optimistically, with no "edited" label.
@@ -450,7 +451,7 @@ The core feature. The flow is defined in DS 5.4; these are the product rules.
 **Entry points:** the Add tab, the rail's Add button, the `n` shortcut on desktop, the vouch button on any title detail or search row, the first-good-word prompt, and empty-state actions.
 
 **Acceptance**
-- Given a user with friends and 2 groups, when they put in a good word without changing anything, then it's on My list and their friends' Home, on neither group list, and the toast reads "Your friends can see this."
+- Given a user with friends and 2 groups, when they put in a good word without changing anything, then it's on My Recs and their friends' Home, on neither group list, and the toast reads "Your friends can see this."
 - Given a user with no friends and no groups, when they put in a good word, then the visibility line reads "Your friends, once you add some" and the toast reads "On your list. Invite friends to share it." with an Invite action.
 - Given a friend already vouched for the title in a shared group, when the user adds theirs, then the list shows one card with both people in the vouched-by row.
 - Given a user taps Undo within 8 seconds of taking a good word back, then it's restored to every group it was in, with its note.
@@ -461,7 +462,7 @@ The core feature. The flow is defined in DS 5.4; these are the product rules.
 
 ### F5. Lists (P0)
 
-Group lists and My list share one layout: a grid of rec cards (DS 4.2.2) with the filter bar (DS 5.6). Home (F16.3) uses the same filters with its own `home` card.
+Group lists and My Recs share one layout: a grid of rec cards (DS 4.2.2) with the filter bar (DS 5.6). Home (F16.3) uses the same filters with its own `home` card.
 
 #### F5.1 Group list (`/list/[groupId]`)
 - Page title is the group name (`title-l`), with member avatars and count beneath, linking to group details.
@@ -471,18 +472,19 @@ Group lists and My list share one layout: a grid of rec cards (DS 4.2.2) with th
 - All groups is replaced by Home (F16.3), which shows every group's good words plus your friends'. `/list/all` redirects to `/home`. Until the flip (F16.10), All groups works as before for accounts without `home_enabled`.
 - Group chips on the detail screen show which of **your** groups each good word is in.
 
-#### F5.3 My list (the My list tab, `/you`)
-- A main navigation destination, labeled **My list** in the tab bar and rail. The page is titled "My list" (v1.7.0): your avatar and name, **Add to list** (opens Add) and **Edit profile** (Settings), and a More menu with Friends, Add recs, Settings, and Help. Then All / Movies / Shows tabs over a grid of posters, then (with the groups flag on) your groups. Shows only your own good words, including ones with zero groups.
+#### F5.3 My Recs (the My Recs tab, `/you`)
+- A main navigation destination, labeled **My Recs** in the tab bar and rail (v1.8.0). The page leads with your photo (or initials, F1) and name, with a More menu: **Edit profile** (your photo, F1), Friends, Add recs, Settings, and Help. Then the page title, a title menu (DS 4.1.22) that switches between **My Recs** and **Want to watch** (F17); the view is in the URL (`?view=want-to-watch`) and the last one picked is remembered on this device. Then the filter bar (F5.4) over a grid of posters, then (with the groups flag on) your groups. My Recs shows only your own good words, including ones with zero groups. A person's Recs read "Priya's Recs".
 - Each poster's accessible name says where it's shared, or "Only you" (the poster grid shows no chips, v1.7.0).
 - A group filter lets you see what you've shared into a specific group.
 
 #### F5.4 Sorting and filtering
 - **Sort:** Newest (default, by the most recent good word on that card) and Most vouched (by number of people, ties broken by newest).
-- **Type:** a dropdown filter at the top of the bar: All, Movies, or Shows (v1.6.3).
-- **Streaming services:** a second dropdown filter beside Type, listing the services on the current list in the user's region, most common first, with counts; pick any number (v1.6.3). Then "More filters". A service counts when the title is included with a subscription, free, or free with ads (TMDB's `flatrate`, `free`, and `ads`); rent and buy don't. Counts show how many cards each chip would leave, given the other filters. A title whose providers haven't been fetched yet matches no service.
-- **More filters sheet:** services (all), genres (TMDB genres present on the list), length (Any, Under 30 minutes, Under 2 hours), and, if P1 is built, "On my services".
+- **The bar (v1.8.0):** one quiet row. **Filters** (with how many are on) opens every filter; then the most used ones as chips: On my services (if you've picked services), Movies, Shows, and the three most common streaming services on the list (plus any you've picked). On a phone the row scrolls sideways. Sort sits apart at the end. Filters picked in the sheet show under the bar as chips you can take off, with the result count and **Clear all**. Everything applies the moment you tap it. Home, group lists, My Recs, and Want to watch use the same bar; Home and Want to watch have no sort.
+- **Type:** Movies or Shows; tapping the selected one again shows both.
+- **Streaming services:** the services on the current list in the user's region, most common first, with counts; pick any number. A service counts when the title is included with a subscription, free, or free with ads (TMDB's `flatrate`, `free`, and `ads`); rent and buy don't. Counts show how many cards each chip would leave, given the other filters. A title whose providers haven't been fetched yet matches no service.
+- **Filters sheet** (a bottom sheet on phones, a dialog on wider screens): type, services (all, with On my services), genres (TMDB genres present on the list), length (Any, Under 30 minutes, Under 2 hours), and groups (My Recs, groups flag on). Its footer has Clear all and a button with the result count that closes it.
 - **Length** uses movie runtime, or typical episode runtime for shows. Titles with unknown runtime are excluded when a length filter is on, and the empty state says so.
-- **Filter logic:** AND across categories, OR within a category (DS 5.6). Active filters are always visible with a result count and a single Clear.
+- **Filter logic:** AND across categories, OR within a category (DS 5.6). Active filters are always visible with a result count and Clear all.
 - **Paging:** 24 cards per page, infinite scroll with a "Load more" fallback and an end-of-list footer (DS 5.6).
 
 #### F5.5 New since your last visit
@@ -494,7 +496,7 @@ Group lists and My list share one layout: a grid of rec cards (DS 4.2.2) with th
 - While you're viewing a list, new good words from others don't insert themselves (content never jumps). A pill appears at the top: "2 new good words". Tapping it scrolls to top and inserts them. Your own good words insert immediately.
 
 #### F5.7 States (DS 5.12)
-| State | Group list | Home (until the flip: All groups) | My list |
+| State | Group list | Home (until the flip: All groups) | My Recs |
 |---|---|---|---|
 | Empty, first use | "Nothing here yet. Be the first to put in a good word." + Put in a good word + Invite friends | Per F16.3 states | DS 6.6 empty personal list copy + Put in a good word |
 | No results | "Nobody's vouched for a Netflix movie yet." + Clear filters | Same | "You haven't vouched for anything like that." + Clear filters |
@@ -588,9 +590,9 @@ All notifications follow DS 5.13: they name people or titles, deep-link to what 
 
 ---
 
-### F9. Share my list (P1)
+### F9. Share my Recs (P1)
 
-- In Settings, "Share my list" is **off by default**. Turning it on creates a link `/s/[token]` and shows Copy and Share.
+- In Settings, "Share my Recs" is **off by default**. Turning it on creates a link `/s/[token]` and shows Copy and Share.
 - The shared page is read-only and shows the owner's display name, their good words (poster, title, year, their own note only), newest first, and a small "Made with Good Word" link to the marketing page. It never shows groups, other people, or other people's notes.
 - Toggle off or **Reset link** invalidates the old link immediately.
 - The page sends `noindex` and carries no analytics beyond a view count visible to the owner.
@@ -612,7 +614,7 @@ All notifications follow DS 5.13: they name people or titles, deep-link to what 
 - **Account:** display name, email (read-only), region, sign out.
 - **Notifications:** per F7.7.
 - **Streaming services (P1):** pick the services you have; enables the "On my services" filter.
-- **Share my list (P1):** per F9.
+- **Share my Recs (P1):** per F9.
 - **Your data:** download my data, delete account.
 
 **Help (`/you/help`)** — in the same place on every screen (DS 5.16):
@@ -688,7 +690,7 @@ Interaction and visual details are in DS 4.2.10 to 4.2.12 and DS 5.17. These are
 
 People's recs already live somewhere else: phone notes, Letterboxd, their heads. Typing them in one at a time kills momentum. Add recs lets someone dump what they have, in whatever form, and confirm clean, matched titles one card at a time. Source: "Good Word PRD: Build Your Recs List" (2026-09-30).
 
-**Words.** A **rec** is one of your own good words, seen as your collection. The tab was My shelf, then **My Recs** (v1.3.0), and is now **My list** (v1.4.0, DS 1.4). "Recs" stays in import copy. In a group it's a good word on that group's list.
+**Words.** A **rec** is one of your own good words, seen as your collection. The tab was My shelf, then **My Recs** (v1.3.0), then **My list** (v1.4.0), and is **My Recs** again (v1.8.0, DS 1.4). "Recs" stays in import copy. In a group it's a good word on that group's list.
 
 #### F15.1 Add recs (`/you/import`)
 - One screen with a large text box (label "List everything you'd recommend", helper tip below it, never placeholder-only) and an **Add screenshots** control. Search stays one tap away (the Add sheet).
@@ -712,8 +714,8 @@ People's recs already live somewhere else: phone notes, Letterboxd, their heads.
 - **Add all remaining** adds every remaining high-confidence card.
 - **Phones:** Add, Edit, and Skip sit in a bar at the bottom, at least 44px tall with space between, and the bar stays visible when the keyboard opens. Swiping the card right adds and left skips; swipe is a shortcut, never the only way.
 - **Desktop:** keyboard shortcuts A (add), E (edit), S (skip), and ← (back), shown as hints on the buttons, never while typing in a field. The alternatives sit beside the card, so Edit doesn't open a new view.
-- **Resume:** unreviewed cards are saved (private to you, never on a list), and My list offers to finish them.
-- **Done:** "Your recs are in", then "Added 11 recs. 2 were already in My list." with **View My list** and **Add more**.
+- **Resume:** unreviewed cards are saved (private to you, never on a list), and My Recs offers to finish them.
+- **Done:** "Your recs are in", then "Added 11 recs. 2 were already in My Recs." with **View My Recs** and **Add more**.
 
 #### F15.4 Limits and cost
 - Per import: 5 screenshots, 5,000 characters, and the first 100 titles found. No daily limit per person (removed by Sydney, v1.3.2); spend is capped in the Anthropic console. The existing limit of 100 good words an hour still applies.
@@ -728,7 +730,7 @@ People's recs already live somewhere else: phone notes, Letterboxd, their heads.
 - Given "Severance, so good" in the input, then its card is Severance (TV) with the note "so good" prefilled.
 - Given a title already on the user's list, then it gets no card and the done screen counts it.
 - Given the user taps Add, then Undo within the toast, then the good word is gone from every list and the card is back.
-- Given the user leaves after 5 of 14 cards, when they open My list, then they can resume at card 6.
+- Given the user leaves after 5 of 14 cards, when they open My Recs, then they can resume at card 6.
 - Given the same text is submitted twice, then the second import makes no AI call.
 - No uploaded image is stored, and no AI or TMDB key reaches the browser.
 
@@ -768,7 +770,7 @@ Good Word opens to **Home**: one place, newest first, with every good word your 
 **Rules**
 - **Always mutual.** A friendship is a request that becomes a friendship when the other person accepts. There's no one-way following, and no counts are shown to anyone.
 - **Friend link.** Each person has one personal invite link, `/join/[code]` (the same route as group invites, F2.3, with at least 128 bits of entropy). The landing shows the inviter's name and avatar, a one-sentence explanation, and **Add Priya as a friend**. It never shows their good words before accepting. Accepting makes you friends both ways at once; signed-out visitors go through sign-in with the context kept, as in F2.4. **Reset link** invalidates the old one immediately. An expired or reset link shows "This invite link has expired. Ask Priya for a new one."
-- **Friends screen** (`/you/friends`, reached from My list): your friend link (invite card, DS 4.2.7), requests to you (Accept, Decline), requests you sent (Cancel), "People from your groups" you aren't friends with yet (Add), then your friends, each with a menu holding **Remove friend**.
+- **Friends screen** (`/you/friends`, reached from My Recs): your friend link (invite card, DS 4.2.7), requests to you (Accept, Decline), requests you sent (Cancel), "People from your groups" you aren't friends with yet (Add), then your friends, each with a menu holding **Remove friend**.
 - **Requests from groups.** Add on someone from your groups sends a request. They get an Activity item (F16.9); accepting gives you one back.
 - **Declining works like Instagram's** (open question 13): it's silent. The requester isn't notified; on their side the request simply stops showing as Requested, and the person goes back to having an **Add** button. They can ask again at any time. Cancelling a request you sent works the same way for the other person.
 - **No limits** on the number of friends or friend requests (open question 15).
@@ -786,22 +788,22 @@ Good Word opens to **Home**: one place, newest first, with every good word your 
 - Given Priya removes Jonah, then neither is notified, and on the next load neither sees the other's friends-shared good words or the conversations under them.
 
 #### F16.2 Audience
-- **Choosing who sees it** happens on the confirm sheet (DS 5.4), in the same step as the note. **Friends** is on by default; your groups are listed under it as toggles, off by default. Turning everything off keeps the good word on My list only.
+- **Choosing who sees it** happens on the confirm sheet (DS 5.4), in the same step as the note. **Friends** is on by default; your groups are listed under it as toggles, off by default. Turning everything off keeps the good word on My Recs only.
 - The visibility line (DS 4.2.6) states the audience before you share, and the success toast names it: "Your friends and College crew can see this."
-- **Change it later** from the vouch menu (Edit note, **Change who sees it**, Take it back) on title detail or My list.
+- **Change it later** from the vouch menu (Edit note, **Change who sees it**, Take it back) on title detail or My Recs.
 - **Narrowing** an audience hides the good word, and the conversation under it, from everyone who lost access. Nothing is deleted, and widening again restores both.
 - **Imports** (F15) use the same audience step once for the whole import, with the same default.
 - Sharing with friends is recorded as a time (`friends_shared_at`), the way sharing into a group is (`good_word_groups.shared_at`). Home orders by these times.
 
 **Acceptance**
 - Given a person with friends and two groups, when they put in a good word without changing anything, then their friends can see it and neither group's list shows it.
-- Given they turn off Friends and every group, then the visibility line reads "Only you, for now" and the good word is only on My list.
+- Given they turn off Friends and every group, then the visibility line reads "Only you, for now" and the good word is only on My Recs.
 - Given Jonah narrows a good word from friends to College crew only, then Priya (his friend, not in College crew) no longer sees it or its conversation on the next load, and widening it again brings both back.
 
 #### F16.3 Home (`/home`)
 Home answers one question the moment the app opens: what are my friends watching?
 
-- **What's on it.** Every title with at least one good word from someone else that you can see (F16.6): friends' friends-shared good words, and good words shared into your groups. Titles only you vouched for live on My list.
+- **What's on it.** Every title with at least one good word from someone else that you can see (F16.6): friends' friends-shared good words, and good words shared into your groups. Titles only you vouched for live on My Recs.
 - **One card per title.** If Jonah and Tess both vouch for The Night Ferry, that's one card with both names. You're named on it too when you've vouched.
 - **Newest first.** A newly visible good word moves its title to the top. Comments never reorder anything; they show as an unseen dot on the card.
 - **No ranking.** Nothing is sorted by engagement, and Home has no sort control. No suggested titles or suggested people, ever.
@@ -907,16 +909,16 @@ Groups keep everything they have and move one level down in the app.
 The case for keeping groups is the one on the marketing page: different friends, different taste. Home is everyone; a group is the film nerds.
 
 **Groups flag (v1.6.0).** Groups are switched off for now, behind `NEXT_PUBLIC_GROUPS_ENABLED` (off unless set to `true`; `lib/flags.ts`). Groups may come back later as part of group messaging rather than as lists of their own; that isn't built. With the flag off:
-- **Hidden:** the switcher on Home, the rail's group list, My list's Groups section and group filter, Create a group, group toggles in the audience picker (Friends is the only choice), group chips, group conversations on the title page, "People from your groups" on Friends, and group join items in Activity. The Invite action on the "nobody else can see this" toast opens Friends.
+- **Hidden:** the switcher on Home, the rail's group list, My Recs' Groups section and group filter, Create a group, group toggles in the audience picker (Friends is the only choice), group chips, group conversations on the title page, "People from your groups" on Friends, and group join items in Activity. The Invite action on the "nobody else can see this" toast opens Friends.
 - **Not reachable:** `/groups/*`, `/list/[groupId]`, and group invite links (`/join/[code]` for a group) are 404s. Friend links work as before.
 - **Kept:** every group, membership, share, and conversation stays in the database, and visibility doesn't change (F16.6): a good word shared into a group still reaches its members, on Home and the title page, without a chip. Changing who sees a good word keeps the groups it's already in. A Home card whose conversation is a group's still opens it, so no conversation becomes unreachable. The visibility line still names a group a good word is already in, so it never understates who can see it.
 - **Not changed:** emails. The weekly digest still includes group conversation summaries; see open question 17.
 
 #### F16.8 Navigation
-- **Tab bar:** Home · Add (center) · My list. The Activity bell stays in the header (6.2).
+- **Tab bar:** Home · Add (center) · My Recs. The Activity bell stays in the header (6.2).
 - **Home's bar** holds the switcher: Home first, then each group (with its New count), then Create a group. Picking a group opens its list as today. All groups is gone; `/list/all` redirects to `/home`.
 - **Default route:** signed in, `/` and `/list` go to Home, and so does finishing sign-in without an invite.
-- **Desktop rail:** Put in a good word, Home, Activity, My list, then the group list (only with the groups flag on, F16.7).
+- **Desktop rail:** Put in a good word, Home, Activity, My Recs, then the group list (only with the groups flag on, F16.7).
 - **With the groups flag off,** Home has no switcher: the header holds the wordmark and the Activity bell, and Home starts with its filters.
 - **Tapping a person's name** opens their person view (F8): the good words of theirs you can see (decision 8).
 
@@ -934,11 +936,11 @@ The case for keeping groups is the one on the marketing page: different friends,
 - **Additive first.** Add tables and columns, backfill, switch reads, and only then drop old columns, in a later slice.
 
 #### F16.11 Engineering guardrails
-The aim is that Home, group lists, My list, and title pages are four views of one system, not four systems. If a slice seems to need an exception to any of these, stop and ask.
+The aim is that Home, group lists, My Recs, and title pages are four views of one system, not four systems. If a slice seems to need an exception to any of these, stop and ask.
 
 1. **Docs before code.** Update this doc, the design system, and the CLAUDE.md build table first.
 2. **Visibility lives in the database, in one place.** Every policy and query goes through `can_view_good_word` and `can_view_conversation` (section 8). No component, route, or query re-implements "is this my friend" or "am I in this group".
-3. **Audience is data, not branches.** One card query, `title_cards(scope)`, serves Home, a group list, My list, a person view, and one title. No `if (isHome)` in data fetching and no Home-only copy of a query. It replaces the card-building code in `lib/good-words/queries.ts`.
+3. **Audience is data, not branches.** One card query, `title_cards(scope)`, serves Home, a group list, My Recs, a person view, and one title. No `if (isHome)` in data fetching and no Home-only copy of a query. It replaces the card-building code in `lib/good-words/queries.ts`.
 4. **One card component.** The existing rec card gains a `home` variant (DS 4.2.2). No separate card component for Home.
 5. **One conversation system.** The existing comment, composer, mention, and spoiler components serve both scopes; only the scope and the audience label differ.
 6. **Home is derived, never stored.** No table of Home cards, no fan-out on write, no cached counters until a measured query needs one.
@@ -963,13 +965,32 @@ The aim is that Home, group lists, My list, and title pages are four views of on
 
 ---
 
+### F17. Want to watch (P0)
+
+**Stories**
+- As a user, I can save a title a friend vouched for so I remember it later, without vouching for it myself.
+
+**Rules**
+- **Add to my want to watch** replaces Comment on Home cards (comments stay one tap away under the card: the comment count and "Add a comment"). The title page has the same toggle under the vouch button. Once on, it reads **On your want to watch**; tapping it again takes it off. Each change toasts with Undo. The toggle hides once you've vouched for the title.
+- **Private.** Only you see your Want to watch. It never shows on friends' Home, a group list, a person view, or the title page count, and it adds to no count.
+- **Want to watch** is the second view of My Recs (F5.3), in the same poster grid with the same filters (F5.4, no sort; newest saved first). Each poster has **Recommend it**, which opens the normal Add flow for that title.
+- **Putting in a good word** for a title takes it off your Want to watch.
+- **Empty state:** "Your couch is wide open", with a link to Home.
+
+**Acceptance criteria**
+- Given a friend's card on Home, when the user taps Add to my want to watch, then it reads On your want to watch, a toast offers Undo, and the title shows under Want to watch.
+- Given another user, when they query `want_to_watch`, then they see none of this user's rows.
+- Given a title on Want to watch, when the user puts in a good word for it, then it leaves Want to watch.
+
+---
+
 ## 8. Data model
 
 Postgres (via Supabase). Names are indicative; keep them consistent once chosen. Every table has `id` (uuid), `created_at`, and `updated_at` unless noted.
 
 | Table | Key fields | Notes |
 |---|---|---|
-| `profiles` | `user_id` (auth user), `display_name`, `region` (ISO 3166-1, default `US`), `timezone`, `onboarded_at`, `deleted_at`, `milestones` (text array: `first`, `tenth`), `spoiler_hint_seen_at`, `home_viewed_at`, `share_prompt_due`, `share_prompt_answered_at`, `home_enabled` | One per user. `milestones` records which milestone moments have been shown, so each shows once on any device. `spoiler_hint_seen_at` records the one-time spoiler hint (DS 5.17). `home_viewed_at` is Home's last visit (F16.3). `share_prompt_due` marks accounts from before the flip, the only ones the one-time "Share your list with friends?" prompt is for, and `share_prompt_answered_at` records the answer (F16.10). `home_enabled` was the launch flag: true for everyone since the flip, unread by the app, and dropped in a later cleanup |
+| `profiles` | `user_id` (auth user), `display_name`, `region` (ISO 3166-1, default `US`), `timezone`, `onboarded_at`, `deleted_at`, `milestones` (text array: `first`, `tenth`), `spoiler_hint_seen_at`, `home_viewed_at`, `avatar_path` (F1, v1.8.0), `share_prompt_due`, `share_prompt_answered_at`, `home_enabled` | One per user. `milestones` records which milestone moments have been shown, so each shows once on any device. `spoiler_hint_seen_at` records the one-time spoiler hint (DS 5.17). `home_viewed_at` is Home's last visit (F16.3). `share_prompt_due` marks accounts from before the flip, the only ones the one-time "Share your list with friends?" prompt is for, and `share_prompt_answered_at` records the answer (F16.10). `home_enabled` was the launch flag: true for everyone since the flip, unread by the app, and dropped in a later cleanup |
 | `groups` | `name`, `owner_id`, `color` | `color` assigned at creation |
 | `group_members` | `group_id`, `user_id`, `role` (`owner`, `member`), `joined_at`, `last_viewed_at`, `welcome_seen_at`, `join_prompt_dismissed_at`, `friend_prompt_dismissed_at` | Unique (`group_id`, `user_id`) |
 | `invites` | `kind` (`group`, `friend`), `group_id` (null for `friend`), `code` (unique), `created_by`, `revoked_at` | One active (non-revoked) invite per group, and one active friend link per person. One server function validates both kinds |
@@ -989,6 +1010,7 @@ Postgres (via Supabase). Names are indicative; keep them consistent once chosen.
 | `streaming_services` (P1) | `user_id`, `region`, `provider_ids` (array) | |
 | `share_links` (P1) | `user_id`, `token` (unique), `enabled`, `revoked_at`, `view_count` | |
 | `feedback` | `user_id`, `message`, `may_contact` | |
+| `want_to_watch` (F17) | `user_id`, `title_id`, `created_at` | Unique (`user_id`, `title_id`). Own rows only (RLS). Never in friends' views or counts |
 | `imports` (F15) | `user_id`, `status` (`parsing`, `reviewing`, `done`, `cancelled`, `failed`), `method` (`text`, `screenshots`, `both`), `input_hash`, `group_ids`, `share_with_friends`, `found_count`, `duplicate_count`, `extracted` (the parsed candidates, for reuse), `ai_input_tokens`, `ai_output_tokens`, `completed_at` | Readable and writable only by its owner. Started through a server function that enforces 10 a day |
 | `import_cards` (F15) | `import_id`, `user_id`, `position`, `query`, `note`, `confidence` (`high`, `low`), `candidates` (json: up to 4 TMDB matches), `chosen` (index), `decision` (`pending`, `added`, `skipped`), `decided_at`, `opened_alternatives` | Owner only. Never shown on a list |
 | `title_matches` (F15) | `query_key` (normalized title, year, type), `media_type`, `tmdb_id` | Shared match cache. Server only (no policies) |
@@ -1002,14 +1024,14 @@ Postgres (via Supabase). Names are indicative; keep them consistent once chosen.
 | `friend_ids(user)` | Who are this person's accepted friends? |
 | `can_view_good_word(viewer, good_word)` | F16.6 rule 1 |
 | `can_view_conversation(viewer, conversation)` | F16.6 rule 2: defers to the good word or the group |
-| `title_cards(viewer, scope)` | The cards for Home, a group list, My list, a person view, or one title: the title, the visible vouchers (newest first), the newest visible note, voucher count, newest shared time, and the group chip where it applies. Replaces the card-building code in `lib/good-words/queries.ts` (slice 16) |
+| `title_cards(viewer, scope)` | The cards for Home, a group list, My Recs, a person view, or one title: the title, the visible vouchers (newest first), the newest visible note, voucher count, newest shared time, and the group chip where it applies. Replaces the card-building code in `lib/good-words/queries.ts` (slice 16) |
 
 **Deletion semantics**
 - Taking back a good word deletes it and its `good_word_groups` rows (Undo re-creates both from the client's snapshot, or use a soft delete with a short grace period, whichever is simpler).
 - Leaving or being removed from a group deletes that person's `good_word_groups` rows for that group.
 - Deleting a group deletes its memberships, invites, and `good_word_groups` rows. Good words themselves remain.
 - Removing a friend deletes the `friendships` row. Good words, and comments already written under them, remain.
-- Deleting an account deletes the profile, memberships, good words, comments, and activity items, transfers ownership as in F1, and purges within 30 days.
+- Deleting an account deletes the profile, memberships, good words, Want to watch, comments, activity items, and profile photos, transfers ownership as in F1, and purges within 30 days.
 - Deleting a group also deletes its comments, mentions, reads, and activity items.
 
 **Row-level security (must be enforced in the database, not only in the UI)**
@@ -1024,6 +1046,8 @@ Postgres (via Supabase). Names are indicative; keep them consistent once chosen.
 - Comment authors' names stay readable in that group's conversations after they leave it (open question 10), and nowhere else.
 - A mention is valid only if the mentioned user can see the comment's conversation at the time of writing; the server drops any others and stores the text as plain text.
 - Users can read only their own `activity_items`, `conversation_reads`, and `notification_prefs`.
+- Users can read, add, and remove only their own `want_to_watch` rows (F17). Nobody else ever sees them, and they count toward nothing.
+- Anyone can read a profile photo by its address; only you can upload into or delete from your own folder of the `avatars` bucket. `avatar_paths(users)` returns photo paths for a list of people to any signed-in user (the same reach as an avatar's initials).
 - `titles` and `watch_providers` are readable by any signed-in user and writable only by the server.
 - Joining via invite, and accepting a friend link, happen through a server function that validates the code and limits.
 - Every policy calls the visibility functions above and holds no visibility logic of its own.
@@ -1115,12 +1139,12 @@ First-party, minimal, and privacy-respecting. Events go to the `events` table. N
 | `group_created` | `group_id` | J1 |
 | `group_joined` | `group_id`, `via` (`invite`) | H1 |
 | `sign_in_completed` | `method` (`magic_link`, `google`), `new_user` | Funnel |
-| `add_opened` | `entry_point` (`tab`, `rail`, `shortcut`, `title`, `search_row`, `join_prompt`, `empty_state`, `email`, `home_card`, `my_list`) | H3 |
+| `add_opened` | `entry_point` (`tab`, `rail`, `shortcut`, `title`, `search_row`, `join_prompt`, `empty_state`, `email`, `home_card`, `my_list`, `want_to_watch`) | H3 |
 | `search_performed` | `query_length`, `result_count` | H3 |
 | `good_word_created` | `title_id`, `groups_count`, `friends` (boolean), `has_note`, `source`, `ms_from_add_opened` | H2, H3, H4 |
 | `good_word_edited` | `field` (`note`, `groups`, `friends`) | |
 | `good_word_taken_back` | `undone` (boolean) | |
-| `list_viewed` | `list` (`home`, `group`, `all`, `mine`, `person`), `filters` (keys only), `new_count` | H5 |
+| `list_viewed` | `list` (`home`, `group`, `all`, `mine`, `want_to_watch`, `person`), `filters` (keys only), `new_count` | H5 |
 | `title_viewed` | `from` (`list`, `search`, `digest`, `person`, `share`) | H5 |
 | `where_to_watch_clicked` | `title_id`, `provider_id`, `from_good_word` (boolean) | H5 |
 | `email_sent` | `type` | H4, H6 |
@@ -1186,6 +1210,7 @@ Build in this order. Each slice ends with a phone-testable demo. Stop after each
 | **22. Image-first Home, title page, and Add; groups behind a flag** | Home cards led by the poster, with the note as the first comment and no title data; earlier cards always shown under the caught-up marker; the title page in F16.4's v1.6.0 order with Where to watch and Details collapsed; a lighter Add sheet; the groups flag, off by default (F16.7) | F16.3's and F16.4's acceptance criteria pass; with the flag off no group entry point shows and every existing good word, list, and conversation still works |
 | **23. Title page from the UI handoff** | The title page in F16.4's v1.6.2 layout: a full-bleed poster with a floating Back, the count of people you know who have it on their list, a full-width vouch button, the overview to 3 lines with More and Less, From your friends (good words, then conversation rows), and restyled collapsed sections. No data, query, or visibility changes | F16.4's and F16.6's acceptance criteria pass; Sydney accepts it on her phone |
 | **24. My list and conversations from the UI handoff** | My list in F5.3's v1.7.0 layout (you, Add to list, Edit profile, a More menu, All / Movies / Shows tabs over a poster grid); conversations with a header of who's talking, a title bar back to the title, Reply, and a new-conversation state (DS 5.17). Same data, queries, and visibility | F5.3's and F13's acceptance criteria pass; Sydney accepts it on her phone |
+| **25. My Recs, Want to watch, filters, photos** | "My list" becomes "My Recs" in copy and code (the route stays `/you`); Want to watch (F17) with its table and RLS; the filter bar redesign (F5.4); profile photos (F1) with the `avatars` bucket | F17's acceptance criteria pass; no "My list" left in UI copy; typecheck, lint, and tests pass |
 
 **Across every slice:** each new screen meets DS 12.1 before the slice is called done, and is checked on iOS Safari first.
 
@@ -1215,7 +1240,7 @@ Build in this order. Each slice ends with a phone-testable demo. Stop after each
 | Risk | Impact | Mitigation |
 |---|---|---|
 | People browse but don't contribute (the classic recommendation-app failure) | High | Ten-second logging; first-good-word prompt; audience-naming success toast; weekend prompt; source tracking to measure it early |
-| Empty lists on arrival | High | Seed groups before inviting; useful-alone My list; honest empty states with one clear action |
+| Empty lists on arrival | High | Seed groups before inviting; useful-alone My Recs; honest empty states with one clear action |
 | Invite friction (email sign-in on phones) | High | Google option; invite context kept throughout; link-on-another-device handling; test J2 on real iPhones |
 | Notifications feel spammy | Medium | Never send empty digests; one non-transactional email per day max; quiet hours; one-click unsubscribe |
 | Privacy mistakes (leaking groups or people across groups) | High | RLS in the database; explicit acceptance tests for cross-group visibility; never show group names the viewer isn't in |
@@ -1260,6 +1285,7 @@ Decide before the slice that needs them.
 
 ## 16. Changelog
 
+- **v1.8.0 (2026-12-09):** Step 25, from Sydney's brief (2026-12-09). **My list is My Recs** again in all UI copy, emails, and code names ("Priya's Recs"); the route stays `/you`, so nothing redirects, and the database is unchanged. New **Want to watch** (F17): a private save, toggled from Home cards (replacing Comment) and the title page, shown as My Recs' second view behind a title menu; new `want_to_watch` table, `list_viewed.list = want_to_watch`, and `add_opened.entry_point = want_to_watch`. **Filters** redesigned (F5.4): Filters with a count, quick chips in one row, removable chips, Clear all, sort apart, the same on every list. **Profile photos** (F1): Edit profile in the More menu; `profiles.avatar_path`, the public `avatars` bucket, and `avatar_paths()`. My Recs' header drops Add to list, Edit profile, and the All / Movies / Shows tabs (the filter bar covers type). The title page count reads "N people you know recommend this". Migration `20261209120000_want_to_watch_and_avatars.sql` must run before Want to watch and photos appear; until then they stay hidden.
 - **v1.7.0 (2026-12-09):** Sydney accepted steps 23 and 23a. Step 24, from her UI handoff (2026-12-09): My list leads with you, **Add to list**, and **Edit profile**, then All / Movies / Shows tabs over a poster grid; Friends, Add recs, Settings, and Help move to a More menu (F5.3). Conversations get a header of who's talking, a title bar back to the title, **Reply** (a mention, F13), and a new-conversation state (DS 5.17). New `add_opened` entry point `my_list` (11.2). Not built, because they need a schema change or would change who can read a conversation: the profile bio and username, nested reply threads, and conversations with chosen participants (conversations keep F16.5's model).
 
 - **v1.6.3 (2026-12-09):** Home and the filter bar, from Sydney's screenshots the same day. Home drops the caught-up marker and its **Put in a good word** button: new cards run straight into earlier ones (F16.3; `home_caught_up` is still recorded when you reach the end of what's new). Home's poster runs the full width of the column, edge to edge on phones. The filter bar's service chips and All / Movies / Shows control become two dropdown filters at the top, Type and Streaming services (F5.4).

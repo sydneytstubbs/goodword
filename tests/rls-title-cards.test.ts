@@ -101,7 +101,7 @@ describe.skipIf(!enabled)("row-level security: title_cards", () => {
     expect(summary(await cards(people.mo, "groups"))).toEqual([]);
   });
 
-  it("shows My list with groups and friends, and only your own", async () => {
+  it("shows My Recs with groups and friends, and only your own", async () => {
     const mine = await cards(people.priya, "mine");
     expect(summary(mine)).toEqual(["Grandma's Heist: Priya", "Moth Season: Priya"]);
     expect(mine.find((c) => c.title === "Grandma's Heist")).toMatchObject({ group_ids: [], friends: true });

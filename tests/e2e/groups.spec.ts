@@ -33,7 +33,7 @@ test.describe("groups", () => {
   test("with no groups, Home's switcher offers to start one", async ({ browser }) => {
     const page = await signedIn(browser, priya);
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole("heading", { name: "Start your own list" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Start your own Recs" })).toBeVisible();
     await expectNoViolations(page);
     await page.getByRole("button", { name: "Switch list. Current: Home" }).click();
     await page.getByRole("dialog").getByRole("link", { name: "Create a group" }).click();
@@ -61,9 +61,9 @@ test.describe("groups", () => {
     await expect(page.getByText("Priya · You · Owner").filter({ visible: true })).toBeVisible();
     await expectNoViolations(page);
 
-    // My list is a main nav item, listing your groups (PRD F5.3).
-    await page.getByRole("link", { name: "My list" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("My list");
+    // My Recs is a main nav item, listing your groups (PRD F5.3).
+    await page.getByRole("link", { name: "My Recs" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("My Recs");
     await expect(page.getByRole("heading", { level: 2, name: "No recs yet" })).toBeVisible();
     await expect(page.getByRole("link", { name: /College crew/ })).toHaveAttribute("href", `/list/${groupId}`);
     await expectNoViolations(page);
@@ -175,7 +175,7 @@ test.describe("groups", () => {
     await dialog.getByRole("button", { name: "Leave and delete" }).click();
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByText("College crew 2026 was deleted.").filter({ visible: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Start your own list" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Start your own Recs" })).toBeVisible();
   });
 
   test("the owner deletes a group with the danger dialog", async ({ browser }) => {

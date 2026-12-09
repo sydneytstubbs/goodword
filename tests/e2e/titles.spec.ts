@@ -104,7 +104,7 @@ test.describe("titles", () => {
     await page.goBack();
     await expect(page.getByRole("dialog", { name: "Put in a good word" })).toBeHidden();
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole("heading", { name: "Start your own list" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Start your own Recs" })).toBeVisible();
   });
 
   test("searching “night” returns movies and shows with posters in under a second", async ({ browser }) => {

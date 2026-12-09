@@ -19,6 +19,7 @@ import { TitleSearch } from "@/components/domain/title-search";
 import type { CommentData } from "@/components/domain/types";
 import { GroupPicker, VisibilityLine } from "@/components/domain/visibility-line";
 import { VouchButton } from "@/components/domain/vouch-button";
+import { WantToWatchToggle } from "@/components/domain/want-to-watch-toggle";
 import { WhereToWatchList, WhereToWatchSkeleton } from "@/components/domain/where-to-watch";
 import { Wordmark } from "@/components/domain/wordmark";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,7 @@ function VouchButtons() {
   const handlers = {
     onPut: () => {
       setVouched(true);
-      showToast({ message: "On your list. Priya, Jonah, and 4 others will see it.", action: { label: "Undo", onAction: () => setVouched(false) } });
+      showToast({ message: "In your Recs. Priya, Jonah, and 4 others will see it.", action: { label: "Undo", onAction: () => setVouched(false) } });
     },
     onEditNote: () => showToast({ message: "Edit note opens the confirm sheet (step 4)." }),
     onChangeGroups: () => showToast({ message: "Change groups opens the group picker (step 4)." }),
@@ -110,6 +111,31 @@ function VouchButtons() {
   );
 }
 
+/** A live toggle for the specimens; the app's is wired to your Want to watch. */
+function SpecimenWantToWatch({ titleName, block, initial = false }: { titleName: string; block?: boolean; initial?: boolean }) {
+  const [on, setOn] = useState(initial);
+  return <WantToWatchToggle on={on} onToggle={() => setOn(!on)} titleName={titleName} block={block} />;
+}
+
+function WantToWatchToggles() {
+  return (
+    <Component id="want-to-watch" title="Want to watch toggle" spec="4.2.17">
+      <SpecimenGrid>
+        <Specimen label="Home card: quiet; the bookmark fills when it's on. Tap to toggle">
+          <SpecimenWantToWatch titleName={titles.nightFerry.name} />
+          <SpecimenWantToWatch titleName={titles.lowTide.name} initial />
+        </Specimen>
+        <Specimen label="Title page: the outline pill under Put in a good word">
+          <div className="flex w-full max-w-title-page flex-col gap-3">
+            <VouchButton vouched={false} block onPut={() => {}} onEditNote={() => {}} onChangeGroups={() => {}} onTakeBack={() => {}} />
+            <SpecimenWantToWatch titleName={titles.moth.name} block />
+          </div>
+        </Specimen>
+      </SpecimenGrid>
+    </Component>
+  );
+}
+
 function RecCards() {
   const { showToast } = useToast();
   const handlers = {
@@ -128,7 +154,7 @@ function RecCards() {
           <RecCardGrid title={titles.moth} goodWords={[{ person: people.bea, at: NOW }]} href="#rec-card" viewerId={viewer.id} />
         </div>
       </Specimen>
-      <Specimen label="grid, poster: My list. Posters only, close together; the link still names the title, who vouched, and where it's shared" wide>
+      <Specimen label="grid, poster: My Recs. Posters only, close together; the link still names the title, who vouched, and where it's shared" wide>
         <ul className="grid w-full grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
           {[titles.nightFerry, titles.lowTide, titles.heist, titles.moth].map((title) => (
             <li key={title.id}>
@@ -144,7 +170,7 @@ function RecCards() {
           <RecCardRow title={titles.moth} goodWords={[]} href="#rec-card" viewerId={viewer.id} trailing={<VouchButton vouched={false} titleName={titles.moth.name} {...handlers} />} />
         </div>
       </Specimen>
-      <Specimen label="detail, the title page: Back on the poster, how many people you know have it on their list, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch and Details, collapsed" wide>
+      <Specimen label="detail, the title page: Back on the poster, how many people you know recommend it, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch and Details, collapsed" wide>
         <Frame>
           {/* No padding: the hero poster runs to the frame's edges, as on the page. */}
           <div className="pb-5 md:pb-8">
@@ -212,7 +238,7 @@ function RecCards() {
       <Specimen label="Vouched-by row, with your own good word as “You”">
         <VouchedByRow goodWords={[{ person: viewer, at: NOW }, ...goodWords.nightFerry]} viewerId={viewer.id} />
       </Specimen>
-      <Specimen label="home: who, the poster (the link to the title page), Comment and Vouch too, the title, the note as the first comment, the latest comment, and Add a comment. No title data. The card isn't a link; it's an article named by its first line" wide>
+      <Specimen label="home: who, the poster (the link to the title page), Vouch too and Add to my want to watch, the title, the note as the first comment, the latest comment, and Add a comment. No title data. The card isn't a link; it's an article named by its first line" wide>
         <div className="w-full max-w-reading">
           <RecCardHome
             card={{
@@ -226,6 +252,7 @@ function RecCards() {
             href="#rec-card"
             conversationHref="#rec-card"
             vouchButton={<VouchButton vouched={false} putLabel={t("vouch.vouchToo")} titleName={titles.nightFerry.name} {...handlers} />}
+            wantToWatchButton={<SpecimenWantToWatch titleName={titles.nightFerry.name} />}
             now={NOW}
           />
           <RecCardHome
@@ -644,6 +671,7 @@ export function Domain() {
       <RecCards />
       <HomeParts />
       <VouchButtons />
+      <WantToWatchToggles />
       <Search />
       <Switcher />
       <Visibility />

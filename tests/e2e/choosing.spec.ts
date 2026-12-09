@@ -137,38 +137,43 @@ test.describe("choosing", () => {
     await expect(sheet.getByRole("link", { name: /College crew/ })).toContainText("1 new good word");
   });
 
-  test("J4: Movies, then Netflix, then More filters; the URL keeps it through refresh and Back", async ({ browser }) => {
+  test("J4: Movies, then Netflix, then the Filters sheet; chips, Clear all, and the URL through refresh and Back", async ({ browser }) => {
     const page = await signedIn(browser, tess, `/list/${crew}`);
     await expect(cards(page)).toHaveCount(4);
 
     const bar = page.getByRole("group", { name: "Filter the list" });
-    await bar.getByRole("button", { name: "Movies or shows: All" }).click();
-    await page.getByRole("menuitem", { name: "Movies" }).click();
+    await bar.getByRole("button", { name: "Movies" }).click();
     await expect(page).toHaveURL(/\?type=movie$/);
     await expect(cards(page)).toHaveCount(3);
 
-    await bar.getByRole("button", { name: "Streaming services: Services" }).click();
-    await page.getByRole("menuitem", { name: /^Netflix/ }).click();
+    await bar.getByRole("button", { name: /^Netflix/ }).click();
     await expect(page).toHaveURL(/\?type=movie&services=8$/);
     await expect(bar.getByRole("status")).toHaveText("3 good words");
+    await expect(bar.getByRole("button", { name: "Filters, 2 on" })).toBeVisible();
 
-    await bar.getByRole("button", { name: /More filters/ }).click();
+    await bar.getByRole("button", { name: /^Filters/ }).click();
     const sheet = page.getByRole("dialog", { name: "Filters" });
     await sheet.getByRole("button", { name: /^Comedy/ }).click();
     await sheet.getByRole("button", { name: "Under 2 hours" }).click();
-    await sheet.getByRole("button", { name: "Show 1 good word" }).click();
+    await sheet.getByRole("button", { name: "1 good word" }).click();
     await expect(page).toHaveURL(/\?type=movie&services=8&genres=Comedy&length=120$/);
     await expect(cards(page)).toHaveCount(1);
     await expect(cards(page).first()).toContainText("Low Tide Club");
     await expectNoViolations(page);
 
+    // What's picked in the sheet shows as a chip you can take off.
     await page.reload();
     await expect(cards(page)).toHaveCount(1);
-    await expect(bar.getByRole("button", { name: "Comedy" })).toHaveAttribute("aria-pressed", "true");
+    await bar.getByRole("button", { name: "Remove Comedy" }).click();
+    await expect(page).toHaveURL(/\?type=movie&services=8&length=120$/);
 
     // Other filters replace the entry; the type filter pushed one, so Back undoes Movies and everything after.
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/list/${crew}$`));
+    await expect(cards(page)).toHaveCount(4);
+
+    await page.goto(`/list/${crew}?type=movie&genres=Comedy`);
+    await bar.getByRole("button", { name: "Clear all" }).click();
     await expect(cards(page)).toHaveCount(4);
   });
 

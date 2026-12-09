@@ -1,13 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Avatar, AvatarStack } from "@/components/ui/avatar";
 import { CountBadge, LabelBadge, UnreadDot } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ChipButton, FilterChip, GroupChip, GroupDot } from "@/components/ui/chip";
+import { ChipButton, FilterChip, GroupChip, GroupDot, RemovableChip } from "@/components/ui/chip";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Menu } from "@/components/ui/menu";
@@ -17,11 +17,11 @@ import { Sheet } from "@/components/ui/sheet";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { tabId, Tabs } from "@/components/ui/tabs";
 import { TextField } from "@/components/ui/text-field";
 import { TextLink } from "@/components/ui/text-link";
 import { Textarea } from "@/components/ui/textarea";
 import { ToastView, useToast } from "@/components/ui/toast";
+import { TitleMenu } from "@/components/ui/title-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { groups, members, people } from "./fixtures";
 import { Component, Frame, Note, Section, Specimen, SpecimenGrid } from "./parts";
@@ -63,13 +63,13 @@ function Buttons() {
             </Button>
           ))}
         </Specimen>
-        <Specimen label="pill: full-width actions on My list and the title page, in label-caps">
-          <div className="flex w-full max-w-title-page gap-3">
+        <Specimen label="pill: the title page's full-width actions, in label-caps">
+          <div className="flex w-full max-w-title-page flex-col gap-3">
             <Button variant="primary" size="lg" shape="pill" icon="add" fullWidth>
-              Add to list
+              Put in a good word
             </Button>
-            <Button variant="outline" size="lg" shape="pill" fullWidth>
-              Edit profile
+            <Button variant="outline" size="lg" shape="pill" icon="wantToWatch" fullWidth>
+              Add to my want to watch
             </Button>
           </div>
         </Specimen>
@@ -231,8 +231,7 @@ function Toggles() {
   const [digest, setDigest] = useState(true);
   const [mentions, setMentions] = useState(false);
   const [view, setView] = useState<"all" | "movies" | "shows">("all");
-  const [tab, setTab] = useState<"all" | "movie" | "tv">("all");
-  const tabPanel = useId();
+  const [list, setList] = useState<"recs" | "want">("recs");
   return (
     <>
       <Component id="checkbox" title="Checkbox" spec="4.1.6">
@@ -253,25 +252,16 @@ function Toggles() {
           <Switch label="Mention emails" checked={mentions} onCheckedChange={setMentions} />
         </div>
       </Component>
-      <Component id="tabs" title="Tabs" spec="4.1.21">
+      <Component id="title-menu" title="Title menu" spec="4.1.22">
         <SpecimenGrid>
-          <Specimen label="My list: label-caps, a 3px underline on the selected tab; arrow keys, Home, and End move">
-            <div className="w-full max-w-80">
-              <Tabs
-                label="Movies or shows"
-                tabs={[
-                  { value: "all", label: "All" },
-                  { value: "movie", label: "Movies" },
-                  { value: "tv", label: "Shows" },
-                ]}
-                value={tab}
-                onValueChange={setTab}
-                panelId={tabPanel}
-              />
-              <p id={tabPanel} role="tabpanel" aria-labelledby={tabId(tabPanel, tab)} className="pt-3 text-caption text-muted">
-                {{ all: "Everything on the list", movie: "Movies only", tv: "Shows only" }[tab]}
-              </p>
-            </div>
+          <Specimen label="My Recs: the page title switches the view; its menu checks the current one">
+            <TitleMenu
+              label={(current) => `Showing ${current}. Switch view`}
+              items={[
+                { label: "My Recs", selected: list === "recs", onSelect: () => setList("recs") },
+                { label: "Want to watch", selected: list === "want", onSelect: () => setList("want") },
+              ]}
+            />
           </Specimen>
         </SpecimenGrid>
       </Component>
@@ -318,11 +308,15 @@ function Chips() {
           <FilterChip label="Comedy" selected />
           <FilterChip label="Comedy" selected={false} data-force="focus" />
         </Specimen>
-        <Specimen label="Chip button: opens a sheet; shows how many filters inside are on">
-          <ChipButton label="More filters" />
-          <ChipButton label="More filters" count={2} countLabel="More filters, 2 on" />
+        <Specimen label="Chip button: opens the filters sheet; shows how many filters are on">
+          <ChipButton label="Filters" icon="filters" />
+          <ChipButton label="Filters" icon="filters" count={2} countLabel="Filters, 2 on" />
         </Specimen>
-        <Specimen label="With counts; at most five, then More filters" wide>
+        <Specimen label="Removable chip: a filter picked in the sheet; tapping it takes it off">
+          <RemovableChip label="Drama" removeLabel="Remove Drama" onRemove={() => {}} />
+          <RemovableChip label="Under 2 hours" removeLabel="Remove Under 2 hours" onRemove={() => {}} />
+        </Specimen>
+        <Specimen label="With counts, in one row that scrolls sideways on a phone" wide>
           <div className="flex flex-wrap gap-2">
             {services.map(([name, count]) => (
               <FilterChip
@@ -333,7 +327,6 @@ function Chips() {
                 onClick={() => setSelected((s) => (s.includes(name) ? s.filter((x) => x !== name) : [...s, name]))}
               />
             ))}
-            <ChipButton label="More filters" />
           </div>
         </Specimen>
       </SpecimenGrid>
@@ -474,7 +467,7 @@ function Overlays() {
         <SpecimenGrid>
           <Specimen label="Static previews" wide>
             <div className="flex flex-col items-start gap-3">
-              <ToastView message="On your list. Priya, Jonah, and 4 others will see it." action={{ label: "Undo", onAction: () => {} }} />
+              <ToastView message="In your Recs. Priya, Jonah, and 4 others will see it." action={{ label: "Undo", onAction: () => {} }} />
               <ToastView message="Link copied. Send it to someone whose taste you trust." />
             </div>
           </Specimen>

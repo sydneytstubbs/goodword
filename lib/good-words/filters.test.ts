@@ -110,7 +110,7 @@ describe("filter logic (DS 5.6)", () => {
     expect(clearFilters(mine)).toEqual(f({ myServices: [HULU] }));
   });
 
-  it("filters My list by the groups a good word is shared into", () => {
+  it("filters My Recs by the groups a good word is shared into", () => {
     expect(names(filterList(list, f({ groups: ["g2"] })).cards)).toEqual(["Low Tide Club", "Moth Season"]);
   });
 

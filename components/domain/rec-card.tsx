@@ -8,7 +8,6 @@ import { fullTime, nameList, relativeTime, runtime } from "@/lib/format";
 import { t, tRich } from "@/lib/messages";
 import { Icon, type IconName } from "../icon";
 import { Avatar, AvatarStack } from "../ui/avatar";
-import { ButtonLink } from "../ui/button-link";
 import { TextLink } from "../ui/text-link";
 import { LabelBadge, UnreadDot } from "../ui/badge";
 import { GroupChip, FriendsChip } from "../ui/chip";
@@ -42,7 +41,7 @@ function latestNote(goodWords: GoodWord[]): string | undefined {
 
 /**
  * grid: lists. No card box; the poster is the object. The poster variant
- * (My list, DS 4.2.2 v3.7.0) shows only the poster; its link still names
+ * (My Recs, DS 4.2.2 v3.7.0) shows only the poster; its link still names
  * everything the card would show.
  */
 export function RecCardGrid({
@@ -65,9 +64,9 @@ export function RecCardGrid({
   commentCount?: number;
   unseenComments?: boolean;
   eager?: boolean;
-  /** My list: the groups it's shared into; empty means "Only you" (PRD F5.3). */
+  /** My Recs: the groups it's shared into; empty means "Only you" (PRD F5.3). */
   lists?: Group[];
-  /** My list: shared with your friends too (PRD F16.2). */
+  /** My Recs: shared with your friends too (PRD F16.2). */
   friends?: boolean;
   className?: string;
 }) {
@@ -141,7 +140,7 @@ export function RecCardRow({
   trailing,
 }: Common & {
   href: string;
-  /** Replaces the vouched-by row, e.g. "On your list" in search. */
+  /** Replaces the vouched-by row, e.g. "In your Recs" in search. */
   annotation?: ReactNode;
   /** The vouch button. */
   trailing?: ReactNode;
@@ -248,14 +247,15 @@ export function TitleDetails({ title, originalTitle }: { title: Title; originalT
 /**
  * detail: the title screen (DS 4.2.2, 5.7; PRD F16.4, v3.6.0): the hero
  * poster, always the full width of the screen, with Back floating on it;
- * then, in a 480px column, the title, how many people you know have it on
- * their list, the vouch button, and the overview; then From your friends;
+ * then, in a 480px column, the title, how many people you know recommend
+ * it, the vouch button, Want to watch, and the overview; then From your friends;
  * then the group conversations; then where to watch and details, collapsed.
  */
 export function RecCardDetail({
   title,
   headingLevel = 1,
   vouchButton,
+  wantToWatchButton,
   overview,
   people,
   conversation,
@@ -269,6 +269,8 @@ export function RecCardDetail({
   headingLevel?: 1 | 2 | 3 | 4;
   /** The page's one primary action, under the title. */
   vouchButton: ReactNode;
+  /** Add to my want to watch, under it (PRD F17). */
+  wantToWatchButton?: ReactNode;
   /** The overview, clamped with More and Less. */
   overview?: ReactNode;
   /** From your friends: the good words you can see and their conversations (PRD F16.4). */
@@ -306,6 +308,7 @@ export function RecCardDetail({
             )}
           </div>
           {vouchButton}
+          {wantToWatchButton}
           {overview}
         </div>
         {people}
@@ -390,6 +393,7 @@ export function RecCardHome({
   composeHref,
   group,
   vouchButton,
+  wantToWatchButton,
   eager = false,
   now,
 }: {
@@ -405,6 +409,8 @@ export function RecCardHome({
   group?: Group;
   /** Vouch too, or Your good word once you've vouched. */
   vouchButton: ReactNode;
+  /** Add to my want to watch (PRD F17); comments stay one tap away below. */
+  wantToWatchButton?: ReactNode;
   /** The first card's poster loads eagerly (DS 9). */
   eager?: boolean;
   now?: Date;
@@ -435,11 +441,8 @@ export function RecCardHome({
         {card.isNew && <LabelBadge className="absolute top-3 start-4" />}
       </NextLink>
       <div className="-ms-3 flex flex-wrap items-center gap-2">
-        <ButtonLink href={conversationHref} variant="ghost" icon="comment">
-          {t("home.comment")}
-          <span className="sr-only"> {title.name}</span>
-        </ButtonLink>
         {vouchButton}
+        {wantToWatchButton}
       </div>
       <NextLink href={href} className="self-start rounded-control text-card-title text-default underline-offset-4 hover:underline">
         {title.name}

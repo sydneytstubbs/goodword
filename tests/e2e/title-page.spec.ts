@@ -99,7 +99,7 @@ test.describe("the title page", () => {
     expect(order).toEqual(["Good words", "Where to watch"]);
     await expect(page.getByRole("button", { name: "Where to watch" })).toHaveAttribute("aria-expanded", "false");
     // Only people she knows are counted, never herself (PRD F16.4, v1.6.2).
-    await expect(page.getByText("2 people you know have this on their list")).toBeVisible();
+    await expect(page.getByText("2 people you know recommend this")).toBeVisible();
 
     // The conversation under Jonah's good word is a row with its latest comment (v1.6.2).
     const row = conversations(page).getByRole("link", { name: /Under Jonah's good word$/ });
@@ -117,7 +117,7 @@ test.describe("the title page", () => {
     const section = goodWords(page);
     await expect(section.getByRole("figure")).toHaveCount(1);
     await expect(section).toContainText("Nobody you know has vouched for this yet.");
-    await expect(page.getByText(/people? you know ha(s|ve) this on their list/)).toHaveCount(0);
+    await expect(page.getByText(/people? you know recommends? this/)).toHaveCount(0);
     await expect(conversations(page)).toHaveCount(0);
     const text = await page.locator("body").innerText();
     for (const hidden of ["Priya", "Jonah", "Tess", "the ferry scene", "the lighthouse bit got me"]) expect(text).not.toContain(hidden);
@@ -135,7 +135,7 @@ test.describe("the title page", () => {
     await expect(section).not.toContainText("strange and perfect");
     // A row for the conversation under it (PRD F16.4, v1.6.2).
     await expect(conversations(page).getByRole("link", { name: /Under Jonah's good word$/ })).toContainText("the lighthouse bit got me");
-    await expect(page.getByText("1 person you know has this on their list")).toBeVisible();
+    await expect(page.getByText("1 person you know recommends this")).toBeVisible();
 
     // Jonah's name opens his person view: his good words Mo can see.
     await section.getByRole("link", { name: "Jonah", exact: true }).click();

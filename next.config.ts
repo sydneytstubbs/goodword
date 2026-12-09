@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 // Security headers on every route (PRD 10.4). The Content Security Policy
-// allows only this site, Supabase (data, sign-in, and Realtime), and TMDB's
-// image host. Scripts allow 'unsafe-inline' because Next.js inlines its own
+// allows only this site, Supabase (data, sign-in, Realtime, and profile
+// photos), and TMDB's image host. Scripts allow 'unsafe-inline' because Next.js inlines its own
 // bootstrap scripts, and a per-request nonce would force every page, the
 // static marketing page included, to render on demand. No third-party
 // scripts load anywhere, so there's nothing else to allow.
@@ -13,7 +13,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://image.tmdb.org",
+  `img-src 'self' data: blob: https://image.tmdb.org https://${supabase}`,
   "font-src 'self'",
   `connect-src 'self' https://${supabase} wss://${supabase}`,
   "object-src 'none'",

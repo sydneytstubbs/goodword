@@ -18,7 +18,7 @@ export type PipelineDeps = {
   saveMatches: (rows: Array<{ key: string } & CachedMatch>) => Promise<void>;
   /** A cached match's poster, name, and year. */
   titleFor: (match: CachedMatch) => Promise<CardCandidate | null>;
-  /** "tv-1396" keys already on this person's list. */
+  /** "tv-1396" keys already in this person's Recs. */
   existing: Set<string>;
 };
 
@@ -76,7 +76,7 @@ export async function runImport(
   let duplicates = 0;
   let truncated = false;
 
-  // Adds a matched card unless it's on their list already or a repeat.
+  // Adds a matched card unless it's in their Recs already or a repeat.
   function keep(candidate: Candidate, match: Match) {
     const key = cardKey(match.candidates[0]);
     if (deps.existing.has(key)) {

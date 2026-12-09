@@ -110,7 +110,7 @@ test.describe("the core loop", () => {
 
     await expect(sheet).toBeHidden();
     // Priya has no friends yet, so the toast names who will see it. Names follow group order, which the docs leave open.
-    await expect(page.getByText(/On your list\. (Jonah and Tess|Tess and Jonah) will see it\./).filter({ visible: true })).toBeVisible();
+    await expect(page.getByText(/In your Recs\. (Jonah and Tess|Tess and Jonah) will see it\./).filter({ visible: true })).toBeVisible();
     const card = page.getByRole("link", { name: "The Night Ferry, series, 2024. Vouched for by You." });
     await expect(card).toBeVisible();
     await expect(card).toContainText("“ep 3 is where it gets you”");
@@ -144,7 +144,7 @@ test.describe("the core loop", () => {
     await page.getByRole("dialog").getByRole("checkbox", { name: /College crew/ }).check();
     await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
     await sheet.getByRole("button", { name: "Put in a good word" }).click();
-    await expect(page.getByText("On your list. Priya will see it.").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("In your Recs. Priya will see it.").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Your good word" })).toHaveAttribute("aria-pressed", "true");
 
     await page.goto(`/list/${crew}`);
@@ -207,11 +207,11 @@ test.describe("the core loop", () => {
   test("with no groups or friends yet: shared with friends for later, and an Invite action", async ({ browser }) => {
     const page = await signedIn(browser, mo, "/you");
     await expect(page.getByRole("heading", { level: 2, name: "No recs yet" })).toBeVisible();
-    await page.getByRole("main").getByRole("button", { name: "Add to list" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Put in a good word" }).click();
     const sheet = await pick(page, "Moth Season");
     await expect(sheet.getByText("Visible to your friends, once you add some").filter({ visible: true })).toBeVisible();
     await sheet.getByRole("button", { name: "Put in a good word" }).click();
-    await expect(page.getByText("On your list. Invite friends to share it.").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("In your Recs. Invite friends to share it.").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Invite" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Moth Season, film. Vouched for by You. Shared with your friends." })).toBeVisible();
     await expectNoViolations(page);
@@ -236,7 +236,7 @@ test.describe("the core loop", () => {
     await expect(again.getByLabel("Anything to add? (optional)")).toHaveValue("so funny");
     await again.getByRole("button", { name: "Put in a good word" }).click();
     await expect(again).toBeHidden();
-    // Friends on, groups off by default (PRD F16.2), so it's on My list rather than College crew's.
+    // Friends on, groups off by default (PRD F16.2), so it's on My Recs rather than College crew's.
     await expect
       .poll(async () => (await admin().from("good_words").select("id, titles!inner(title)").eq("user_id", priya.id).eq("titles.title", "Low Tide Club")).data?.length)
       .toBe(1);
@@ -246,7 +246,7 @@ test.describe("the core loop", () => {
 
   test("the first-good-word prompt appears after 20 seconds and stays dismissed", async ({ browser }) => {
     // Priya's Low Tide Club (from the test before) went to her friends only, the
-    // default (PRD F16.2); she shares it into The girls so Tess's list isn't empty.
+    // default (PRD F16.2); she shares it into The girls so Tess's Recs aren't empty.
     const { data: lowTide } = await admin()
       .from("good_words")
       .select("id, titles!inner(title)")

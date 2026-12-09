@@ -3,7 +3,7 @@
 import { recordEvent } from "@/lib/events/server";
 import { createClient } from "@/lib/supabase/server";
 
-// Answering "Share your list with friends?" (PRD F16.10): Share all, Choose
+// Answering "Share your Recs with friends?" (PRD F16.10): Share all, Choose
 // (just these good words), or Not now. Either way it doesn't come back.
 
 export type SharePromptAction = "share_all" | "choose" | "not_now";

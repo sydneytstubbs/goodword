@@ -53,7 +53,8 @@ Work through these steps in order. Update this table when a step is reviewed and
 | 22 | Image-first Home, title page, and Add; groups behind a flag | PRD 12, slice 22; F16.3, F16.4, F16.7 | Done |
 | 23 | Title page from the UI handoff | PRD 12, slice 23; F16.4 | Done |
 | 23a | Home: full-width posters, no caught-up marker, dropdown filters | PRD v1.6.3; F16.3, F5.4 | Done |
-| 24 | My list and conversations from the UI handoff | PRD 12, slice 24; F5.3, F13, DS 5.17 | In review |
+| 24 | My list and conversations from the UI handoff | PRD 12, slice 24; F5.3, F13, DS 5.17 | Done |
+| 25 | My Recs, Want to watch, filters, profile photos | PRD 12, slice 25; F1, F5.3, F5.4, F17 | In review (needs migration `20261209120000_want_to_watch_and_avatars.sql`) |
 
 Before starting a step, check PRD Section 15 for open questions that step depends on, and ask about any that are still open.
 
@@ -113,7 +114,7 @@ These come from the docs. Breaking one is a bug.
 
 **Content**
 - All UI copy lives in `messages/en.json`, never hardcoded in components.
-- Use the glossary (DS 1.4): good word, list, My list, Home, friend, group, member, note, conversation, comment, mention, activity. Never post, item, feed, timeline, follower, review, rating, like, chat, or thread in UI copy, and never post, feed, or follower in code identifiers or routes.
+- Use the glossary (DS 1.4): good word, list, My Recs, Want to watch, Home, friend, group, member, note, conversation, comment, mention, activity. Never post, item, feed, timeline, follower, review, rating, like, chat, or thread in UI copy, and never post, feed, or follower in code identifiers or routes.
 - Follow the voice and error formula in DS 6. No exclamation marks in our copy.
 
 **Accessibility (WCAG 2.2 AA)**

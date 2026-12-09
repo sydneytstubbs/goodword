@@ -27,6 +27,9 @@ import {
   Question,
   Robot,
   ShareNetwork,
+  SlidersHorizontal,
+  BookmarkSimple,
+  Camera,
   SignOut,
   Trash,
   UserCircle,
@@ -78,6 +81,12 @@ export const icons = {
   screenshots: Images,
   // External links that open a new tab (DS 4.1.3)
   external: ArrowSquareOut,
+  // The list's Filters chip (DS 5.6)
+  filters: SlidersHorizontal,
+  // Want to watch: regular when off, fill when it's on (PRD F17)
+  wantToWatch: BookmarkSimple,
+  // Profile photo (PRD F2.4)
+  photo: Camera,
 } as const;
 
 export type IconName = keyof typeof icons;

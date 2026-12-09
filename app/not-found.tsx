@@ -4,7 +4,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { currentUser } from "@/lib/auth/session";
 import { t } from "@/lib/messages";
 
-// Any URL that matches no route. Signed-in people go back to their list;
+// Any URL that matches no route. Signed-in people go back to their Recs;
 // everyone else goes to the home page.
 export const metadata: Metadata = {
   title: `${t("notFound.title")} · Good Word`,

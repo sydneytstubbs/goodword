@@ -14,7 +14,7 @@ import { nameList } from "@/lib/format";
 import { t } from "@/lib/messages";
 import { answerSharePrompt, type SharePromptAction } from "@/lib/share-prompt/actions";
 
-// "Share your list with friends?" (PRD F16.10, DS 5.20), once after the flip:
+// "Share your Recs with friends?" (PRD F16.10, DS 5.20), once after the flip:
 // your friends, then Share all (the one primary action), Choose, and Not now.
 // Choose turns the sheet into a checklist of your good words friends can't
 // see yet, all unchecked. Closing the sheet counts as Not now, so it never

@@ -1,6 +1,6 @@
 # Good Word: Marketing Page Spec (v2, Editorial)
 
-**Version** 2.3 · **Last updated** 2026-11-06
+**Version** 2.4 · **Last updated** 2026-12-09
 
 Design and UX requirements for the single-page marketing site that explains Good Word. This version replaces the playful v1 direction with a calm, modern, editorial one. Written to be handed to Claude Code as the build brief.
 
@@ -24,7 +24,7 @@ Good Word is a private list of the shows and movies your friends vouch for. You 
 **Core messages the page must land:**
 1. **Humans do the recommending.** Every pick comes from a friend.
 2. **Small, private groups.** Your people, not strangers or influencers.
-3. **Vouching, not tracking.** You choose what goes on your list.
+3. **Vouching, not tracking.** You choose what goes in your Recs.
 4. **Fast.** Putting in a good word takes about ten seconds.
 5. **Talk about it.** Comment, mention friends, and keep spoilers covered, with only the people who can see it.
 
@@ -169,7 +169,7 @@ Order is fixed. All sections sit on `--surface` unless noted. Content max width 
 ### 6.9 FAQ (`#faq`)
 - **Headline:** Questions
 - Accessible accordion (native `<details>` and `<summary>`), full-width rows divided by hairlines, a plus that becomes a minus (CSS only). Question in Inter 18px/500, answer in `--text-muted`.
-  - **Is it public?** No. Only your friends and the people in your groups can see your good words. Nobody else can find you or your list.
+  - **Is it public?** No. Only your friends and the people in your groups can see your good words. Nobody else can find you or your Recs.
   - **Do I need a group?** No. Send your friend link to someone, and you'll see each other's good words on Home. Groups are for circles that want their own list.
   - **Is it just for movies?** Shows and movies to start. Restaurants and "who's your plumber" may come later.
   - **Do I have to log everything I watch?** No. Only what you'd recommend. It's a list of favorites, not a diary.
@@ -291,6 +291,7 @@ Follow BRAND 3 and DS 6. On this page specifically:
 
 ## 12. Changelog
 
+- **v2.4 (2026-12-09):** "Your list" becomes "your Recs" in the principles and the FAQ (PRD v1.8.0).
 - **v2.3 (2026-11-06):** Copy pass for the friends-first app (PRD slice 21): shelf becomes list throughout; the hero phone and How it works 02 show Home; Talk about it covers conversations under a good word; Humans only says Home; What it isn't strikes "Endless scrolling" and "Reviews from strangers" (the promises from the Home and friends spec, and no "feeds"); FAQ answers for friends, plus "Do I need a group?". Accepted by Sydney (2026-12-09).
 
 - **v2.2 (2026-09-30):** The footer links to the Privacy and Terms pages (6.11).

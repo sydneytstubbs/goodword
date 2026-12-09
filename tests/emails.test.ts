@@ -96,7 +96,7 @@ describe("weekly digest", () => {
     expect(html).toContain("ep 3 is where it gets you");
     expect(text).toContain("Moth Season\nTess vouched for this\nIn College crew");
     expect(text).not.toContain("The Night Ferry\nPriya and Jonah vouched for this\nIn ");
-    expect(html).toContain("Luis added 40 titles to their list");
+    expect(html).toContain("Luis added 40 titles to their Recs");
     expect(html).toContain("In College crew: 12 new comments on 3 titles");
     expect(html).toContain("7 comments");
   });

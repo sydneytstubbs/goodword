@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { AVATAR_BUCKET } from "@/lib/avatars/paths";
 import type { EmailPref } from "@/lib/email/secrets";
 import { recordEvent } from "@/lib/events/server";
 import { setNotice } from "@/lib/notice";
@@ -50,7 +51,7 @@ export async function saveStreamingServices(region: string, providerIds: number[
   return !error && data === true;
 }
 
-/** Settings › Share my list (F9): on makes a new link, off stops the old one at once. */
+/** Settings › Share my Recs (F9): on makes a new link, off stops the old one at once. */
 export async function setShareLink(on: boolean): Promise<string | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("set_share_link", { p_on: on });
@@ -59,7 +60,7 @@ export async function setShareLink(on: boolean): Promise<string | null> {
   return data;
 }
 
-/** Settings › Share my list › Reset link (F9): a new link; the old one stops working. */
+/** Settings › Share my Recs › Reset link (F9): a new link; the old one stops working. */
 export async function resetShareLink(): Promise<string | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("reset_share_link");
@@ -86,7 +87,11 @@ export async function deleteAccount(): Promise<{ ok: false }> {
     console.error("account deletion: prepare failed", prepared.error.code);
     return { ok: false };
   }
-  const deleted = await createAdminClient().auth.admin.deleteUser(data.user.id);
+  const admin = createAdminClient();
+  // Your photos go too (PRD F2.4); storage isn't removed with the user.
+  const { data: photos } = await admin.storage.from(AVATAR_BUCKET).list(data.user.id);
+  if (photos?.length) await admin.storage.from(AVATAR_BUCKET).remove(photos.map((f) => `${data.user.id}/${f.name}`));
+  const deleted = await admin.auth.admin.deleteUser(data.user.id);
   if (deleted.error) {
     console.error("account deletion: delete failed", deleted.error.status);
     return { ok: false };

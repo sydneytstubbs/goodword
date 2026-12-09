@@ -12,7 +12,7 @@ import { resetShareLink, setShareLink } from "./actions";
 
 export type ShareState = { enabled: boolean; token: string | null; views: number };
 
-// Settings › Share my list (PRD F9, J7, DS 5.14): off by default. On shows
+// Settings › Share my Recs (PRD F9, J7, DS 5.14): off by default. On shows
 // the link with Copy and Share, and how many times it's been opened. Off, or
 // Reset link, stops the old link at once; turning it back on makes a new one.
 export function ShareList({ origin, initial }: { origin: string; initial: ShareState }) {

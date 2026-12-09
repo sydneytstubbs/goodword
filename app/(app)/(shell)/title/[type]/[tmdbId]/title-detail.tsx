@@ -8,9 +8,10 @@ import type { MyGoodWord, Title, TitlePageGoodWord } from "@/components/domain/t
 import { VouchButton } from "@/components/domain/vouch-button";
 import { useAdd } from "../../../add";
 import { useGoodWords } from "../../../good-words";
+import { WantToWatchButton } from "../../../want-to-watch";
 
 // The title page (PRD F16.4, DS 5.7): the poster with Back on it, the title,
-// how many people you know have it on their list, the vouch button (this
+// how many people you know recommend it, the vouch button (this
 // screen's one primary action), the overview, then From your friends, your
 // groups' conversations (groups flag on), and where to watch and details,
 // collapsed. Your own good word reflects pending changes at once.
@@ -73,6 +74,7 @@ export function TitleDetail({
           withFriends={friends !== null}
         />
       }
+      wantToWatchButton={mine === null && <WantToWatchButton title={title} block />}
       overview={overview}
       people={
         <TitleGoodWords

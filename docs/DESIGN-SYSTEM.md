@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.7.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-09
+**Version** 3.8.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-09
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -101,8 +101,9 @@ Use these words exactly, in UI and in code comments. Consistency of language is 
 | **put in a good word** | The act of recommending | submit, add item, rate, log (in UI copy) |
 | **vouch / vouched for** | Having put in a good word | liked, favorited, starred |
 | **list** | A collection of good words: a group's list, a person's list, or yours | shelf, feed, timeline, board, library |
-| **My list** | Your own good words as a collection, and the tab that holds them | My shelf, My Recs, favorites, watchlist |
-| **rec** | One of your own good words, in import copy only ("Add recs", 5.18) | |
+| **My Recs** | Your own good words as a collection, and the tab that holds them (v3.8.0); a person's are "Priya's Recs" | My list, My shelf, favorites |
+| **Want to watch** | Titles you've saved for later, private to you (PRD F17). "Add to my want to watch", "On your want to watch" | watchlist, queue, saved, bookmarks |
+| **rec** | One of your own good words, in import copy and My Recs ("Add recs", 5.18) | |
 | **Home** | Every good word you can see from your friends and groups, newest first (5.19) | feed, timeline, stream, For you, discover |
 | **friend** | Someone you've both agreed to be friends with. Always mutual (5.20) | follower, following, connection, contact, network |
 | **vouch too** | Putting in your own good word on a title someone else vouched for | like, heart, favorite, repost, share |
@@ -360,14 +361,14 @@ Computed with the WCAG 2.x relative luminance formula. `/styleguide` must recomp
 | `card-title` | Inter | 15 / 1.3 | 600 | Titles under posters |
 | `caption` | Inter | 13 / 1.4 | 400 | Meta lines, timestamps, helper text |
 | `overline` | Inter | 12 / 1.3 | 600, +0.08em, uppercase | Marketing eyebrows only |
-| `label-caps` | Inter | 15 / 1.3 | 600, +0.08em, uppercase | The title page's vouch button and section label (v3.6.0); My list's page name, pill buttons, and tabs, and "New conversation" (v3.7.0) |
+| `label-caps` | Inter | 15 / 1.3 | 600, +0.08em, uppercase | The title page's vouch button and section label (v3.6.0); pill buttons and "New conversation" (v3.7.0) |
 
 #### 3.2.2 Rules
 - **Instrument Serif only at 24px and up.** It's a display face and falls apart smaller. Everything under 24px is Inter.
 - **Italic is emphasis, used once.** At most one italic word or phrase per heading, and never in UI controls.
 - **One `title-l` per screen**, and it is the page's `<h1>`. Visual size never decides heading level; document structure does.
 - **Big editorial page titles.** `title-l` is set large (56px) directly under the top bar, 4px below it, with 12px to the meta line beneath (members, counts) and 18px to the controls. It may wrap to 2 lines. If a name would need 3 lines at 56px, step down to 44px (line height 0.95); never go smaller and never truncate a page title. Because the title is this large, the top bar never repeats it as a heading (the group switcher is a control, not a title).
-- **Sentence case everywhere.** Uppercase only for `overline` on the marketing page and `label-caps` on the title page (v3.6.0), My list, and a new conversation (v3.7.0). The words are still written in sentence case in `messages/en.json`; CSS sets the case, so screen readers don't spell them out.
+- **Sentence case everywhere.** Uppercase only for `overline` on the marketing page and `label-caps` on the title page (v3.6.0) and a new conversation (v3.7.0). The words are still written in sentence case in `messages/en.json`; CSS sets the case, so screen readers don't spell them out.
 - **Minimum 13px.** Nothing smaller, anywhere.
 - **Inputs are 16px or larger** to prevent iOS Safari's auto-zoom.
 - **Line length** for paragraphs is capped at `--width-reading` (65ch).
@@ -439,7 +440,7 @@ Depth is quiet: most things sit flat on the page, and only temporary layers floa
 | Settings | `GearSix` | Group | `UsersThree` |
 | Activity | `Bell` | More actions | `DotsThree` |
 | Where to watch | `MonitorPlay` | Home tab | `House` |
-| My list tab | `UserCircle` | Private / visibility | `LockSimple` |
+| My Recs tab | `UserCircle` | Private / visibility | `LockSimple` |
 | Edit | `PencilSimple` | Remove | `Trash` |
 | Error | `WarningCircle` | Offline | `WifiSlash` |
 | Help | `Question` | Robot guess | `Robot` |
@@ -448,6 +449,8 @@ Depth is quiet: most things sit flat on the page, and only temporary layers floa
 | Send comment | `PaperPlaneRight` | Add screenshots (5.18) | `Images` |
 | Friends, friend link | `UserPlus` | Caught up | `Check` |
 | Expand a section (5.7) | `CaretDown` | Collapse a section (5.7) | `CaretUp` |
+| Filters (5.6, v3.8.0) | `SlidersHorizontal` | Want to watch (off / on) | `BookmarkSimple` (regular / fill) |
+| Profile photo | `Camera` | | |
 | Go to the title (5.17) | `CaretRight` | | |
 | Title details (5.7) | `Info` | | |
 
@@ -509,7 +512,7 @@ Every interactive component expresses these states the same way. This table is t
 - **Desktop shortcuts** (shown in a shortcuts sheet under Help, never required):
   - `/` focuses search
   - `n` opens "Put in a good word"
-  - `g` then `h` goes to Home, `g` then `y` goes to My list, `g` then `a` goes to Activity
+  - `g` then `h` goes to Home, `g` then `y` goes to My Recs, `g` then `a` goes to Activity
   - `?` shows shortcuts
 
   Shortcuts never fire while typing in a field.
@@ -561,15 +564,15 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
   - `secondary`: `--surface-raised` fill, `--border-subtle` hairline, `--shadow-sm`, `--text` label.
   - `ghost`: no fill, border, or shadow; `--surface-hover` on hover. For low-emphasis actions.
   - `danger`: `--surface-raised` fill, hairline, `--danger` label; `--danger-tint` on hover.
-  - `outline` (v3.7.0): `--surface-raised` fill, 1px `--border-strong`, `--text` label. The quieter partner of a primary pill (My list's **Edit profile**, a vouched `block` button).
-- **Shapes** (v3.7.0): `control` (default, `--radius-control`, `label` at 600) and `pill` (`--radius-pill`, `label-caps`). Pills are only for the full-width actions on My list and the title page, at `lg`.
+  - `outline` (v3.7.0): `--surface-raised` fill, 1px `--border-strong`, `--text` label. The quieter partner of a primary pill (Want to watch on the title page, a vouched `block` button).
+- **Shapes** (v3.7.0): `control` (default, `--radius-control`, `label` at 600) and `pill` (`--radius-pill`, `label-caps`). Pills are only for the full-width actions on the title page, at `lg`.
 - **Sizes:** `lg` 48px (main action on a screen or sheet), `md` 40px visual with a 44px hit area (default), `sm` 32px visual with a 44px hit area (dense rows only).
 - **Anatomy:** `--radius-control`, `label` text at weight 600, optional leading 20px icon, 16px horizontal padding (20px for `lg`).
 - **States:** all from 3.8, including the 0.98 press scale.
 - **Behavior:** full-width on mobile when it's the main action of a sheet or form.
 - **Accessibility:** native `<button>`. The accessible name matches the visible label.
 - **Content:** a verb plus an object ("Put in a good word", "Copy link", "Leave group"). Never "OK", "Submit", "Yes", or "Click here".
-- **Don't:** use primary for destructive actions, put two primaries side by side, disable instead of explaining, or use the `pill` shape anywhere but My list and the title page (elsewhere pills are for chips).
+- **Don't:** use primary for destructive actions, put two primaries side by side, disable instead of explaining, or use the `pill` shape anywhere but the title page (elsewhere pills are for chips).
 
 #### 4.1.2 Icon button
 - **Purpose:** a frequent, well-understood action where space is tight (close, more, back).
@@ -610,11 +613,11 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
 - **Group chip:** shows which list something is on. Pill, `--surface-sunken` fill, 8px dot in the group's people tone, name in `caption` weight 500. Not interactive unless it's a link to that list.
 - **Filter chip:** toggle for narrowing. Unselected: `--surface-raised`, `--border-subtle` hairline, `label` weight 500. Selected: `--inverse-surface` fill, `--inverse-text`, leading `Check` 16px. `aria-pressed`. Optional count in tabular figures ("Netflix 12").
 - Visual height 32px; hit area 44px.
-- Show at most five filter chips, then a "More filters" chip that opens a sheet.
-- **Chip button** ("More filters"): the filter chip's unselected look with a trailing `CaretDown`, and `aria-haspopup="dialog"`. When filters inside the sheet are on, it shows how many, and its border becomes `--border-strong`. Not a toggle, so no `aria-pressed`.
+- **Chip button** ("Filters", v3.8.0): the filter chip's unselected look with a leading icon (`SlidersHorizontal`) in place of the trailing caret, and `aria-haspopup="dialog"`. When filters are on, it shows how many ("Filters, 2 on"), and its border becomes `--border-strong`. Not a toggle, so no `aria-pressed`.
+- **Removable chip** (v3.8.0): a filter picked in the sheet, shown under the bar: the selected filter chip's look with a trailing `X` 16px. The whole chip is one button named "Remove Drama"; tapping it takes the filter off.
 
 #### 4.1.10 Avatar and avatar stack
-- Circle in a people tone assigned deterministically from the user id, initial in `--on-people`, Inter 600. Sizes 24, 32, 40, 56. No border in light mode; a 1px `--poster-edge` ring in dark mode.
+- Circle in a people tone assigned deterministically from the user id, initial in `--on-people`, Inter 600. Sizes 24, 32, 40, 56, 80 (My Recs' header, v3.8.0). **Photo** (v3.8.0): when the person has a profile photo, it fills the circle (`object-cover`) over the initial, which shows again if the image fails. Photos load in one batch per screen. No border in light mode; a 1px `--poster-edge` ring in dark mode.
 - **Stack:** overlap 25%, each avatar separated by a 2px ring in the background color, max 3 visible, overflow as "+N" in `caption` on `--surface-sunken`. The stack is one element with an accessible name ("Priya, Jonah, and 2 others"). Individual avatars inside are `aria-hidden`.
 
 #### 4.1.11 Badge
@@ -666,11 +669,14 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
 - No confetti, stickers, achievement badges, or sounds.
 - Announced once via a polite live region ("Milestone: your first good word").
 
-#### 4.1.21 Tabs (v3.7.0)
-- **Purpose:** switch between views of one set, where the view is the point of the screen: My list's **All / Movies / Shows**. Elsewhere, choose with a segmented control (4.1.8) or a dropdown filter (5.6).
-- **Anatomy:** equal-width tabs in a row over a hairline `--border-subtle`, each at least 44px tall, labels in `label-caps`. The selected tab is `--text` with a 3px underline in `currentColor`; the others `--text-muted`, `--text` on hover.
-- **Behavior:** selecting a tab changes the view at once (automatic activation) and pushes the URL, so Back returns to the last tab (5.1).
-- **Accessibility:** `tablist` (named, e.g. "Movies or shows") of `tab`s with `aria-selected`; the panel is a `tabpanel` labelled by the selected tab. Left and Right arrows, Home, and End move the selection and focus together; only the selected tab is in the Tab order.
+#### 4.1.21 Tabs (removed, v3.8.0)
+- Replaced on My Recs by the filter bar's Movies and Shows chips (5.6). Choose with a segmented control (4.1.8), a filter chip, or a title menu (4.1.22).
+
+#### 4.1.22 Title menu (v3.8.0)
+- **Purpose:** a page title that switches what the page shows, when the views are siblings: My Recs and **Want to watch**.
+- **Anatomy:** the current view's name in `display-m` with a 24px `CaretDown` in `--text-muted`, 44px tall, `--surface-hover` on hover. It's the page's `<h1>`. The menu (4.1.12) lists every view, with `Check` on the current one.
+- **Behavior:** picking a view changes it at once and pushes the URL (`?view=`), keeping the shared filters; the last view is remembered on the device.
+- **Accessibility:** a menu button named "Showing My Recs. Switch view"; arrow keys move, Enter picks, Esc closes and returns focus. No rotation on the caret.
 
 ### 4.2 Domain components
 
@@ -692,24 +698,24 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
   - Unmapped or missing genres fall back to a tone picked deterministically from the title id.
   - The tone is resolved once when the title is first saved and stored on the title record, so it never changes later.
   - Color is decoration only. The genre is always shown as text on the detail screen.
-- **TMDB attribution is required**, persistently, in About (under My list › Help): the TMDB logo and "This product uses the TMDB API but is not endorsed or certified by TMDB."
+- **TMDB attribution is required**, persistently, in About (under My Recs › Help): the TMDB logo and "This product uses the TMDB API but is not endorsed or certified by TMDB."
 
 #### 4.2.2 Rec card
 One component, four variants. Home uses the same component (`variant="home"`), never a separate card (PRD F16.11).
 - **`grid`** (lists): no card box. The poster (level 1) is the object; beneath it, 10px apart: title (`card-title`, 2 lines max), meta (`caption`, `--text-muted`, "Series · 2024"), the vouched-by row, and, if there is one, the most recent friend note as a quote (`caption` in `--text-muted`, in curly quotes, 2 lines max). When the group's conversation has comments, a comment count sits at the end of the meta line (`ChatCircle` 16px and the number), with a 6px `--action` dot when there are comments you haven't seen. A "New" label badge (4.1.11) sits on the poster's top-left corner, 8px in.
-- **`grid`, poster** (My list, v3.7.0): the poster alone, posters 8px apart (`--space-2`), like a photo grid. The link's accessible name still carries the title, type, year, who vouched, where it's shared ("Only you", "Shared with your friends", groups), New, and comments, so nothing is lost to a screen reader.
+- **`grid`, poster** (My Recs and Want to watch, v3.7.0): the poster alone, posters 8px apart (`--space-2`), like a photo grid. The link's accessible name still carries the title, type, year, who vouched, where it's shared ("Only you", "Shared with your friends", groups), New, and comments, so nothing is lost to a screen reader.
 - **`row`** (search results, dense lists): 48×72 poster left; title, meta, and vouched-by right; vouch button trailing. Level 0, hairline `--border-subtle` dividers between rows, 12px vertical padding.
 - **`detail`** (title screen, 5.7, v3.6.0): the `hero` poster, always full width, with Back floating on it, the title as `title-l`, the count of people you know who have it on their list (`caption`, `--text-muted`, `BookmarksSimple`), the vouch button (`block`), the overview to 3 lines with More and Less, then **From your friends**: the good words, then conversation rows; then group conversations (flag on); then the collapsed Where to watch and Details sections, Details showing the meta line in its row.
 - **`home`** (Home, 5.19): image-first, like a photo shared by a friend (v3.5.0). Level 0, no card box, hairline `--border-subtle` dividers between cards, `--space-6` above and below each. Top to bottom:
   1. **Who:** avatar stack (32) and names in `body-strong`, newest first ("Jonah", "Jonah and Tess", "Jonah, Tess and 2 more"; you're named as "You" when you've vouched), then the relative time of the newest good word (`caption`, `--text-muted`), and, with the groups flag on, the group's chip (4.1.11) only when the card reached you through that group and not through friendship.
   2. **Poster:** the `feature` poster (4.2.1), the full width of Home's column, edge to edge past its padding on phones, flush, 2:3 (v3.6.1). It's the link to the title page, named by the title. The New badge sits on its top-left corner, 12px down and 16px in.
-  3. **Actions:** Comment (tertiary, `ChatCircle`, named "Comment The Night Ferry") and **Vouch too** (the vouch button, `md`, secondary; "Your good word" once vouched). At least 44px each.
+  3. **Actions:** **Vouch too** (the vouch button, `md`, secondary; "Your good word" once vouched) and **Add to my want to watch** (4.2.17, tertiary; hidden once you've vouched) (v3.8.0). At least 44px each. Comments are reached from the conversation lines below.
   4. **Title:** the name only, in `card-title`, linking to the title page. No meta, genres, or runtime.
   5. **Note, as the first comment:** the vouching person's name in `body-strong` and the newest note from someone other than you in `body`, in full, exactly as typed: never truncated or auto-capitalized. With several notes, "See all 3 good words" (tertiary link) to the title page. With no note, this line is skipped.
   6. **Conversation:** "See all 12 comments" (`caption`, `--text-muted`, with a 6px `--action` dot for unseen comments), then the latest comment on one line (name in `label` weight, text with ellipsis, or "a spoiler comment" in italic). Then "Add a comment…" (`body`, `--text-muted`, 44px tall), which opens the conversation with the composer focused. With no comments, only "Add a comment…" shows, never "0".
   - **Never on the card:** hearts, likes, view counts, double-tap, where to watch, type or year, or a button that shares outside Good Word.
   - **Accessibility:** each card is an `<article>` named by its first line ("Jonah and Tess vouched for The Night Ferry"). Because it has several targets, the card itself isn't a link; the poster and the title are.
-- **Friends chip** (My list cards and your own good word on title detail, PRD F16.2): the group chip's style with the `UserPlus` icon in place of the people-tone dot, labeled "Friends", before any group chips. The accessible name says "Shared with your friends."
+- **Friends chip** (My Recs cards and your own good word on title detail, PRD F16.2): the group chip's style with the `UserPlus` icon in place of the people-tone dot, labeled "Friends", before any group chips. The accessible name says "Shared with your friends."
 - **Vouched-by row:** avatar stack (24px) plus names in `caption` ("Priya, Jonah +1"). Always visible. Your own good word is listed as "You".
 - **Behavior:** the whole card is one link to the detail screen. In `row`, the vouch button is a separate target, and the rest of the row is the link. No nested interactive elements inside the card link. Desktop hover raises the poster to `--shadow-md`; nothing moves.
 - **Accessibility:** the accessible name reads as a sentence: "The Night Ferry, series, 2024. Vouched for by Priya and Jonah." 
@@ -755,8 +761,8 @@ One component, four variants. Home uses the same component (`variant="home"`), n
 #### 4.2.8 App bars and navigation
 - **Top bar:** 52px, `--surface` fill. Switcher on the left ("Home" or the group name in `heading` with `CaretDown`, 4.2.5); on the right, the Activity icon button (`Bell`, with a count badge, 4.1.11) and the invite icon button. A hairline `--border-subtle` bottom border appears only once content scrolls under it. No blur or translucency. The page's `title-l` sits below the bar in content, not in it.
 - **In the app today (below 1024px):** the header holds the wordmark on the left and the Activity bell on the right; the switcher sits in Home's own bar, and the switcher, group details, and invite button sit in a group list's own bar. The conversation screen has its own compact header (5.17) and no tab bar. The title page has no header either: its Back button floats on the poster (5.7, v3.6.0); the tab bar stays.
-- **Tab bar (mobile):** 56px plus safe-area inset, `--surface` fill with a hairline top border. Three destinations: **Home**, **Add**, **My list**. Home and My list are 24px icons over `caption` labels; inactive in `--text-muted` with `regular` icons, active in `--text` with `fill` icons, weight 600, and `aria-current="page"`. **Add** is centered: a 44px `--action` circle with a white `Plus`, `--shadow-md`, sitting within the bar (not floating above it), labeled "Add".
-- **Rail (1024px and up):** 240px left rail on `--surface` with a hairline right border: the wordmark, a full-width primary "Put in a good word" button, then Home, Activity, and My list as 40px rows (`--surface-hover` on hover, `--surface-sunken` with weight 600 when current), then the group list with people-tone dots.
+- **Tab bar (mobile):** 56px plus safe-area inset, `--surface` fill with a hairline top border. Three destinations: **Home**, **Add**, **My Recs**. Home and My Recs are 24px icons over `caption` labels; inactive in `--text-muted` with `regular` icons, active in `--text` with `fill` icons, weight 600, and `aria-current="page"`. **Add** is centered: a 44px `--action` circle with a white `Plus`, `--shadow-md`, sitting within the bar (not floating above it), labeled "Add".
+- **Rail (1024px and up):** 240px left rail on `--surface` with a hairline right border: the wordmark, a full-width primary "Put in a good word" button, then Home, Activity, and My Recs as 40px rows (`--surface-hover` on hover, `--surface-sunken` with weight 600 when current), then the group list with people-tone dots.
 - Add is a command, not a destination: it opens the log sheet over the current screen rather than navigating away.
 
 #### 4.2.9 Robot guess card
@@ -820,6 +826,12 @@ One component, four variants. Home uses the same component (`variant="home"`), n
 - **Anatomy:** avatar (24), "**Luis** added 40 titles to their list" in `body`, relative time in `caption`. Level 0, between cards, with the same dividers. The whole row links to their person view.
 - The number counts only good words the viewer can see.
 
+#### 4.2.17 Want to watch toggle (v3.8.0)
+- **Purpose:** save a title for later, privately (PRD F17).
+- **Anatomy:** `BookmarkSimple` 20px and the label: "Add to my want to watch", or "On your want to watch" with the icon filled once it's on. On a Home card it's a `ghost` button beside Vouch too; on the title page, an `outline` `lg` pill at full width under the vouch button.
+- **Behavior:** toggles at once (optimistic), with a toast and Undo ("The Night Ferry is on your want to watch."); a failed write reverts with Retry (5.10). Hidden once you've vouched for the title.
+- **Accessibility:** `aria-pressed`; the name carries the title ("Add to my want to watch, The Night Ferry").
+
 #### 4.2.16 Person row
 - **Purpose:** one person on the Friends screen (5.20).
 - **Anatomy:** avatar (40), name (`body-strong`), an optional `caption` line ("In College crew", "Wants to be friends", "Requested"), and trailing actions: **Accept** (secondary) and **Decline** (tertiary) for a request to you; **Cancel** (tertiary) for one you sent; **Add** (secondary) for someone from your groups; a `DotsThree` menu with **Remove friend** for a friend. Level 0 rows with hairline dividers, at least 56px tall.
@@ -845,7 +857,7 @@ Each pattern names the user problem, the solution, and the rules. Screens in the
 /title/[type]/[id]/conversation?group=[groupId]   a group's conversation about a title
 /title/[type]/[id]/conversation?word=[goodWordId] the conversation under a good word
 /activity              mentions, replies, and joins (Bell in the top bar)
-/you                   your list, friends, groups, settings, help (My list tab)
+/you                   your list, friends, groups, settings, help (My Recs tab)
 /you/friends           your friend link, requests, and friends
 /you/settings          account, notifications, about
 /groups/new            create a group
@@ -880,7 +892,7 @@ Most people will meet Good Word through an invite link. This is the most importa
 - **Check-your-email step:** shows the address the link went to, a "Use a different email" link, and "Resend link" that becomes available after 30 seconds with a visible countdown. States that the link works for 15 minutes.
 - **Link opened on a different device or browser:** sign the user in there and continue, rather than erroring.
 - **Expired or used link:** a banner explaining it plus a one-tap resend, prefilled with the email.
-- **Session length:** stay signed in for 90 days on a device. Signing out is in My list › Settings.
+- **Session length:** stay signed in for 90 days on a device. Signing out is in My Recs › Settings.
 - **Name:** asked once, after the first sign-in, as a single field: "What should friends call you?" Prefilled from Google when available. It's the name shown on every good word.
 
 ### 5.4 Putting in a good word (the core flow)
@@ -889,7 +901,7 @@ Target: median under 10 seconds from tapping Add to seeing the confirmation.
 1. **Tap Add** (tab bar, rail, `n` on desktop, or the vouch button on any title). The search sheet opens with the keyboard up.
 2. **Pick a result.** Annotations prevent duplicates (4.2.4).
 3. **Confirm sheet:** poster-first: the poster (128px wide) beside the title and year; the note field (optional, placeholder "ep 3 is where it gets you"); the visibility line, defaulting to **Friends on, groups off** (4.2.6); and the primary button "Put in a good word". Nothing else: no type, runtime, or genres (v3.5.0).
-4. **Tap the button.** The sheet closes, the card appears at the top of My list with the insert animation, and a toast names the audience: "Your friends and College crew can see this." with Undo.
+4. **Tap the button.** The sheet closes, the card appears at the top of My Recs with the insert animation, and a toast names the audience: "Your friends and College crew can see this." with Undo.
 
 **Rules**
 - The note is skippable with zero extra taps. The primary button is reachable one-handed with the keyboard open.
@@ -907,9 +919,9 @@ Target: median under 10 seconds from tapping Add to seeing the confirmation.
 
 ### 5.6 Browsing and filtering the list
 - **Default sort:** newest good word first. Alternative: "Most vouched". Home has no sort: it's always newest first (5.19).
-- **My list** (v3.7.0) leads with you: the page name ("My list", `label-caps`, centered) with a More menu (`DotsThree`: Friends, Add recs, Settings, Help); your avatar (56) and name (`display-m`); then two `lg` pill buttons side by side, **Add to list** (`primary`, the screen's one primary action) and **Edit profile** (`outline`, to Settings). Below them, tabs (4.1.21) pick **All / Movies / Shows** in place of the Movies or shows dropdown, and the list is a poster grid (4.2.2). Empty, the list shows its empty state without a button of its own.
-- **Controls** stick under the top bar, in one row (v3.6.1): two dropdown filters, **Movies or shows** (All, Movies, Shows) and **Streaming services** (every service on the list with its count, any number picked, each with `Check` when picked), then the "More filters" chip and sort ("Newest" or "Most vouched", opening a menu). A dropdown is a 32px pill (44px hit area) showing its value and a caret; it fills with `--surface-inverse` when not at its default. Genres, length, and (on My list) groups picked in More filters show as selected chips under that row, so every active filter stays visible. A hairline appears under the controls once the list scrolls beneath them.
-- **Active filters are always visible**, with a single "Clear" action and a result count ("12 good words").
+- **My Recs** (v3.8.0) leads with you: your avatar (80, your photo when you have one) and name (`title-m`), centered, with a More menu (`DotsThree`) at the top right: **Edit profile** (a sheet: your photo, Choose or Change photo, Remove photo; picking one opens a square crop with a circular preview you drag and zoom, then **Use this photo**), Friends, Add recs, Settings, Help. Then the title menu (4.1.22) picking **My Recs** or **Want to watch**, the controls, and the poster grid (4.2.2). Want to watch's posters each have a `ghost` `sm` **Recommend it** under them, which opens Add. Empty, My Recs offers **Put in a good word**; Want to watch says "Your couch is wide open" with a link to Home.
+- **Controls** stick under the top bar (v3.8.0, quiet on purpose): one row of chips that scrolls sideways on phones: **Filters** (chip button with a count, opens a sheet on phones and a dialog on wider screens), then the most used filters inline as filter chips: On my services (if you've picked services), Movies, Shows, and the three most common services (with counts; any you've picked stay). Sort sits apart at the end in `--text-muted` ("Newest" or "Most vouched", opening a menu). Everything else picked in the sheet (genres, length, other services, groups on My Recs) shows under the row as removable chips (4.1.9). The sheet holds every filter grouped under `label-caps` headings (Type, Services, Genres, Length, Groups), with Clear all and a button with the result count in its footer. Filters apply the moment they're tapped. The same bar on Home, a group list, My Recs, and Want to watch; Home and Want to watch have no sort. A hairline appears under the controls once the list scrolls beneath them.
+- **Active filters are always visible**, with "Clear all" and a result count ("12 good words").
 - **Filters combine** with AND across types (Movies + Netflix) and OR within a type (Netflix OR Hulu), and the UI says so implicitly by grouping chips by type.
 - **Empty result:** "Nobody's vouched for a Netflix movie yet." with Clear filters, plus the robot-guess offer where it applies (5.15).
 - **Pagination:** infinite scroll with a visible "Load more" fallback button and a footer ("That's the whole list") so users know when they've reached the end. Screen readers get the result count and the load-more button.
@@ -918,8 +930,8 @@ Target: median under 10 seconds from tapping Add to seeing the confirmation.
 - Order of content, most to least important (PRD F16.4, v3.6.0, from Sydney's UI handoff). The poster spans the screen; everything after it is in one column up to 480px wide, centered:
   1. **Poster:** `hero` (4.2.1), the full width of the screen at every size, outside the 480px column. **Back** floats on its top-left corner, 12px in: a 44px circle on `--surface` with `CaretLeft`. It returns to wherever you came from, or to Home. Below 1024px the page has no app header (4.2.8); the tab bar stays.
   2. **Title** (`title-l`, stepping down for long names), 20px under the poster, with 16px side padding from here down.
-  3. **Count:** "3 people you know have this on their list" (`caption`, `--text-muted`, `BookmarksSimple` 16px). Only good words the viewer can see, not their own; hidden at 0 (5.14).
-  4. **Vouch button** (`block`, 4.2.3): the page's one primary action.
+  3. **Count:** "3 people you know recommend this" (`caption`, `--text-muted`, `BookmarksSimple` 16px). Only good words the viewer can see, not their own; hidden at 0 (5.14).
+  4. **Vouch button** (`block`, 4.2.3): the page's one primary action. Under it, until you've vouched, the Want to watch toggle (4.2.17) as an `outline` pill (v3.8.0).
   5. **Overview** (`body`), clamped to 3 lines with **More**, and **Less** once open (a disclosure button that changes the text in place).
   6. **From your friends** (`label-caps`, `--text-muted`), after a hairline divider:
      - **Good words** (`heading`): your good word first, then everyone else's you can see, newest first. Each row: avatar (32), name (`body-strong`, a link to their person view; "You" for yours), relative time (`caption`), the note (`body`), your sharing chips on yours, and **Comment** (tertiary, `ChatCircle`), which opens the conversation under that good word with the composer focused. No one else's: "Nobody you know has vouched for this yet."
@@ -1021,7 +1033,7 @@ Nudges are a core part of the strategy, so they have to feel like a friend, not 
 - A robot guess never appears unrequested, never sends a notification, and is never counted as a good word.
 
 ### 5.16 Help and settings
-- **Consistent help location:** Help lives in My list's More menu and in the desktop rail footer, in the same place on every screen (WCAG 3.2.6). It includes a short FAQ, keyboard shortcuts, and a way to contact Sydney.
+- **Consistent help location:** Help lives in My Recs' More menu and in the desktop rail footer, in the same place on every screen (WCAG 3.2.6). It includes a short FAQ, keyboard shortcuts, and a way to contact Sydney.
 - **Contextual help** appears in empty states and helper text at the moment of need, never as a tour.
 - **Settings** take effect immediately (switches and checkboxes), are grouped by topic (Account, Streaming services, Notifications, Share my list, Your data; About lives in Help), and confirm with a toast only when the effect isn't visible. Resetting a share link asks first, like resetting an invite link.
 
@@ -1075,8 +1087,8 @@ How someone turns a list they already have into recs (PRD F15). One decision per
 - **Action bar:** fixed to the bottom on phones (above the safe area, and above the keyboard when it's open), inline under the card on desktop. **Skip** (secondary), **Edit** (secondary), **Add** (primary), each at least 44px tall with 12px between. On desktop each shows its shortcut as a `kbd` hint (A, E, S; ← for Back). **Add all remaining (N)** is a tertiary button above the bar when there are high-confidence cards left.
 - **Swipe:** dragging the card right adds and left skips once it passes 96px; it follows the finger and springs back otherwise. Reduced motion: no follow, the action still happens. Buttons always do the same thing (2.5.7).
 - **Toasts:** "Added" and "Skipped", each with Undo, timed per 4.1.15.
-- **Done:** `title-l` "Your recs are in", a summary line, then **View My list** (primary) and **Add more** (secondary).
-- **Resume:** My list shows a `Banner` ("You have 6 recs left to review" · **Finish**) while an import has unreviewed cards.
+- **Done:** `title-l` "Your recs are in", a summary line, then **View My Recs** (primary) and **Add more** (secondary).
+- **Resume:** My Recs shows a `Banner` ("You have 6 recs left to review" · **Finish**) while an import has unreviewed cards.
 
 ### 5.19 Home
 **User problem:** opening the app, people want to know what their friends are watching, without a stream they can scroll forever (PRD F16.3).
@@ -1092,12 +1104,12 @@ How someone turns a list they already have into recs (PRD F15). One decision per
 ### 5.20 Friends
 **User problem:** people want their friends' good words without anyone becoming a follower, and without being pushed to add strangers (PRD F16.1).
 
-- **Friends screen** (`/you/friends`, from My list): title "Friends" (`title-l`), then the friend link invite card (4.2.7), then sections with `heading` labels, each hidden when empty: "Asked to be friends" (requests to you), "People from your groups", "Your friends", and "Requested" (ones you sent). Rows are person rows (4.2.16). Share is the screen's one primary action.
+- **Friends screen** (`/you/friends`, from My Recs): title "Friends" (`title-l`), then the friend link invite card (4.2.7), then sections with `heading` labels, each hidden when empty: "Asked to be friends" (requests to you), "People from your groups", "Your friends", and "Requested" (ones you sent). Rows are person rows (4.2.16). Share is the screen's one primary action.
 - **Friend link landing** (`/join/[code]`, friend kind): the inviter's avatar (56, as on a group invite) and "Priya wants to be friends on Good Word", one sentence ("Friends see the shows and movies each other vouch for."), and **Add Priya as a friend** (primary). Signed out, it carries the context through sign-in like a group invite (5.2), and lands on Home afterward. Never shows their good words before accepting.
 - **After joining a group,** a dismissible inline card on the group's list: "Add the people here you're not friends with yet." with each person's Add, and **Not now**. Shown once per group.
 - **Decline** is silent and immediate, with no dialog: the row leaves the screen, and the requester's "Requested" row quietly returns to **Add**, as on Instagram. No toast tells the requester anything.
 - **Remove friend:** confirm dialog (5.11): "Remove Jonah as a friend? You'll stop seeing each other's good words, unless you share a group." with Cancel and a danger "Remove friend". Not notified.
-- **"Share your list with friends?"** (once, after the flip, PRD F16.10): a sheet listing your friends (avatars and names), with **Share all** (primary), **Choose**, and **Not now**. **Choose** turns the same sheet into a checklist of your good words not shared with friends yet (poster, title, meta), all unchecked, with **Share** (primary, "Share 3") and **Back** (Sydney's call: no select mode on My list). Sharing shows a toast ("Your friends can see 12 of your good words."). It doesn't return once answered.
+- **"Share your Recs with friends?"** (once, after the flip, PRD F16.10): a sheet listing your friends (avatars and names), with **Share all** (primary), **Choose**, and **Not now**. **Choose** turns the same sheet into a checklist of your good words not shared with friends yet (poster, title, meta), all unchecked, with **Share** (primary, "Share 3") and **Back** (Sydney's call: no select mode on My Recs). Sharing shows a toast ("Your friends can see 12 of your good words."). It doesn't return once answered.
 
 ---
 
@@ -1198,7 +1210,7 @@ Technical details, when useful for support, go in a collapsed "Details" line.
 | After-join prompt | Add the people here you're not friends with yet. |
 | Activity, friend request | Mo wants to be friends |
 | Activity, friend accepted | Mo accepted your friend request |
-| Share prompt | Share your list with friends? |
+| Share prompt | Share your Recs with friends? |
 | Share prompt, body | Your friends will see the good words you share. Nothing changes for your groups. |
 | Share prompt, choose | Choose what to share · Share 3 |
 | Share prompt, done | Your friends can see 12 of your good words. |
@@ -1217,7 +1229,7 @@ Technical details, when useful for support, go in a collapsed "Details" line.
 | Add recs, finding | Found 14 so far |
 | Add recs, nothing found | We couldn't find titles in that · Try rewording it, or search for titles one at a time. |
 | Add recs, offline | You're offline. Finding titles needs a connection. |
-| Add recs, done | Added 11 recs. 2 were already in My list. |
+| Add recs, done | Added 11 recs. 2 were already in My Recs. |
 | Title didn't load | This title didn't load · Good Word is having a moment. Try again in a minute. |
 | Title not found | We couldn't find that title · The link may be broken, or the title was removed. Try searching for it with Add. |
 | Page not found (any unknown URL) | We couldn't find that page · The link may be broken, or the page has moved. Action: Go to Home (signed in) or Go to Good Word (signed out). |
@@ -1238,14 +1250,14 @@ Technical details, when useful for support, go in a collapsed "Details" line.
 | Offline banner (before queued writes, PRD F12) | You're offline. You can keep browsing what's already loaded. |
 | Filter bar result count | 12 good words · **Clear** |
 | Sort | Newest · Most vouched |
-| More filters sheet | Filters · Show 12 good words · Clear |
+| Filters (v3.8.0) | Filters · Filters, 2 on · Clear all · Remove Drama · 12 good words |
 | Length filter | Any · Under 30 minutes · Under 2 hours |
 | Empty filter result, no services or type | Nobody's vouched for anything on Netflix yet. |
 | Empty filter result, with genres or length | Nobody's vouched for anything like that yet. |
 | Empty filter result, body | Clear filters to see the whole list. |
 | Empty filter result, length on, some runtimes unknown | Titles without a known length are left out while a length filter is on. |
-| Empty filter result, My list | You haven't vouched for anything like that. |
-| More filters, no services | None of these are streaming in your region yet. |
+| Empty filter result, My Recs | You haven't vouched for anything like that. |
+| Filters sheet, no services | None of these are streaming in your region yet. |
 | Load more | Load more |
 | New good words in the switcher | 3 new good words |
 | Where to watch, didn't load | Where to watch didn't load · Good Word is having a moment. Try again in a minute. |
@@ -1256,7 +1268,12 @@ Technical details, when useful for support, go in a collapsed "Details" line.
 | Empty conversation | No one's said anything about this yet. Start the conversation. |
 | New conversation (v3.7.0) | New conversation · About The Night Ferry · Under Jonah's good word · Write the first comment · Start conversation |
 | Reply (v3.7.0) | Reply (named "Reply to Priya") |
-| My list header (v3.7.0) | Add to list · Edit profile |
+| My Recs views (v3.8.0) | My Recs · Want to watch (named "Showing My Recs. Switch view") |
+| Want to watch (v3.8.0) | Add to my want to watch · On your want to watch · The Night Ferry is on your want to watch. · Took The Night Ferry off your want to watch. · Recommend it |
+| Want to watch, empty (v3.8.0) | Your couch is wide open · Save anything your friends vouch for, and it'll wait here for a night when the remote's all yours. · Find something on Home |
+| Want to watch, no results | Nothing on your want to watch like that. |
+| Edit profile (v3.8.0) | Edit profile · Choose photo · Change photo · Remove photo · Use this photo · Pick another · Drag to move it. Only the circle shows. |
+| Photo errors | That photo is over 15 MB. Try a smaller one. (and the unreadable and upload failures, in `messages/en.json`) |
 | See all | See all 12 comments |
 | New comments pill | 2 new comments |
 | Spoiler cover | Spoiler from Priya · Tap to reveal |
@@ -1590,6 +1607,7 @@ It is excluded from search indexing and from production navigation, and it's the
 
 ## 17. Changelog
 
+- **v3.8.0 (2026-12-09):** Step 25 (PRD v1.8.0). **My list is My Recs** again (1.4), and **Want to watch** joins the glossary. New: the title menu (4.1.22) switching My Recs and Want to watch; the Want to watch toggle (4.2.17) replacing Comment on Home cards and under the title page's vouch button; the removable chip and the Filters chip button with its icon (4.1.9); avatar photos and size 80 (4.1.10); icons `SlidersHorizontal`, `BookmarkSimple`, and `Camera`. The filter bar is redesigned (5.6): Filters with a count, quick chips in one row that scrolls sideways, sort apart, removable chips, Clear all; More filters and the two dropdowns are gone. My Recs' header (5.6) is your photo and name with Edit profile in the More menu; Add to list, the Edit profile pill, and the tabs (4.1.21, removed) are gone. The title page count reads "N people you know recommend this".
 - **v3.7.0 (2026-12-09):** Step 24 (PRD v1.7.0), My list and conversations from Sydney's UI handoff, keeping cobalt, the glossary, and today's conversation model. Button gains an `outline` variant and a `pill` shape in `label-caps` (4.1.1); the title page's `block` vouch button uses them. New Tabs component (4.1.21). The `grid` rec card gets a poster-only form for My list (4.2.2). My list leads with your avatar, name, **Add to list**, and **Edit profile**, then All / Movies / Shows tabs over a poster grid; Friends, Add recs, Settings, and Help move to a More menu (5.6, 7). Conversations: a header of who's talking, a title bar back to the title, a **Reply** action that mentions the person (4.2.10), and a new-conversation state whose send reads **Start conversation** (4.2.11, 5.17). New icon `CaretRight` (3.5). The handoff's bio, usernames, nested threads, and chosen participants aren't built: the first two need data the app doesn't have, and the last two would change who can read a conversation.
 
 - **v3.6.1 (2026-12-09):** PRD v1.6.3, from Sydney's screenshots. Code cleanup: the `detail` card always takes From your friends; its plain variant, used only by the styleguide, is gone (4.2.2). The `home` card's `feature` poster becomes full width and flush, edge to edge on phones (4.2.1, 4.2.2). The Streaming services dropdown lists every service on the list, not the five most common. The caught-up marker is retired (4.2.14, 5.19). The filter bar's segmented control and service chips become two dropdown filters, Movies or shows and Streaming services, at the top of the bar (5.6).

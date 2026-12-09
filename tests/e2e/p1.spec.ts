@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { admin, createUser, deleteUsers, expectNoViolations, live, openMagicLink, type TestUser } from "./helpers/accounts";
 
-// Step 10 (PRD 12, slice 10): installable app, share my list (F9, J7), the
+// Step 10 (PRD 12, slice 10): installable app, share my Recs (F9, J7), the
 // person view (F8), and the weekend prompt's link opening Add (F7.2).
 // Invented people and titles; Priya owns College crew with Jonah; Tess is in
 // no group.
@@ -78,9 +78,9 @@ test.describe("P1 extras", () => {
     expect(response.headers()["x-robots-tag"]).toContain("noindex");
   });
 
-  test("share my list: off by default, read-only for anyone with the link, and off stops it", async ({ browser }) => {
+  test("share my Recs: off by default, read-only for anyone with the link, and off stops it", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/you/settings#share");
-    const toggle = page.getByRole("switch", { name: "Share my list" });
+    const toggle = page.getByRole("switch", { name: "Share my Recs" });
     await expect(toggle).toHaveAttribute("aria-checked", "false");
     await toggle.click();
     const field = page.getByRole("textbox", { name: "Your link" });
@@ -103,7 +103,7 @@ test.describe("P1 extras", () => {
     // Priya sees it was opened, then turns it off: the link stops at once.
     await page.reload();
     await expect(page.getByText("Opened 1 time").filter({ visible: true })).toBeVisible();
-    await page.getByRole("switch", { name: "Share my list" }).click();
+    await page.getByRole("switch", { name: "Share my Recs" }).click();
     await expect(page.getByRole("textbox", { name: "Your link" })).toHaveCount(0);
     await expect.poll(async () => (await admin().from("share_links").select("enabled").eq("user_id", priya.id).single()).data?.enabled).toBe(false);
     expect((await visitor.goto(link))?.status()).toBe(404);

@@ -82,7 +82,7 @@ test.describe("friends as an audience", () => {
     return sheet;
   }
 
-  test("with the flag: Friends on and groups off, the toast names friends, and My list shows it", async ({ browser }) => {
+  test("with the flag: Friends on and groups off, the toast names friends, and My Recs shows it", async ({ browser }) => {
     test.skip(!groupsOn, "goes through group screens; runs with NEXT_PUBLIC_GROUPS_ENABLED=true (PRD F16.7)");
     const page = await signedIn(browser, priya, `/list/${crew}`);
     await page.getByRole("main").getByRole("button", { name: "Put in a good word" }).click();
@@ -107,7 +107,7 @@ test.describe("friends as an audience", () => {
       .poll(async () => (await admin().from("good_words").select("friends_shared_at").eq("user_id", priya.id).maybeSingle()).data?.friends_shared_at)
       .not.toBeNull();
 
-    // My list: the poster's name says it's shared with friends and the group.
+    // My Recs: the poster's name says it's shared with friends and the group.
     await page.goto("/you");
     const card = page.getByRole("link", { name: /^The Night Ferry, series, 2024\. .*Shared with your friends\. On College crew\./ });
     await expect(card).toBeVisible();
@@ -128,7 +128,7 @@ test.describe("friends as an audience", () => {
       .toBeNull();
   });
 
-  test("with everything off, it's on My list only", async ({ browser }) => {
+  test("with everything off, it's on My Recs only", async ({ browser }) => {
     const page = await signedIn(browser, priya, `/list/${crew}`);
     // The tab bar's Add on phones, the rail's button on desktop.
     await page.getByRole("button", { name: /^(Add|Put in a good word)$/ }).filter({ visible: true }).first().click();
@@ -138,7 +138,7 @@ test.describe("friends as an audience", () => {
     await expect(sheet.getByText("Only you, for now")).toBeVisible();
     await sheet.getByRole("button", { name: "Done" }).click();
     await sheet.getByRole("button", { name: "Put in a good word" }).click();
-    await expect(page.getByText("On your list. Only you can see it for now.").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("In your Recs. Only you can see it for now.").filter({ visible: true })).toBeVisible();
   });
 
 });

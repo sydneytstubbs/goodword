@@ -6,7 +6,7 @@ import { admin, createUser, deleteUsers, expectNoViolations, live, openMagicLink
 // stubbed in the browser (the pipeline itself is unit-tested with a fake
 // model), and imports are seeded straight into the database with invented
 // titles. Priya owns College crew with Jonah; Grandma's Heist is already on
-// Priya's list.
+// Priya's Recs.
 
 const base = 880_000_000 + Math.floor(Math.random() * 90_000_000);
 const titles = {
@@ -164,7 +164,7 @@ test.describe("Add recs and the review deck", () => {
       ],
       1,
     );
-    // Resume from My list.
+    // Resume from My Recs.
     const page = await signedIn(browser, priya, "/you");
     await expect(page.getByText("You have 3 recs left to review.").filter({ visible: true })).toBeVisible();
     await page.getByRole("link", { name: "Finish" }).click();
@@ -196,7 +196,7 @@ test.describe("Add recs and the review deck", () => {
     await expect(page.getByText("3 of 3")).toBeVisible();
     await page.getByRole("button", { name: "Skip", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your recs are in");
-    await expect(page.getByText("Added 2 recs. 1 was already in My list.")).toBeVisible();
+    await expect(page.getByText("Added 2 recs. 1 was already in My Recs.")).toBeVisible();
     await expectNoViolations(page);
 
     const { data: words } = await admin()
@@ -211,8 +211,8 @@ test.describe("Add recs and the review deck", () => {
       ].sort(),
     );
 
-    await page.getByRole("link", { name: "View My list" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("My list");
+    await page.getByRole("link", { name: "View My Recs" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("My Recs");
     await expect(page.getByText(/left to review/)).toHaveCount(0);
     await page.context().close();
   });

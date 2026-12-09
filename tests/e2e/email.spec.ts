@@ -53,7 +53,8 @@ test.describe("email preferences", () => {
 
   test("Settings › Notifications: switches save immediately and survive a refresh", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/you");
-    await page.getByRole("link", { name: "Edit profile" }).click();
+    await page.getByRole("main").getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: "Settings" }).click();
     await expect(page).toHaveURL(/\/you\/settings$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
     const digest = page.getByRole("switch", { name: "Weekly digest" });

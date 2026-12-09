@@ -57,6 +57,8 @@ export async function putGoodWord(
   if (result.status !== "created" && result.status !== "updated") return FAILED;
   // Putting in a good word you already have just changes its groups (F4).
   if (result.status === "created") {
+    // Watched it and vouched: it's done waiting (F17). Fine if there's nothing to remove.
+    await supabase.from("want_to_watch").delete().eq("title_id", titleId);
     await recordEvent("good_word_created", {
       title_id: titleId,
       groups_count: input.groupIds.length,

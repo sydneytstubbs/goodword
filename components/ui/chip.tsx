@@ -4,7 +4,7 @@ import NextLink from "next/link";
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { peopleTone, toneBg, type PeopleTone } from "@/lib/people-color";
-import { Icon } from "../icon";
+import { Icon, type IconName } from "../icon";
 
 // Chips (DESIGN-SYSTEM.md 4.1.9). Group chip says which list; filter chip
 // narrows what's shown. Visual height 32px, hit area 44px.
@@ -96,16 +96,18 @@ export function FilterChip({ label, selected, count, className, ...props }: Filt
 }
 
 /**
- * A chip that opens something rather than toggling: "More filters" (4.1.9).
- * `count` is how many of the filters inside are on.
+ * A chip that opens something rather than toggling: "Filters" (4.1.9).
+ * `count` is how many of the filters inside are on. With `icon`, the icon
+ * leads and there's no caret.
  */
 export function ChipButton({
   label,
   count = 0,
   countLabel,
+  icon,
   className,
   ...props
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & { label: string; count?: number; countLabel?: string }) {
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & { label: string; count?: number; countLabel?: string; icon?: IconName }) {
   return (
     <button
       type="button"
@@ -120,9 +122,28 @@ export function ChipButton({
       )}
       {...props}
     >
+      {icon && <Icon name={icon} size={16} />}
       {label}
       {count > 0 && <span className="tabular-nums text-muted">{count}</span>}
-      <Icon name="switcher" size={16} className="text-muted" />
+      {!icon && <Icon name="switcher" size={16} className="text-muted" />}
+    </button>
+  );
+}
+
+/** An active filter you can take off: its name and an X, named "Remove Drama" (4.1.9). */
+export function RemovableChip({ label, removeLabel, onRemove }: { label: string; removeLabel: string; onRemove: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onRemove}
+      aria-label={removeLabel}
+      className={cn(
+        "relative inline-flex h-8 shrink-0 items-center gap-1 rounded-pill border border-subtle bg-surface-raised ps-3 pe-2 text-label font-medium text-default transition duration-fast ease-standard",
+        "before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-surface-hover active:bg-surface-pressed motion-ok:active:scale-98 fc-edge",
+      )}
+    >
+      {label}
+      <Icon name="close" size={16} className="text-muted" />
     </button>
   );
 }

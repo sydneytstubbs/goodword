@@ -73,9 +73,9 @@ export type MyGoodWord = {
 export type ListCard = {
   title: Title;
   goodWords: GoodWord[];
-  /** My list only: the viewer's groups it's shared into. */
+  /** My Recs only: the viewer's groups it's shared into. */
   groupIds?: string[];
-  /** My list only: shared with your friends too (PRD F16.2). */
+  /** My Recs only: shared with your friends too (PRD F16.2). */
   friends?: boolean;
   /** A good word from someone else since the viewer last looked at this list (PRD F5.5). */
   isNew?: boolean;

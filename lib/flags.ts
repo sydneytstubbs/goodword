@@ -3,7 +3,7 @@
 
 /**
  * Groups: off by default (PRD v1.6.0). With it off, every group entry point is
- * hidden (the switcher, the rail's groups, My list's groups, group toggles,
+ * hidden (the switcher, the rail's groups, My Recs' groups, group toggles,
  * group conversations on the title page, "People from your groups") and group
  * routes are 404s. Nothing is deleted: memberships, group shares, and group
  * conversations stay in the database and come back when it's on.

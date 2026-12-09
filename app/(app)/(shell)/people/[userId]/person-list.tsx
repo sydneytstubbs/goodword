@@ -10,7 +10,7 @@ import { ListCards } from "../../list/list-cards";
 
 // Person view (PRD F8): their name, the groups you share (and whether
 // they're your friend), and their good words you can see, with the usual filters. The empty scope keeps your
-// own pending good words off their list.
+// own pending good words out of their Recs.
 export function PersonList({ name, groups, friend = false, list }: { name: string; groups: Group[]; friend?: boolean; list: List }) {
   return (
     <>

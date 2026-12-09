@@ -4,7 +4,7 @@ import { friendIds } from "@/lib/friends/queries";
 import { createClient } from "@/lib/supabase/server";
 import { recordToTitle, type TitleRecord } from "@/lib/tmdb/normalize";
 
-// "Share your list with friends?" (PRD F16.10, DS 5.20): once, after the flip,
+// "Share your Recs with friends?" (PRD F16.10, DS 5.20): once, after the flip,
 // for people who had an account before it, have a friend, and have good words
 // their friends can't see yet. The database decides whether it's due.
 
