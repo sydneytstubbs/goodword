@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.5.1 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-09
+**Version** 3.6.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-09
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -359,13 +359,14 @@ Computed with the WCAG 2.x relative luminance formula. `/styleguide` must recomp
 | `card-title` | Inter | 15 / 1.3 | 600 | Titles under posters |
 | `caption` | Inter | 13 / 1.4 | 400 | Meta lines, timestamps, helper text |
 | `overline` | Inter | 12 / 1.3 | 600, +0.08em, uppercase | Marketing eyebrows only |
+| `label-caps` | Inter | 15 / 1.3 | 600, +0.08em, uppercase | The title page's vouch button and section label (v3.6.0) |
 
 #### 3.2.2 Rules
 - **Instrument Serif only at 24px and up.** It's a display face and falls apart smaller. Everything under 24px is Inter.
 - **Italic is emphasis, used once.** At most one italic word or phrase per heading, and never in UI controls.
 - **One `title-l` per screen**, and it is the page's `<h1>`. Visual size never decides heading level; document structure does.
 - **Big editorial page titles.** `title-l` is set large (56px) directly under the top bar, 4px below it, with 12px to the meta line beneath (members, counts) and 18px to the controls. It may wrap to 2 lines. If a name would need 3 lines at 56px, step down to 44px (line height 0.95); never go smaller and never truncate a page title. Because the title is this large, the top bar never repeats it as a heading (the group switcher is a control, not a title).
-- **Sentence case everywhere.** Uppercase only for `overline` on the marketing page.
+- **Sentence case everywhere.** Uppercase only for `overline` on the marketing page and `label-caps` on the title page (v3.6.0). The words are still written in sentence case in `messages/en.json`; CSS sets the case, so screen readers don't spell them out.
 - **Minimum 13px.** Nothing smaller, anywhere.
 - **Inputs are 16px or larger** to prevent iOS Safari's auto-zoom.
 - **Line length** for paragraphs is capped at `--width-reading` (65ch).
@@ -666,6 +667,7 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
 #### 4.2.1 Poster
 - 2:3 ratio, `--radius-poster`, inset 1px `--poster-edge`, `--shadow-sm`. A fixed aspect-ratio box so it never shifts layout. `--surface-sunken` placeholder while loading. Lazy-loaded below the fold. `alt` is the title and year, or empty when the title is written right next to it.
 - **Image sizes** come from TMDB's size variants via `srcset` (Section 9). The `feature` size (Home cards) is the full column width up to 384px, with w780 in the srcset for 3x phones.
+- **`hero`** (the title page, 5.7, v3.6.0): full bleed across the page's 480px column, flush: no radius, shadow, or edge ring, so the image meets the screen's edges. Still 2:3 and still reserves its space.
 - **Fallback (typographic poster)** when there's no image or it fails: a people-tone fill, the title in Instrument Serif (white, sized to fit, max 3 lines, never under 24px on grid cards; on 64px row posters show only the first letter), and year and type in `caption` in solid white.
 - **Fallback tone comes from genre.** Use the first genre TMDB lists, mapped by mood:
 
@@ -686,7 +688,7 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
 One component, four variants. Home uses the same component (`variant="home"`), never a separate card (PRD F16.11).
 - **`grid`** (lists): no card box. The poster (level 1) is the object; beneath it, 10px apart: title (`card-title`, 2 lines max), meta (`caption`, `--text-muted`, "Series · 2024"), the vouched-by row, and, if there is one, the most recent friend note as a quote (`caption` in `--text-muted`, in curly quotes, 2 lines max). When the group's conversation has comments, a comment count sits at the end of the meta line (`ChatCircle` 16px and the number), with a 6px `--action` dot when there are comments you haven't seen. A "New" label badge (4.1.11) sits on the poster's top-left corner, 8px in.
 - **`row`** (search results, dense lists): 48×72 poster left; title, meta, and vouched-by right; vouch button trailing. Level 0, hairline `--border-subtle` dividers between rows, 12px vertical padding.
-- **`detail`** (title screen, 5.7): large poster, title as `title-l`, then the preview: meta (`caption`) and the overview to 2 lines with View more; then the good words with their conversations; then the collapsed Where to watch and Details sections (v3.5.0). Without the title page's people (the styleguide's plain variant), each good word is a quote block: avatar (32), name (`body-strong`), relative time (`caption`), the note in `quote`, and group chips (groups flag on), then the vouch button (`lg`) and the conversation preview (5.17).
+- **`detail`** (title screen, 5.7, v3.6.0): the `hero` poster with Back floating on it, the title as `title-l`, the count of people you know who have it on their list (`caption`, `--text-muted`, `BookmarksSimple`), the vouch button (`block`), the overview to 3 lines with More and Less, then **From your friends**: the good words, then conversation rows; then group conversations (flag on); then the collapsed Where to watch and Details sections, Details showing the meta line in its row. Without the title page's people (the styleguide's plain variant), each good word is a quote block: avatar (32), name (`body-strong`), relative time (`caption`), the note in `quote`, and group chips (groups flag on).
 - **`home`** (Home, 5.19): image-first, like a photo shared by a friend (v3.5.0). Level 0, no card box, hairline `--border-subtle` dividers between cards, `--space-6` above and below each. Top to bottom:
   1. **Who:** avatar stack (32) and names in `body-strong`, newest first ("Jonah", "Jonah and Tess", "Jonah, Tess and 2 more"; you're named as "You" when you've vouched), then the relative time of the newest good word (`caption`, `--text-muted`), and, with the groups flag on, the group's chip (4.1.11) only when the card reached you through that group and not through friendship.
   2. **Poster:** the `feature` poster (4.2.1), full column width up to 384px, 2:3, the card's level-1 object. It's the link to the title page, named by the title. The New badge sits on its top-left corner, 8px in. Desktop hover raises it to `--shadow-md`.
@@ -712,6 +714,7 @@ One component, four variants. Home uses the same component (`variant="home"`), n
   - Updates are optimistic. On failure, the state reverts and a toast offers Retry.
   - Success cross-fades the icon from `Plus` to `Check` (3.7.2).
 - **Sizes:** `lg` on the detail screen, `md` in rows.
+- **`block`** (the title page, v3.6.0): full width, 48px tall, `--radius-pill`, the label in `label-caps` (`label` size, semibold, uppercase, `overline` tracking). Not vouched: `primary`, `Plus`. Vouched: `--surface` fill with a `--border-strong` outline, `--text` label, `Check`, "Your good word", opening the same menu.
 
 #### 4.2.4 Title search
 - Full-width field with `MagnifyingGlass` icon and a clear button. Autofocus when opened from Add.
@@ -740,7 +743,7 @@ One component, four variants. Home uses the same component (`variant="home"`), n
 
 #### 4.2.8 App bars and navigation
 - **Top bar:** 52px, `--surface` fill. Switcher on the left ("Home" or the group name in `heading` with `CaretDown`, 4.2.5); on the right, the Activity icon button (`Bell`, with a count badge, 4.1.11) and the invite icon button. A hairline `--border-subtle` bottom border appears only once content scrolls under it. No blur or translucency. The page's `title-l` sits below the bar in content, not in it.
-- **In the app today (below 1024px):** the header holds the wordmark on the left and the Activity bell on the right; the switcher sits in Home's own bar, and the switcher, group details, and invite button sit in a group list's own bar. The conversation screen has its own compact header (5.17) and no tab bar.
+- **In the app today (below 1024px):** the header holds the wordmark on the left and the Activity bell on the right; the switcher sits in Home's own bar, and the switcher, group details, and invite button sit in a group list's own bar. The conversation screen has its own compact header (5.17) and no tab bar. The title page has no header either: its Back button floats on the poster (5.7, v3.6.0); the tab bar stays.
 - **Tab bar (mobile):** 56px plus safe-area inset, `--surface` fill with a hairline top border. Three destinations: **Home**, **Add**, **My list**. Home and My list are 24px icons over `caption` labels; inactive in `--text-muted` with `regular` icons, active in `--text` with `fill` icons, weight 600, and `aria-current="page"`. **Add** is centered: a 44px `--action` circle with a white `Plus`, `--shadow-md`, sitting within the bar (not floating above it), labeled "Add".
 - **Rail (1024px and up):** 240px left rail on `--surface` with a hairline right border: the wordmark, a full-width primary "Put in a good word" button, then Home, Activity, and My list as 40px rows (`--surface-hover` on hover, `--surface-sunken` with weight 600 when current), then the group list with people-tone dots.
 - Add is a command, not a destination: it opens the log sheet over the current screen rather than navigating away.
@@ -897,11 +900,21 @@ Target: median under 10 seconds from tapping Add to seeing the confirmation.
 - **Pagination:** infinite scroll with a visible "Load more" fallback button and a footer ("That's the whole list") so users know when they've reached the end. Screen readers get the result count and the load-more button.
 
 ### 5.7 Title detail
-- Order of content, most to least important (PRD F16.4, v3.5.0): the poster, large (`detail`, up to 320px, centered below 1024px); the title (`title-l`) right under it; the preview: meta (`caption`, "Film · 2023 · 1h 52m") and the overview clamped to 2 lines with **View more** (a disclosure button that expands it in place); then the good words you can see, yours first (or a **Put in a good word** prompt), each laid out as the first comment of its conversation (avatar 32, name, time, the note in `body`) with its conversation open beneath it: the 3 newest comments, "See all", and "Add a comment…" (5.17); then the group conversations (groups flag on only); then **More about this title**.
-- **More about this title** is a stack of collapsible sections, collapsed by default: **Where to watch** (`MonitorPlay`) and **Details** (`Info`: type, year, runtime or seasons, genres, and original title as a description list). Each is a heading holding a disclosure button (`aria-expanded`, `aria-controls`): a 56px row in `heading` with the section's icon, its name, and `CaretDown` (`CaretUp` when open; the icon swaps, nothing rotates), with hairline dividers between rows. The content stays in the DOM, hidden until opened, so Where to watch still streams in. Opening `#where-to-watch` from a link opens that section.
+- Order of content, most to least important (PRD F16.4, v3.6.0, from Sydney's UI handoff), in one column up to 480px wide, centered:
+  1. **Poster:** `hero` (4.2.1), full bleed. **Back** floats on its top-left corner, 12px in: a 44px circle on `--surface` with `CaretLeft`. It returns to wherever you came from, or to Home. Below 1024px the page has no app header (4.2.8); the tab bar stays.
+  2. **Title** (`title-l`, stepping down for long names), 20px under the poster, with 16px side padding from here down.
+  3. **Count:** "3 people you know have this on their list" (`caption`, `--text-muted`, `BookmarksSimple` 16px). Only good words the viewer can see, not their own; hidden at 0 (5.14).
+  4. **Vouch button** (`block`, 4.2.3): the page's one primary action.
+  5. **Overview** (`body`), clamped to 3 lines with **More**, and **Less** once open (a disclosure button that changes the text in place).
+  6. **From your friends** (`label-caps`, `--text-muted`), after a hairline divider:
+     - **Good words** (`heading`): your good word first, then everyone else's you can see, newest first. Each row: avatar (32), name (`body-strong`, a link to their person view; "You" for yours), relative time (`caption`), the note (`body`), your sharing chips on yours, and **Comment** (tertiary, `ChatCircle`), which opens the conversation under that good word with the composer focused. No one else's: "Nobody you know has vouched for this yet."
+     - **Conversations** (`heading`), only when one has comments: one 72px row per conversation, a link to it: an avatar stack (32) of the good word's author and the latest commenters, their names (`body-strong`, "You" for you), the latest comment on one line (`caption`, `--text-muted`, "Mo: …", or "a spoiler comment" in italic), its relative time, and the 6px `--action` dot when you haven't seen it all. Its accessible name ends with whose good word it's under.
+  7. **Group conversations** (groups flag on only, 5.17).
+  8. **More about this title.**
+- **More about this title** is a stack of collapsible sections, collapsed by default: **Where to watch** (`MonitorPlay`) and **Details** (`Info`: type, year, runtime or seasons, genres, and original title as a description list). Each is a heading holding a disclosure button (`aria-expanded`, `aria-controls`): a 60px row with the section's icon, its name in `body-strong`, an optional summary right-aligned on one line (`caption`, `--text-muted`; Details shows the meta line, "Film · 2023 · 1h 52m"; hidden from the button's accessible name, since the panel holds the same facts), and `CaretDown` (`CaretUp` when open; the icon swaps, nothing rotates), with hairline dividers between rows. Each opens and closes on its own. The content stays in the DOM, hidden until opened, so Where to watch still streams in. Opening `#where-to-watch` from a link opens that section.
 - Nothing on the page hints at good words or conversations the viewer can't see: no counts, no "more from people you don't know" (5.14).
 - **Where to watch** comes from TMDB's watch provider data for the user's region, showing provider names and logos grouped by Stream / Rent / Buy. **JustWatch attribution is required** alongside this data, per TMDB's terms. If nothing is available: "Not streaming in your region right now." Each provider links to TMDB's watch page for the title and opens in a new tab, since the user is mid-choice (4.1.3). It loads after the rest of the screen, with its own skeleton and its own error state with Retry (5.12, partial).
-- The overview is collapsed to 2 lines with "View more" when longer.
+- The overview is collapsed to 3 lines with "More" when longer, and "Less" folds it again.
 
 ### 5.8 Groups
 - **Create:** one field ("Name your group", with examples like "College crew") and a Create button. Then land directly on the invite card. Nothing else is asked.
@@ -1149,6 +1162,10 @@ Technical details, when useful for support, go in a collapsed "Details" line.
 | Composer audience, under your good word | Everyone who can see your good word will see this |
 | Composer placeholder, under a good word | Say something about this… |
 | Title page, nobody you know | Nobody you know has vouched for this yet. |
+| Title page, count | 1 person you know has this on their list · 3 people you know have this on their list |
+| Title page, friends section | From your friends · Good words · Conversations |
+| Title page, overview | More · Less |
+| Title page, Back | Back |
 | Conversation header, under a good word | Jonah's good word · Your good word |
 | Home caught up | You're all caught up |
 | Home earlier | Show earlier good words |
@@ -1554,6 +1571,7 @@ It is excluded from search indexing and from production navigation, and it's the
 
 ## 17. Changelog
 
+- **v3.6.0 (2026-12-09):** Step 23 (PRD v1.6.2), the title page from Sydney's UI handoff, keeping cobalt and the glossary (her call). New `hero` poster size: full bleed and flush (4.2.1). New type style `label-caps`, the only uppercase in the app (3.2.1, 3.2.2). The `detail` rec card and 5.7: Back floats on the poster and the page has no app header below 1024px (4.2.8); the title, then the count of people you know who have it on their list, a `block` vouch button (4.2.3: full width, 48px pill, uppercase label, an outline with `Check` once vouched), the overview to 3 lines with More and Less, From your friends (good words with a Comment link, then conversation rows with an avatar stack and the latest comment), then the collapsed sections, now 60px rows with an optional summary (Details shows the meta line). Replaces the conversations open under each good word (v3.4.7, v3.5.0). Copy in 6.6.
 - **v3.5.1 (2026-12-09):** Step 21 accepted and merged with step 22: the first-good-word milestone reads "Your friends will see it on Home." (6.6).
 - **v3.5.0 (2026-11-06):** Step 22 (PRD v1.6.0). Image-first and social-first. The `home` rec card leads with a `feature` poster under who vouched, with Comment and Vouch too beneath it, then the title's name, the note shown as the first comment, the latest comment, and "Add a comment…"; type, year, and Where to watch leave it (4.2.2). New `feature` poster size, with w780 (4.2.1). Home always shows the 24 most recent earlier cards under the caught-up marker (4.2.14, 5.19). The title page puts the poster, title, and a short preview with View more first, the conversation next, and Where to watch and Details in collapsed sections (disclosure buttons in headings) last (5.7); genres move into Details. Title search rows lead with a 64×96 poster and show only the year (4.2.4); the confirm step is poster-first (5.4). With the groups flag off (PRD F16.7) the switcher, the rail's groups, group chips, and group toggles don't render. The glossary says how a note is shown as the first comment while staying a note (1.4).
 - **v3.4.9 (2026-11-06):** Step 21. The first-good-word milestone reads "Your friends will see it on Home." (6.6).

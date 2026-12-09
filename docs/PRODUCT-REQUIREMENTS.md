@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.6.1 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-09
+**Version** 1.6.2 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-09
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -843,14 +843,18 @@ Home answers one question the moment the app opens: what are my friends watching
 - Given Jonah shared a good word only with College crew, when Priya (his friend, not in College crew) opens Home, then it isn't there; and for Tess (in College crew, not his friend) it's there with the College crew chip.
 
 #### F16.4 Title page (`/title/[type]/[tmdbId]`)
-Every title has one page at one URL, whoever opens it. What appears on it depends on who's looking. This replaces F6's content order. People come here for their friends' take, so the conversation comes before the title's data (v1.6.0).
+Every title has one page at one URL, whoever opens it. What appears on it depends on who's looking. This replaces F6's content order. People come here for their friends' take, so the conversation comes before the title's data (v1.6.0). Its layout follows Sydney's "Good Word: UI update handoff" (2026-12-09), mapped onto the app as it is (v1.6.2).
 
-1. **Poster:** large, at the top.
-2. **Title**, right under it, then a short preview: one meta line (type, year, runtime or seasons) and the overview to 2 lines, with **View more** to read the rest in place.
-3. **Good words from your people:** every good word you can see, newest first: who and when, with the note shown as the first comment of the conversation under it. Yours sits first; if you don't have one, a **Put in a good word** prompt takes its place.
-4. **A conversation under each good word** (F16.5), open: its 3 newest comments, "See all", and "Add a comment…".
-5. **Group conversations** (only with the groups flag on, F16.7): each of your groups gets its own labeled section ("In College crew"), as F6 and F13.
-6. **More about the title**, in sections collapsed by default: **Where to watch** (as F6, with JustWatch attribution) and **Details** (type, year, runtime or seasons, genres, original title). A link to `#where-to-watch` opens that section.
+1. **Poster:** full bleed at the top of a 480px column, with a Back button floating on it. The page has no app header below 1024px.
+2. **Title**, right under it, then how many people you know have it on their list: "3 people you know have this on their list". It counts only good words you can see (F16.6), not yours, and it's hidden at 0. Never a count across everyone.
+3. **The vouch button**, full width: **Put in a good word**, or **Your good word** with its menu once you've vouched. It's the page's one primary action.
+4. **The overview**, to 3 lines, with **More** and **Less** to read the rest in place. The meta line moves into the Details row.
+5. **From your friends:**
+   - **Good words:** every good word you can see, yours first, then newest first: who and when, the note, and a **Comment** link to the conversation under it (F16.5). Nobody else's: "Nobody you know has vouched for this yet."
+   - **Conversations:** one row for each of those conversations that has comments: who's in it (the good word's author and the latest commenters), the latest comment, its time, and the unseen dot. A spoiler comment never previews. The row opens the conversation.
+   - No "Start a conversation" button: a conversation always sits under one good word, so you start one with its **Comment** link.
+6. **Group conversations** (only with the groups flag on, F16.7): each of your groups gets its own labeled section ("In College crew"), as F6 and F13.
+7. **More about the title**, in sections collapsed by default: **Where to watch** (as F6, with JustWatch attribution) and **Details** (type, year, runtime or seasons, genres, original title), whose row shows the meta line ("Film · 2023 · 1h 52m"). A link to `#where-to-watch` opens that section.
 
 - Cast and crew aren't shown: the title cache doesn't hold them (section 8). Adding them means fetching TMDB credits and is its own decision.
 
@@ -1180,6 +1184,7 @@ Build in this order. Each slice ends with a phone-testable demo. Stop after each
 | **20. The flip** | Home becomes the default for everyone; friends seeded from shared groups; the "Share your list with friends?" prompt; digest covers Home; All groups redirects; the flag and old paths removed | A flag-free account gets the prompt once and lands on Home; nothing became more visible without its author |
 | **21. Copy pass** | Marketing page, BRAND.md's positioning line, onboarding, and FAQ rewritten for a friends-first app with "list" | The marketing spec and page agree; the promises in F16's source spec ("Followers", "Public profiles", "Endless scrolling", "Reviews from strangers" stay crossed out) still hold |
 | **22. Image-first Home, title page, and Add; groups behind a flag** | Home cards led by the poster, with the note as the first comment and no title data; earlier cards always shown under the caught-up marker; the title page in F16.4's v1.6.0 order with Where to watch and Details collapsed; a lighter Add sheet; the groups flag, off by default (F16.7) | F16.3's and F16.4's acceptance criteria pass; with the flag off no group entry point shows and every existing good word, list, and conversation still works |
+| **23. Title page from the UI handoff** | The title page in F16.4's v1.6.2 layout: a full-bleed poster with a floating Back, the count of people you know who have it on their list, a full-width vouch button, the overview to 3 lines with More and Less, From your friends (good words, then conversation rows), and restyled collapsed sections. No data, query, or visibility changes | F16.4's and F16.6's acceptance criteria pass; Sydney accepts it on her phone |
 
 **Across every slice:** each new screen meets DS 12.1 before the slice is called done, and is checked on iOS Safari first.
 
@@ -1254,6 +1259,7 @@ Decide before the slice that needs them.
 
 ## 16. Changelog
 
+- **v1.6.2 (2026-12-09):** Step 23, from Sydney's "Good Word: UI update handoff" (2026-12-09), title page only (F16.4). Her calls: conversations keep today's model (one under each good word, F16.5), so the handoff's chosen-participant conversations and "Start a conversation" aren't built; the count is of people you know, never a global one (F16.6 rule 4); the layouts come across but cobalt and the glossary stay ("good word", not "recommendation"). New order: full-bleed poster with a floating Back and no app header below 1024px, title, the count, a full-width vouch button, the overview to 3 lines with More and Less, From your friends (good words with a Comment link, then one row per conversation with comments), group conversations (flag on), then Where to watch and Details, whose row shows the meta line. Cast and crew stays out (open question 19). Home, My list, and the conversation screen from the same handoff follow as later steps.
 - **v1.6.1 (2026-12-09):** Sydney accepted steps 15 to 22; they're Done in CLAUDE.md. Step 21's copy pass (v1.5.1) is merged with step 22.
 - **v1.6.0 (2026-11-06):** Step 22, from Sydney's "Feed, Movie Details & Shelf: UX Updates" (2026-11-06): image-first, social-first, with progressive disclosure. **Home** (F16.3): the card leads with the poster, with who above it and Comment and Vouch too right under it, then the title's name, the note shown as the first comment, the latest comment, and "Add a comment…"; type, year, and Where to watch leave the card. Home keeps what's been said: the 24 most recent earlier cards always show under "You're all caught up", and "Show earlier good words" still adds 24 at a time, so Home ends (no endless scrolling). **Title page** (F16.4): poster, title, a short preview with View more, then the good words with their conversations open, then group conversations (flag on only), then Where to watch and Details in collapsed sections; genres move into Details. **Add** (DS 5.4): bigger posters in results with only the year, and a poster-first confirm step. **Groups** (F16.7): behind `NEXT_PUBLIC_GROUPS_ENABLED`, off by default; every group entry point is hidden and group routes are 404s, with nothing deleted and visibility unchanged. Open questions 17 to 19 added. The word "shelf" in the source spec is read as "list" (v1.4.0).
 - **v1.5.1 (2026-11-06):** Step 21: BRAND.md's positioning line and the marketing page (spec v2.3) say list, show Home, and answer the FAQ for friends; "Endless scrolling", "Public profiles", "Followers", and "Reviews from strangers" stay crossed out. The first-good-word milestone now says "Your friends will see it on Home.", matching DS 6.6. The marketing page still says "Coming soon" with no sign-in link.

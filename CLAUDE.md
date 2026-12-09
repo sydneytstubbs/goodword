@@ -51,6 +51,7 @@ Work through these steps in order. Update this table when a step is reviewed and
 | 20 | The flip | PRD 12, slice 20; F16.10 | Done |
 | 21 | Copy pass: marketing page, brand line, onboarding | PRD 12, slice 21 | Done |
 | 22 | Image-first Home, title page, and Add; groups behind a flag | PRD 12, slice 22; F16.3, F16.4, F16.7 | Done |
+| 23 | Title page from the UI handoff | PRD 12, slice 23; F16.4 | In review |
 
 Before starting a step, check PRD Section 15 for open questions that step depends on, and ask about any that are still open.
 
