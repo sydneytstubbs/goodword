@@ -127,3 +127,12 @@
   font-weight: var(--weight-semibold);
   text-transform: uppercase;
 }
+/* The title page's vouch button and section label (DS 3.2.1, v3.6.0). */
+@utility text-label-caps {
+  font-family: var(--font-body);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-leading);
+  letter-spacing: var(--type-overline-tracking);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+}

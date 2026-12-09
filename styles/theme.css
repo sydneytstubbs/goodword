@@ -115,6 +115,7 @@
   /* Layout widths: max-w-reading, max-w-detail, ... */
   --container-reading: var(--width-reading);
   --container-detail: var(--width-detail);
+  --container-title-page: var(--width-title-page);
   --container-content: var(--width-content);
   --container-marketing: var(--width-marketing);
   --container-subhead: var(--width-subhead);

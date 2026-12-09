@@ -114,6 +114,7 @@
   /* ---------- Layout ---------- */
   --width-reading: 65ch;
   --width-detail: 720px;
+  --width-title-page: 480px;     /* the title page's column (DS 5.7, v3.6.0) */
   --width-content: 1040px;
   --width-marketing: 1200px;
   --width-subhead: 36ch;         /* Addition: marketing hero subhead */

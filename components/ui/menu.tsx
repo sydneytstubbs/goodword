@@ -30,9 +30,11 @@ export type MenuProps = {
     onKeyDown: (e: KeyboardEvent) => void;
   }) => ReactNode;
   align?: "start" | "end";
+  /** The trigger fills its row (the title page's vouch button). */
+  fullWidth?: boolean;
 };
 
-export function Menu({ label, items, trigger, align = "end" }: MenuProps) {
+export function Menu({ label, items, trigger, align = "end", fullWidth = false }: MenuProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   // State rather than a ref, so the trigger can be handed to render props.
@@ -104,7 +106,7 @@ export function Menu({ label, items, trigger, align = "end" }: MenuProps) {
   }
 
   return (
-    <div className="relative inline-flex">
+    <div className={fullWidth ? "relative flex w-full" : "relative inline-flex"}>
       {trigger({
         ref: setTriggerEl,
         "aria-haspopup": "menu",

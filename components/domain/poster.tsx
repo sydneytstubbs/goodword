@@ -12,7 +12,7 @@ import type { Title } from "./types";
 // hairline edge so light posters don't bleed into the page. Falls back to a
 // typographic poster in the title's genre tone when there's no image or it fails.
 
-export type PosterSize = "row" | "activity" | "confirm" | "grid" | "detail" | "feature";
+export type PosterSize = "row" | "activity" | "confirm" | "grid" | "detail" | "feature" | "hero";
 
 const sizes: Record<PosterSize, string> = {
   row: "w-12",
@@ -23,6 +23,8 @@ const sizes: Record<PosterSize, string> = {
   detail: "w-full max-w-80",
   // Home cards: the column's width, up to 384px (DS 4.2.1).
   feature: "w-full max-w-96",
+  // The title page: full bleed across its 480px column, flush (DS 4.2.1, v3.6.0).
+  hero: "w-full",
 };
 
 // Rendered widths, so the browser picks w154 for rows, w342 for grid cards,
@@ -34,6 +36,7 @@ const renderedWidths: Record<PosterSize, string> = {
   grid: "(min-width: 768px) 240px, 50vw",
   detail: "320px",
   feature: "(min-width: 416px) 384px, calc(100vw - 32px)",
+  hero: "(min-width: 480px) 480px, 100vw",
 };
 
 export function Poster({
@@ -56,6 +59,8 @@ export function Poster({
 }) {
   const [failed, setFailed] = useState(false);
   const small = size === "row" || size === "activity";
+  // The hero sits flush: no radius, shadow, or edge ring.
+  const flush = size === "hero";
   const src = title.posterPath ? posterSrc(title.posterPath) : title.posterUrl;
   const showImage = src && !failed;
 
@@ -64,8 +69,10 @@ export function Poster({
       role={alt ? "img" : undefined}
       aria-label={alt || undefined}
       className={cn(
-        "@container relative aspect-2/3 shrink-0 overflow-hidden rounded-poster shadow-sm fc-edge",
-        "after:pointer-events-none after:absolute after:inset-0 after:rounded-poster after:ring-1 after:ring-poster-edge after:ring-inset",
+        "@container relative aspect-2/3 shrink-0 overflow-hidden",
+        !flush && "rounded-poster shadow-sm fc-edge",
+        !flush &&
+          "after:pointer-events-none after:absolute after:inset-0 after:rounded-poster after:ring-1 after:ring-poster-edge after:ring-inset",
         loading ? "bg-surface-sunken motion-ok:animate-pulse" : !showImage && toneBg[accentToTone(title.accent)],
         sizes[size],
         className,

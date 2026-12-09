@@ -32,7 +32,17 @@ export type VouchButtonProps = {
   titleName?: string;
   /** Home's card says "Vouch too" before you've vouched (DS 4.2.2 home). */
   putLabel?: string;
+  /**
+   * The title page's shape (DS 4.2.3 `block`): full width, a 48px pill, the
+   * label in label-caps; an outline with Check once vouched. Ignores size,
+   * emphasis, and fullWidth.
+   */
+  block?: boolean;
 };
+
+// buttonBase without its radius and type, which block replaces (cn doesn't merge conflicting classes).
+const blockBase =
+  "relative inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill px-5 text-label-caps whitespace-nowrap select-none transition duration-fast ease-standard motion-ok:active:scale-98 fc-edge";
 
 function CrossFadeIcon({ vouched }: { vouched: boolean }) {
   return (
@@ -63,12 +73,13 @@ export function VouchButton({
   fullWidth,
   titleName,
   putLabel,
+  block = false,
 }: VouchButtonProps) {
-  const base = cn(buttonBase, buttonSizes[size], fullWidth && "w-full");
+  const base = block ? blockBase : cn(buttonBase, buttonSizes[size], fullWidth && "w-full");
 
   if (!vouched) {
     return (
-      <button type="button" aria-pressed={false} onClick={onPut} className={cn(base, buttonVariants[emphasis])}>
+      <button type="button" aria-pressed={false} onClick={onPut} className={cn(base, block ? buttonVariants.primary : buttonVariants[emphasis])}>
         <CrossFadeIcon vouched={false} />
         {putLabel ? (
           <>
@@ -94,6 +105,7 @@ export function VouchButton({
     <Menu
       label={t("vouch.menuLabel")}
       align="start"
+      fullWidth={block || fullWidth}
       items={[
         { label: t("vouch.editNote"), icon: "edit", onSelect: onEditNote },
         { label: withFriends ? t("vouch.changeAudience") : t("vouch.changeGroups"), icon: "group", onSelect: onChangeGroups },
@@ -104,7 +116,12 @@ export function VouchButton({
           type="button"
           aria-pressed={true}
           {...props}
-          className={cn(base, "bg-action-wash text-action-text fc-selected hover:bg-action-wash active:bg-action-wash")}
+          className={cn(
+            base,
+            block
+              ? "border border-strong bg-surface-raised text-default hover:bg-surface-hover active:bg-surface-pressed"
+              : "bg-action-wash text-action-text fc-selected hover:bg-action-wash active:bg-action-wash",
+          )}
         >
           <CrossFadeIcon vouched />
           {t("vouch.yours")}

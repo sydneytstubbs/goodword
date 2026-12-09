@@ -76,6 +76,7 @@ const TYPE: Array<{ token: string; sample: string; spec: string }> = [
   { token: "card-title", sample: "The Night Ferry", spec: "Inter 600 · 15 / 1.3" },
   { token: "caption", sample: "Series · 2024", spec: "Inter · 13 / 1.4" },
   { token: "overline", sample: "Coming soon", spec: "Inter 600 · 12, +0.08em, uppercase (marketing only)" },
+  { token: "label-caps", sample: "From your friends", spec: "Inter 600 · 15, +0.08em, uppercase (title page only)" },
 ];
 
 // Class names written out in full so Tailwind finds them.
@@ -94,6 +95,7 @@ const TYPE_CLASS: Record<string, string> = {
   "card-title": "text-card-title",
   caption: "text-caption",
   overline: "text-overline",
+  "label-caps": "text-label-caps",
 };
 
 const SPACE = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 32];
