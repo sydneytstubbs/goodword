@@ -16,9 +16,11 @@ import {
   filterList,
   filtersToQuery,
   genreCounts,
+  hasViewerCards,
   noResultsSubject,
   PAGE_SIZE,
   parseFilters,
+  peopleCounts,
   serviceCounts,
   type Filters,
 } from "@/lib/good-words/filters";
@@ -126,7 +128,7 @@ export function ListCards({
   const { openAdd } = useAdd();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const filters = useMemo(() => ({ ...parseFilters(searchParams), myServices }), [searchParams, myServices]);
+  const filters = useMemo(() => ({ ...parseFilters(searchParams), myServices, viewerId: viewer.id }), [searchParams, myServices, viewer.id]);
   const query = filtersToQuery(filters);
   const key = `${pathname}${query}`;
 
@@ -243,7 +245,10 @@ export function ListCards({
         options={{
           services: serviceCounts(cards, services, filters),
           genres: genreCounts(cards, filters),
+          people: peopleCounts(cards, filters),
           hasMyServices: myServices.length > 0,
+          // My Recs is only yours, so there's nothing of yours to leave out.
+          canHideMine: scope.kind !== "mine" && hasViewerCards(cards, viewer.id),
           // My Recs' group filter, only with the groups flag on (PRD F16.7).
           ...(scope.kind === "mine" && groupsEnabled ? { groups: groups.map(({ id, name }) => ({ id, name })) } : {}),
         }}

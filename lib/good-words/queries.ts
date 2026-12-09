@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getTitle } from "@/lib/titles/cache";
 import { safeRegion, listProviders } from "@/lib/titles/providers";
 import { recordToTitle, titleKey, type TitleRecord } from "@/lib/tmdb/normalize";
+import { mergeServiceVariants } from "./filters";
 import { cardsFromCardRows, type CardRow } from "./list";
 
 // Good word reads (PRD F4, F5, F6). Everything here runs as the signed-in
@@ -26,7 +27,10 @@ async function names(supabase: Supabase, userIds: string[]): Promise<Map<string,
   return new Map((data ?? []).map((p) => [p.user_id as string, (p.display_name as string | null) ?? ""]));
 }
 
-/** Cards with their streaming services in the viewer's region, and every service on the list. */
+/**
+ * Cards with their streaming services in the viewer's region, and every
+ * service on the list, one per family (Netflix and its ad plan are one).
+ */
 export async function withServices(cards: ListCard[], rowIds: Map<string, string>, region: string): Promise<List> {
   const refs = cards.flatMap((c) => {
     const rowId = rowIds.get(c.title.id);
@@ -40,7 +44,7 @@ export async function withServices(cards: ListCard[], rowIds: Map<string, string
     for (const p of found.stream) services.set(p.id, { id: p.id, name: p.name });
     return { ...card, services: found.stream.map((p) => p.id) };
   });
-  return { cards: withIds, services: [...services.values()] };
+  return mergeServiceVariants(withIds, [...services.values()]);
 }
 
 type CardScope =
@@ -169,6 +173,14 @@ export async function homeList(viewerId: string, region: string): Promise<HomeDa
       latest_mentions: Array<{ id: string; name: string }> | null;
     }>).map((r) => [r.title_id, r]),
   );
+  // Who wrote each latest comment, for its avatar (v1.9.0). Read under the
+  // same row-level security as the comments themselves.
+  const latestIds = [...talkByRow.values()].map((r) => r.latest_comment_id).filter(Boolean);
+  const { data: authorRows } =
+    latestIds.length > 0
+      ? await supabase.from("comments").select("id, user_id").in("id", latestIds).returns<Array<{ id: string; user_id: string }>>()
+      : { data: [] };
+  const authorOf = new Map((authorRows ?? []).map((r) => [r.id, r.user_id]));
   const wordsByRow = new Map<string, Map<string, string>>();
   for (const w of wordRows ?? []) {
     const byPerson = wordsByRow.get(w.title_id) ?? new Map<string, string>();
@@ -182,6 +194,7 @@ export async function homeList(viewerId: string, region: string): Promise<HomeDa
       row && (row.latest_good_word_id || row.latest_group_id)
         ? {
             authorName: row.latest_author_name,
+            ...(authorOf.has(row.latest_comment_id) ? { authorId: authorOf.get(row.latest_comment_id) } : {}),
             text: row.latest_body === null ? null : plainText(decodeBody(row.latest_body, row.latest_mentions ?? [])),
             commentId: row.latest_comment_id,
             conversation: row.latest_good_word_id

@@ -7,7 +7,8 @@ import { peopleTone, toneBg, type PeopleTone } from "@/lib/people-color";
 import { Icon, type IconName } from "../icon";
 
 // Chips (DESIGN-SYSTEM.md 4.1.9). Group chip says which list; filter chip
-// narrows what's shown. Visual height 32px, hit area 44px.
+// narrows what's shown. Group chips are 32px; filter chips 36px (v3.9.0).
+// Hit area 44px.
 
 export type Group = { id: string; name: string };
 
@@ -77,8 +78,8 @@ export function FilterChip({ label, selected, count, className, ...props }: Filt
       type="button"
       aria-pressed={selected}
       className={cn(
-        "relative inline-flex h-8 shrink-0 items-center gap-1 rounded-pill px-3 text-label font-medium transition duration-fast ease-standard",
-        "before:absolute before:inset-x-0 before:-inset-y-1.5 motion-ok:active:scale-98 fc-edge",
+        "relative inline-flex h-9 shrink-0 items-center gap-1 rounded-pill px-4 text-label font-medium transition duration-fast ease-standard",
+        "before:absolute before:inset-x-0 before:-inset-y-1 motion-ok:active:scale-98 fc-edge",
         selected
           ? "bg-inverse text-inverse fc-selected"
           : "border border-subtle bg-surface-raised text-default hover:bg-surface-hover active:bg-surface-pressed",
@@ -98,33 +99,43 @@ export function FilterChip({ label, selected, count, className, ...props }: Filt
 /**
  * A chip that opens something rather than toggling: "Filters" (4.1.9).
  * `count` is how many of the filters inside are on. With `icon`, the icon
- * leads and there's no caret.
+ * leads and there's no caret; `iconOnly` shows just the icon (and the count),
+ * with the label as its name.
  */
 export function ChipButton({
   label,
   count = 0,
   countLabel,
   icon,
+  iconOnly = false,
   className,
   ...props
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & { label: string; count?: number; countLabel?: string; icon?: IconName }) {
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+  label: string;
+  count?: number;
+  countLabel?: string;
+  icon?: IconName;
+  iconOnly?: boolean;
+}) {
+  const name = count > 0 ? countLabel : iconOnly ? label : undefined;
   return (
     <button
       type="button"
       aria-haspopup="dialog"
-      aria-label={count > 0 ? countLabel : undefined}
+      aria-label={name}
       className={cn(
-        "relative inline-flex h-8 shrink-0 items-center gap-1 rounded-pill border px-3 text-label font-medium transition duration-fast ease-standard",
-        "before:absolute before:inset-x-0 before:-inset-y-1.5 motion-ok:active:scale-98 fc-edge",
+        "relative inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-pill border text-label font-medium transition duration-fast ease-standard",
+        "before:absolute before:inset-x-0 before:-inset-y-1 motion-ok:active:scale-98 fc-edge",
+        iconOnly ? "min-w-11 px-3" : "px-4",
         count > 0 ? "border-strong bg-surface-raised text-default" : "border-subtle bg-surface-raised text-default",
         "hover:bg-surface-hover active:bg-surface-pressed",
         className,
       )}
       {...props}
     >
-      {icon && <Icon name={icon} size={16} />}
-      {label}
-      {count > 0 && <span className="tabular-nums text-muted">{count}</span>}
+      {icon && <Icon name={icon} size={iconOnly ? 20 : 16} />}
+      {!iconOnly && label}
+      {count > 0 && <span className="tabular-nums">{count}</span>}
       {!icon && <Icon name="switcher" size={16} className="text-muted" />}
     </button>
   );
@@ -138,8 +149,8 @@ export function RemovableChip({ label, removeLabel, onRemove }: { label: string;
       onClick={onRemove}
       aria-label={removeLabel}
       className={cn(
-        "relative inline-flex h-8 shrink-0 items-center gap-1 rounded-pill border border-subtle bg-surface-raised ps-3 pe-2 text-label font-medium text-default transition duration-fast ease-standard",
-        "before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-surface-hover active:bg-surface-pressed motion-ok:active:scale-98 fc-edge",
+        "relative inline-flex h-9 shrink-0 items-center gap-1 rounded-pill border border-subtle bg-surface-raised ps-4 pe-3 text-label font-medium text-default transition duration-fast ease-standard",
+        "before:absolute before:inset-x-0 before:-inset-y-1 hover:bg-surface-hover active:bg-surface-pressed motion-ok:active:scale-98 fc-edge",
       )}
     >
       {label}

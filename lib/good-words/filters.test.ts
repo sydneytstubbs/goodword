@@ -7,10 +7,15 @@ import {
   filterList,
   filtersToQuery,
   genreCounts,
+  genreFamilies,
+  hasViewerCards,
   isFiltered,
+  mergeServiceVariants,
   noResultsSubject,
   parseFilters,
+  peopleCounts,
   serviceCounts,
+  serviceFamilyName,
   toggle,
   type Filters,
 } from "./filters";
@@ -18,6 +23,7 @@ import {
 // Invented titles and people only (CLAUDE.md). Netflix is 8 and Hulu is 15, as on TMDB.
 const NETFLIX = 8;
 const HULU = 15;
+const JONAH = "00000000-0000-4000-8000-00000000000a";
 const services = [
   { id: NETFLIX, name: "Netflix" },
   { id: HULU, name: "Hulu" },
@@ -48,15 +54,29 @@ const f = (partial: Partial<Filters>): Filters => ({ ...DEFAULT_FILTERS, ...part
 
 describe("URL state (PRD 6.3)", () => {
   it("round-trips every filter, leaving defaults out", () => {
-    const filters = f({ type: "movie", services: [NETFLIX, HULU], genres: ["Comedy", "Action & Adventure"], length: 120, sort: "vouched" });
+    const filters = f({
+      type: "movie",
+      services: [NETFLIX, HULU],
+      genres: ["Comedy", "Sci-fi"],
+      length: 120,
+      sort: "vouched",
+      people: [JONAH],
+      hideMine: true,
+    });
     const query = filtersToQuery(filters);
-    expect(query).toBe("?type=movie&services=8,15&genres=Comedy,Action+%26+Adventure&length=120&sort=vouched");
+    expect(query).toBe(`?type=movie&services=8,15&genres=Comedy,Sci-fi&length=120&sort=vouched&people=${JONAH}&hide=mine`);
     expect(parseFilters(params(query))).toEqual(filters);
+    expect(filtersToQuery(f({ length: "season" }))).toBe("?length=season");
+    expect(parseFilters(params("length=season")).length).toBe("season");
     expect(filtersToQuery(DEFAULT_FILTERS)).toBe("");
   });
 
+  it("reads an old link's TMDB genre as its families", () => {
+    expect(parseFilters(params("genres=Action+%26+Adventure,Drama")).genres).toEqual(["Action", "Adventure", "Drama"]);
+  });
+
   it("ignores anything malformed rather than failing", () => {
-    expect(parseFilters(params("type=cartoon&services=netflix,0,8,8&length=45&sort=oldest&groups=nope"))).toEqual(
+    expect(parseFilters(params("type=cartoon&services=netflix,0,8,8&length=45&sort=oldest&groups=nope&people=nope&hide=all"))).toEqual(
       f({ services: [NETFLIX] }),
     );
   });
@@ -110,6 +130,60 @@ describe("filter logic (DS 5.6)", () => {
     expect(clearFilters(mine)).toEqual(f({ myServices: [HULU] }));
   });
 
+  it("leaves a show with one season, and never a movie or an unknown count (v1.9.0)", () => {
+    const shows = [
+      card("Low Tide Club", "tv", { seasons: 1 }),
+      card("Moth Season", "tv", { seasons: 3 }),
+      card("Bea's Kitchen", "tv"),
+      card("Grandma's Heist", "movie", { runtime: 90 }),
+    ];
+    const oneSeason = filterList(shows, f({ length: "season" }));
+    expect(names(oneSeason.cards)).toEqual(["Low Tide Club"]);
+    // Only runtime filters count titles left out for an unknown length.
+    expect(oneSeason.unknownLength).toBe(0);
+  });
+
+  it("matches a genre by its family, across movie and TV names", () => {
+    const mixed = [
+      card("The Night Ferry", "tv", { genres: ["Sci-Fi & Fantasy"] }),
+      card("Moth Season", "movie", { genres: ["Science Fiction", "Horror"] }),
+      card("Low Tide Club", "movie", { genres: ["Comedy"] }),
+    ];
+    expect(names(filterList(mixed, f({ genres: ["Sci-fi"] })).cards)).toEqual(["The Night Ferry", "Moth Season"]);
+    expect(genreCounts(mixed, f({}))).toEqual([
+      { name: "Sci-fi", count: 2 },
+      { name: "Comedy", count: 1 },
+      { name: "Fantasy", count: 1 },
+      { name: "Horror", count: 1 },
+    ]);
+  });
+
+  it("filters by who recommended it, and leaves out what you've recommended", () => {
+    const you = { id: "you", name: "You" };
+    const jonah = { id: JONAH, name: "Jonah" };
+    const tess = { id: "tess", name: "Tess" };
+    const at = new Date("2026-09-01T00:00:00Z");
+    const cards: ListCard[] = [
+      { ...card("The Night Ferry", "tv"), goodWords: [{ person: jonah, at }, { person: you, at }] },
+      { ...card("Low Tide Club", "movie"), goodWords: [{ person: tess, at }] },
+      { ...card("Moth Season", "movie"), goodWords: [{ person: jonah, at }] },
+    ];
+    expect(names(filterList(cards, f({ people: [JONAH] })).cards)).toEqual(["The Night Ferry", "Moth Season"]);
+    expect(names(filterList(cards, f({ hideMine: true, viewerId: "you" })).cards)).toEqual(["Low Tide Club", "Moth Season"]);
+    expect(names(filterList(cards, f({ people: [JONAH], hideMine: true, viewerId: "you" })).cards)).toEqual(["Moth Season"]);
+    // Without knowing who you are, nothing is yours to hide.
+    expect(names(filterList(cards, f({ hideMine: true })).cards)).toHaveLength(3);
+    expect(hasViewerCards(cards, "you")).toBe(true);
+    expect(hasViewerCards(cards, "bea")).toBe(false);
+    // You're never in Recommended by; counts follow the other filters.
+    expect(peopleCounts(cards, f({ viewerId: "you", type: "movie" }))).toEqual([
+      { id: JONAH, name: "Jonah", count: 1 },
+      { id: "tess", name: "Tess", count: 1 },
+    ]);
+    expect(isFiltered(f({ people: [JONAH] }))).toBe(true);
+    expect(clearFilters(f({ hideMine: true, viewerId: "you" }))).toEqual(f({ viewerId: "you" }));
+  });
+
   it("filters My Recs by the groups a good word is shared into", () => {
     expect(names(filterList(list, f({ groups: ["g2"] })).cards)).toEqual(["Low Tide Club", "Moth Season"]);
   });
@@ -145,6 +219,59 @@ describe("chip counts (PRD F5.4)", () => {
   });
 });
 
+describe("families (v1.9.0)", () => {
+  it("names a genre by its family, dropping TV Movie", () => {
+    expect(genreFamilies(["Action & Adventure", "Action", "Kids", "TV Movie", "Drama"])).toEqual(["Action", "Adventure", "Family", "Drama"]);
+  });
+
+  it("names a service by its family", () => {
+    expect(serviceFamilyName("Netflix Standard with Ads")).toBe("Netflix");
+    expect(serviceFamilyName("Amazon Prime Video with Ads")).toBe("Amazon Prime Video");
+    expect(serviceFamilyName("HBO Max Amazon Channel")).toBe("HBO Max");
+    expect(serviceFamilyName("Paramount+ Apple TV Channel")).toBe("Paramount+");
+    expect(serviceFamilyName("Starz Roku Premium Channel")).toBe("Starz");
+    expect(serviceFamilyName("Peacock Premium Plus")).toBe("Peacock");
+    expect(serviceFamilyName("Paramount Plus Essential")).toBe("Paramount Plus");
+    expect(serviceFamilyName("Hulu")).toBe("Hulu");
+  });
+
+  it("shows one service per family, and keeps every id matching", () => {
+    const ADS = 1796;
+    const PARAMOUNT_CHANNEL = 582;
+    const PARAMOUNT = 531;
+    const merged = mergeServiceVariants(
+      [
+        card("The Night Ferry", "tv", { services: [ADS] }),
+        card("Low Tide Club", "movie", { services: [NETFLIX, HULU] }),
+        card("Moth Season", "movie", { services: [PARAMOUNT_CHANNEL] }),
+        card("Bea's Kitchen", "tv", { services: [PARAMOUNT] }),
+      ],
+      [
+        { id: ADS, name: "Netflix Standard with Ads" },
+        { id: NETFLIX, name: "Netflix" },
+        { id: HULU, name: "Hulu" },
+        { id: PARAMOUNT_CHANNEL, name: "Paramount+ Amazon Channel" },
+        { id: PARAMOUNT, name: "Paramount Plus" },
+      ],
+    );
+    // Named by the plain service once it turns up, whatever came first.
+    expect(merged.services).toEqual([
+      { id: NETFLIX, name: "Netflix" },
+      { id: HULU, name: "Hulu" },
+      { id: PARAMOUNT, name: "Paramount Plus" },
+    ]);
+    expect(merged.cards.map((c) => c.services)).toEqual([[ADS, NETFLIX], [NETFLIX, HULU], [PARAMOUNT_CHANNEL, PARAMOUNT], [PARAMOUNT]]);
+    // Netflix finds the ad plan's title; On my services with the ad plan's id still matches.
+    expect(names(filterList(merged.cards, f({ services: [NETFLIX] })).cards)).toEqual(["The Night Ferry", "Low Tide Club"]);
+    expect(names(filterList(merged.cards, f({ mine: true, myServices: [ADS] })).cards)).toEqual(["The Night Ferry"]);
+    expect(serviceCounts(merged.cards, merged.services, f({})).map((s) => [s.name, s.total])).toEqual([
+      ["Netflix", 2],
+      ["Paramount Plus", 2],
+      ["Hulu", 1],
+    ]);
+  });
+});
+
 describe("no-results copy (DS 6.6)", () => {
   const words = {
     movie: "movie",
@@ -166,6 +293,8 @@ describe("no-results copy (DS 6.6)", () => {
     expect(noResultsSubject(f({ length: 30 }), name, words)).toBeNull();
     expect(noResultsSubject(f({ services: [999] }), name, words)).toBeNull();
     expect(noResultsSubject(f({ type: "movie", mine: true }), name, words)).toBeNull();
+    expect(noResultsSubject(f({ type: "movie", people: [JONAH] }), name, words)).toBeNull();
+    expect(noResultsSubject(f({ length: "season" }), name, words)).toBeNull();
   });
 
   it("picks a or an", () => {

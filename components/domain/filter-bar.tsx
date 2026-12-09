@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { clearFilters, isFiltered, toggle, type Filters, type Length, type Sort, type TypeFilter } from "@/lib/good-words/filters";
+import { activeCount, clearFilters, isFiltered, toggle, type Filters, type Length, type Sort } from "@/lib/good-words/filters";
 import { t } from "@/lib/messages";
 import { Icon } from "../icon";
 import { Button } from "../ui/button";
@@ -10,15 +10,16 @@ import { ChipButton, FilterChip, RemovableChip } from "../ui/chip";
 import { Menu } from "../ui/menu";
 import { Sheet } from "../ui/sheet";
 import { TextLink } from "../ui/text-link";
-import type { Group, Service } from "./types";
+import type { Group, Person, Service } from "./types";
 
-// The list's filter bar (DS 5.6, PRD F5.4, v1.8.0). One quiet row that
-// scrolls sideways on phones: Filters (everything, in a sheet, with how many
-// are on), then the most used filters as chips: On my services, Movies,
-// Shows, and the three most common services. Sort sits apart at the end of
-// the row. Anything picked in the sheet that the row doesn't show appears
-// below as a chip you can take off, with the result count and Clear all.
-// Filters apply at once; OR within a kind and AND across kinds.
+// The list's filter bar (DS 5.6, PRD F5.4, v1.9.0). One quiet row that
+// scrolls sideways on phones: Filters (an icon chip opening everything, in a
+// sheet, with how many are on), then the filters people reach for most as
+// chips: On my services, Movies, Shows, and the three most common services.
+// Sort sits apart at the end of the row. Anything picked in the sheet that
+// the row doesn't show appears below as a chip you can take off, with the
+// result count and Clear all. Filters apply at once; OR within a kind and
+// AND across kinds.
 
 export type Counted<T> = T & { count: number };
 
@@ -26,39 +27,29 @@ export type Counted<T> = T & { count: number };
 export type FilterChange = (next: Filters, history: "push" | "replace") => void;
 
 export type FilterOptions = {
-  /** Every service on the list, most common first, with counts under the other filters. */
+  /** Every service on the list, one per family, most common first, with counts under the other filters. */
   services: Array<Counted<Service>>;
-  /** Genres on the list, most common first. */
+  /** Genre families on the list, most common first. */
   genres: Array<Counted<{ name: string }>>;
+  /** Who recommended what's on the list (not you), most cards first. Shown with two or more. */
+  people?: Array<Counted<Person>>;
   /** My Recs only: filter by the groups a good word is shared into (F5.3). */
   groups?: Group[];
   /** Whether the viewer has picked their streaming services, for "On my services" (P1). */
   hasMyServices?: boolean;
+  /** Home and group lists: you've recommended something here, so you can leave those out. */
+  canHideMine?: boolean;
 };
 
 const QUICK_SERVICES = 3;
 
-const LENGTHS: Array<{ value: Length; key: "filters.length30" | "filters.length120" }> = [
-  { value: 30, key: "filters.length30" },
-  { value: 120, key: "filters.length120" },
-];
+const LENGTHS: Length[] = [30, 120, "season"];
+const lengthName = (length: Length) =>
+  t(length === 30 ? "filters.length30" : length === 120 ? "filters.length120" : "filters.lengthSeason");
 
-const TYPES: TypeFilter[] = ["all", "movie", "tv"];
-const typeName = (type: TypeFilter) => t(type === "movie" ? "filters.movies" : type === "tv" ? "filters.shows" : "filters.all");
+const TYPES = ["movie", "tv"] as const;
+const typeName = (type: (typeof TYPES)[number]) => t(type === "movie" ? "filters.movies" : "filters.shows");
 const sortLabel = (sort: Sort) => t(sort === "newest" ? "filters.newest" : "filters.vouched");
-const lengthName = (length: Length) => t(length === 30 ? "filters.length30" : "filters.length120");
-
-/** How many filters are on, each picked value counting once. */
-function activeCount(filters: Filters): number {
-  return (
-    (filters.type !== "all" ? 1 : 0) +
-    filters.services.length +
-    filters.genres.length +
-    (filters.length ? 1 : 0) +
-    filters.groups.length +
-    (filters.mine ? 1 : 0)
-  );
-}
 
 export function FilterBar({
   filters,
@@ -89,14 +80,21 @@ export function FilterBar({
   const quickIds = new Set(quickServices.map((s) => s.id));
   const serviceName = new Map(options.services.map((s) => [s.id, s.name]));
   const groupName = new Map((options.groups ?? []).map((g) => [g.id, g.name]));
+  const personName = new Map((options.people ?? []).map((p) => [p.id, p.name]));
   // Filters on that the row doesn't show.
   const removable: Array<{ key: string; label: string; remove: () => void }> = [
     ...filters.services
       .filter((id) => !quickIds.has(id))
       .map((id) => ({ key: `s${id}`, label: serviceName.get(id) ?? "", remove: () => set({ services: toggle(filters.services, id) }) })),
+    ...filters.people.map((id) => ({
+      key: `r${id}`,
+      label: t("filters.from", { name: personName.get(id) ?? "" }),
+      remove: () => set({ people: toggle(filters.people, id) }),
+    })),
     ...filters.genres.map((genre) => ({ key: `g${genre}`, label: genre, remove: () => set({ genres: toggle(filters.genres, genre) }) })),
     ...(filters.length ? [{ key: "length", label: lengthName(filters.length), remove: () => set({ length: null }) }] : []),
     ...filters.groups.map((id) => ({ key: `p${id}`, label: groupName.get(id) ?? "", remove: () => set({ groups: toggle(filters.groups, id) }) })),
+    ...(filters.hideMine ? [{ key: "hideMine", label: t("filters.hideMine"), remove: () => set({ hideMine: false }) }] : []),
   ];
 
   return (
@@ -113,6 +111,7 @@ export function FilterBar({
           <ChipButton
             label={t("filters.filtersButton")}
             icon="filters"
+            iconOnly
             count={count}
             countLabel={t("filters.filtersActive", { count })}
             aria-expanded={sheetOpen}
@@ -121,7 +120,7 @@ export function FilterBar({
           {options.hasMyServices && (
             <FilterChip label={t("filters.onMyServices")} selected={filters.mine} onClick={() => set({ mine: !filters.mine })} />
           )}
-          {(["movie", "tv"] as const).map((type) => (
+          {TYPES.map((type) => (
             <FilterChip
               key={type}
               label={typeName(type)}
@@ -209,23 +208,37 @@ function SortMenu({ sort, onSort }: { sort: Sort; onSort: (sort: Sort) => void }
   );
 }
 
-function SheetSection({ title, children }: { title: string; children: ReactNode }) {
+function SheetSection({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-label-caps text-muted">{title}</h3>
+      <div className="flex flex-col gap-1">
+        <h3 className="text-label-caps text-muted">{title}</h3>
+        {hint && <p className="text-caption text-muted">{hint}</p>}
+      </div>
       <div className="flex flex-wrap gap-x-2 gap-y-3">{children}</div>
     </section>
   );
 }
 
-/** Everything in the Filters sheet, in the order people reach for it. */
+/**
+ * Everything in the Filters sheet, in the order people decide (v1.9.0):
+ * what kind of thing, where they can watch it, whose word they trust, the
+ * mood, and how much time they have; then what's left of their own.
+ * Every kind toggles: tapping the picked one again turns it off.
+ */
 function AllFilters({ filters, options, onChange }: { filters: Filters; options: FilterOptions; onChange: FilterChange }) {
   const set = (next: Partial<Filters>, history: "push" | "replace" = "replace") => onChange({ ...filters, ...next }, history);
+  const people = options.people ?? [];
   return (
     <div className="flex flex-col gap-8">
       <SheetSection title={t("filters.typeLabel")}>
         {TYPES.map((type) => (
-          <FilterChip key={type} label={typeName(type)} selected={filters.type === type} onClick={() => set({ type }, "push")} />
+          <FilterChip
+            key={type}
+            label={typeName(type)}
+            selected={filters.type === type}
+            onClick={() => set({ type: filters.type === type ? "all" : type }, "push")}
+          />
         ))}
       </SheetSection>
       <SheetSection title={t("filters.services")}>
@@ -249,6 +262,19 @@ function AllFilters({ filters, options, onChange }: { filters: Filters; options:
           ))
         )}
       </SheetSection>
+      {people.length > 1 && (
+        <SheetSection title={t("filters.people")}>
+          {people.map((person) => (
+            <FilterChip
+              key={person.id}
+              label={person.name}
+              count={person.count}
+              selected={filters.people.includes(person.id)}
+              onClick={() => set({ people: toggle(filters.people, person.id) })}
+            />
+          ))}
+        </SheetSection>
+      )}
       {options.genres.length > 0 && (
         <SheetSection title={t("filters.genres")}>
           {options.genres.map((genre) => (
@@ -262,10 +288,14 @@ function AllFilters({ filters, options, onChange }: { filters: Filters; options:
           ))}
         </SheetSection>
       )}
-      <SheetSection title={t("filters.length")}>
-        <FilterChip label={t("filters.lengthAny")} selected={filters.length === null} onClick={() => set({ length: null })} />
-        {LENGTHS.map(({ value, key }) => (
-          <FilterChip key={value} label={t(key)} selected={filters.length === value} onClick={() => set({ length: value })} />
+      <SheetSection title={t("filters.length")} hint={t("filters.lengthHint")}>
+        {LENGTHS.map((length) => (
+          <FilterChip
+            key={length}
+            label={lengthName(length)}
+            selected={filters.length === length}
+            onClick={() => set({ length: filters.length === length ? null : length })}
+          />
         ))}
       </SheetSection>
       {options.groups && options.groups.length > 0 && (
@@ -278,6 +308,11 @@ function AllFilters({ filters, options, onChange }: { filters: Filters; options:
               onClick={() => set({ groups: toggle(filters.groups, group.id) })}
             />
           ))}
+        </SheetSection>
+      )}
+      {options.canHideMine && (
+        <SheetSection title={t("filters.yourRecs")}>
+          <FilterChip label={t("filters.hideMine")} selected={filters.hideMine} onClick={() => set({ hideMine: !filters.hideMine })} />
         </SheetSection>
       )}
     </div>

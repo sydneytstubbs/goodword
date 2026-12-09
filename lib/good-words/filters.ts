@@ -1,12 +1,15 @@
 // List sorting and filtering (PRD F5.4, 6.3; DS 5.6). Pure, so the URL
 // parsing, the filter logic, and the chip counts are unit tested, and the
 // browser filters a loaded list instantly, even offline.
-import type { Service, ListCard, TitleType } from "@/components/domain/types";
+import type { Person, Service, ListCard, TitleType } from "@/components/domain/types";
 
 export type TypeFilter = "all" | TitleType;
 export type Sort = "newest" | "vouched";
-/** Under 30 minutes, or under 2 hours (movie runtime, or typical episode runtime). */
-export type Length = 30 | 120;
+/**
+ * Under 30 minutes or under 2 hours (movie runtime, or typical episode
+ * runtime), or a show with one season: something you can finish (v1.9.0).
+ */
+export type Length = 30 | 120 | "season";
 
 export type Filters = {
   type: TypeFilter;
@@ -20,11 +23,29 @@ export type Filters = {
   groups: string[];
   /** On my services (P1): only titles on a streaming service the viewer has. */
   mine: boolean;
+  /** Recommended by: user ids. OR within people (v1.9.0). */
+  people: string[];
+  /** Leave out titles the viewer has recommended themselves (v1.9.0). */
+  hideMine: boolean;
   /** The viewer's services in their region, from Settings. Not part of the URL. */
   myServices: number[];
+  /** The viewer, for hideMine. Not part of the URL. */
+  viewerId: string;
 };
 
-export const DEFAULT_FILTERS: Filters = { type: "all", services: [], genres: [], length: null, sort: "newest", groups: [], mine: false, myServices: [] };
+export const DEFAULT_FILTERS: Filters = {
+  type: "all",
+  services: [],
+  genres: [],
+  length: null,
+  sort: "newest",
+  groups: [],
+  mine: false,
+  people: [],
+  hideMine: false,
+  myServices: [],
+  viewerId: "",
+};
 
 export const PAGE_SIZE = 24;
 
@@ -33,20 +54,31 @@ type Params = { get(name: string): string | null };
 const list = (value: string | null) => (value ?? "").split(",").map((v) => v.trim()).filter(Boolean);
 const unique = <T,>(values: T[]) => [...new Set(values)];
 
+const UUID = /^[0-9a-f-]{36}$/i;
+
+function parseLength(value: string | null): Length | null {
+  if (value === "season") return "season";
+  const minutes = Number(value);
+  return minutes === 30 || minutes === 120 ? minutes : null;
+}
+
 /** Filters from the query string. Anything malformed is ignored, never an error. */
 export function parseFilters(params: Params): Filters {
   const type = params.get("type");
   const sort = params.get("sort");
-  const length = Number(params.get("length"));
   return {
     type: type === "movie" || type === "tv" ? type : "all",
     services: unique(list(params.get("services")).filter((v) => /^[1-9]\d{0,8}$/.test(v)).map(Number)),
-    genres: unique(list(params.get("genres")).filter((v) => v.length <= 40)),
-    length: length === 30 || length === 120 ? length : null,
+    // Old links may name a TMDB genre ("Action & Adventure"): read it as its families.
+    genres: unique(genreFamilies(list(params.get("genres")).filter((v) => v.length <= 40))),
+    length: parseLength(params.get("length")),
     sort: sort === "vouched" ? "vouched" : "newest",
-    groups: unique(list(params.get("groups")).filter((v) => /^[0-9a-f-]{36}$/i.test(v))),
+    groups: unique(list(params.get("groups")).filter((v) => UUID.test(v))),
     mine: params.get("mine") === "1",
+    people: unique(list(params.get("people")).filter((v) => UUID.test(v))),
+    hideMine: params.get("hide") === "mine",
     myServices: [],
+    viewerId: "",
   };
 }
 
@@ -60,6 +92,8 @@ export function filtersToQuery(filters: Filters): string {
   if (filters.sort !== "newest") params.set("sort", filters.sort);
   if (filters.groups.length) params.set("groups", filters.groups.join(","));
   if (filters.mine) params.set("mine", "1");
+  if (filters.people.length) params.set("people", filters.people.join(","));
+  if (filters.hideMine) params.set("hide", "mine");
   const query = params.toString().replace(/%2C/g, ",");
   return query ? `?${query}` : "";
 }
@@ -72,29 +106,75 @@ export function isFiltered(filters: Filters): boolean {
     filters.genres.length > 0 ||
     filters.length !== null ||
     filters.groups.length > 0 ||
-    filters.mine
+    filters.mine ||
+    filters.people.length > 0 ||
+    filters.hideMine
+  );
+}
+
+/** How many filters are on, each picked value counting once (the Filters button's count). */
+export function activeCount(filters: Filters): number {
+  return (
+    (filters.type !== "all" ? 1 : 0) +
+    filters.services.length +
+    filters.genres.length +
+    (filters.length ? 1 : 0) +
+    filters.groups.length +
+    (filters.mine ? 1 : 0) +
+    filters.people.length +
+    (filters.hideMine ? 1 : 0)
   );
 }
 
 export function clearFilters(filters: Filters): Filters {
-  return { ...DEFAULT_FILTERS, sort: filters.sort, myServices: filters.myServices };
+  return { ...DEFAULT_FILTERS, sort: filters.sort, myServices: filters.myServices, viewerId: filters.viewerId };
 }
 
 export function toggle<T>(values: T[], value: T): T[] {
   return values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
 }
 
-type Category = "type" | "services" | "genres" | "length" | "groups" | "mine";
+// Genres (v1.9.0). TMDB names movie and TV genres differently ("Science
+// Fiction" and "Sci-Fi & Fantasy", "Action" and "Action & Adventure"), so a
+// list mixing both showed near-duplicates. Filters use one family name per
+// kind of story. Names TMDB doesn't pair stay as they are.
+const GENRE_FAMILIES: Record<string, string[]> = {
+  "Action & Adventure": ["Action", "Adventure"],
+  "Sci-Fi & Fantasy": ["Sci-fi", "Fantasy"],
+  "Science Fiction": ["Sci-fi"],
+  "War & Politics": ["War"],
+  Kids: ["Family"],
+  // Not a kind of story: a made-for-TV movie is still a drama or a comedy.
+  "TV Movie": [],
+};
+
+/** A title's genres as filter families, in order, each once. */
+export function genreFamilies(genres: string[]): string[] {
+  return unique(genres.flatMap((g) => GENRE_FAMILIES[g] ?? [g]));
+}
+
+/** Whether a length filter is about runtime (so unknown runtimes are left out and counted). */
+const byRuntime = (length: Length | null): length is 30 | 120 => typeof length === "number";
+
+const viewerVouched = (card: ListCard, viewerId: string) => viewerId !== "" && card.goodWords.some((g) => g.person.id === viewerId);
+
+type Category = "type" | "services" | "genres" | "length" | "groups" | "mine" | "people" | "hideMine";
 
 const test: Record<Category, (card: ListCard, f: Filters) => boolean> = {
   type: (card, f) => f.type === "all" || card.title.type === f.type,
   services: (card, f) => f.services.length === 0 || f.services.some((id) => card.services?.includes(id)),
-  genres: (card, f) => f.genres.length === 0 || f.genres.some((g) => card.title.genres.includes(g)),
-  // Unknown runtime never matches a length filter (F5.4).
-  length: (card, f) => f.length === null || (card.title.runtime !== undefined && card.title.runtime <= f.length),
+  genres: (card, f) => f.genres.length === 0 || genreFamilies(card.title.genres).some((g) => f.genres.includes(g)),
+  // Unknown runtime or season count never matches a length filter (F5.4).
+  length: (card, f) =>
+    f.length === null ||
+    (f.length === "season"
+      ? card.title.type === "tv" && card.title.seasons === 1
+      : card.title.runtime !== undefined && card.title.runtime <= f.length),
   groups: (card, f) => f.groups.length === 0 || f.groups.some((id) => card.groupIds?.includes(id)),
   // A title whose providers aren't known yet matches no service (F5.4).
   mine: (card, f) => !f.mine || f.myServices.some((id) => card.services?.includes(id)),
+  people: (card, f) => f.people.length === 0 || card.goodWords.some((g) => f.people.includes(g.person.id)),
+  hideMine: (card, f) => !f.hideMine || !viewerVouched(card, f.viewerId),
 };
 
 /** AND across categories, OR within one (DS 5.6). `except` leaves one category out, for its chip counts. */
@@ -118,8 +198,9 @@ export type FilteredList = {
 
 export function filterList(cards: ListCard[], filters: Filters): FilteredList {
   const shown = cards.filter((card) => matches(card, filters));
-  const unknownLength =
-    filters.length === null ? 0 : cards.filter((c) => c.title.runtime === undefined && matches(c, filters, "length")).length;
+  const unknownLength = byRuntime(filters.length)
+    ? cards.filter((c) => c.title.runtime === undefined && matches(c, filters, "length")).length
+    : 0;
   return { cards: sortCards(shown, filters.sort), unknownLength };
 }
 
@@ -139,14 +220,87 @@ export function serviceCounts(cards: ListCard[], services: Service[], filters: F
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 }
 
-/** Genres present on the list, most common first, with counts given the other filters. */
+/** Genre families present on the list, most common first, with counts given the other filters. */
 export function genreCounts(cards: ListCard[], filters: Filters): Array<{ name: string; count: number }> {
   const totals = new Map<string, number>();
-  for (const card of cards) for (const g of card.title.genres) totals.set(g, (totals.get(g) ?? 0) + 1);
+  for (const card of cards) for (const g of genreFamilies(card.title.genres)) totals.set(g, (totals.get(g) ?? 0) + 1);
   const others = cards.filter((card) => matches(card, filters, "genres"));
   return [...totals.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([name]) => ({ name, count: others.filter((c) => c.title.genres.includes(name)).length }));
+    .map(([name]) => ({ name, count: others.filter((c) => genreFamilies(c.title.genres).includes(name)).length }));
+}
+
+/**
+ * Everyone who recommended something on the list, other than the viewer,
+ * on the most cards first (ties by name), with how many cards each would
+ * show given the other filters (v1.9.0).
+ */
+export function peopleCounts(cards: ListCard[], filters: Filters): Array<Person & { count: number }> {
+  const people = new Map<string, Person & { total: number }>();
+  for (const card of cards) {
+    for (const { person } of card.goodWords) {
+      if (person.id === filters.viewerId) continue;
+      const known = people.get(person.id);
+      people.set(person.id, { ...person, total: (known?.total ?? 0) + 1 });
+    }
+  }
+  const others = cards.filter((card) => matches(card, filters, "people"));
+  return [...people.values()]
+    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
+    .map(({ id, name }) => ({ id, name, count: others.filter((c) => c.goodWords.some((g) => g.person.id === id)).length }));
+}
+
+/** Whether the viewer has recommended anything on the list, so "Hide ones I've recommended" can do something. */
+export function hasViewerCards(cards: ListCard[], viewerId: string): boolean {
+  return cards.some((card) => viewerVouched(card, viewerId));
+}
+
+// Streaming services (v1.9.0). TMDB lists each plan and reseller as its own
+// provider: "Netflix" and "Netflix Standard with Ads", "HBO Max" and "HBO Max
+// Amazon Channel". To a person choosing what to watch they're one service,
+// so the filter shows one chip per family. Matching is by name.
+const SERVICE_VARIANT = [
+  /\s+(?:standard|basic|premium)?\s*with\s+ads$/i,
+  /\s+(?:amazon|apple\s+tv|roku\s+premium|youtube)\s+channel$/i,
+  /\s+(?:essential|premium(?:\s+plus)?)$/i,
+];
+
+/** A service's family name: "Paramount+ Amazon Channel" is "Paramount+". */
+export function serviceFamilyName(name: string): string {
+  let family = name.trim();
+  for (const variant of SERVICE_VARIANT) {
+    const stripped = family.replace(variant, "").trim();
+    if (stripped) family = stripped;
+  }
+  return family;
+}
+
+/** "Paramount+" and "Paramount Plus" are one family. */
+const familyKey = (name: string) => serviceFamilyName(name).toLowerCase().replace(/\+/g, " plus").replace(/\s+/g, " ").trim();
+
+/**
+ * One service per family, named by the plain service when it's on the list
+ * (else the first variant, in TMDB's order). Each card keeps its own provider
+ * ids and gains its families' ids, so both the services filter and On my
+ * services (whose ids come from Settings) keep matching.
+ */
+export function mergeServiceVariants(cards: ListCard[], services: Service[]): { cards: ListCard[]; services: Service[] } {
+  const families = new Map<string, Service & { plain: boolean }>();
+  for (const service of services) {
+    const key = familyKey(service.name);
+    const known = families.get(key);
+    const name = serviceFamilyName(service.name);
+    const plain = name === service.name;
+    // The first of a family names it, until the plain service turns up.
+    if (!known || (plain && !known.plain)) families.set(key, { id: service.id, name, plain });
+  }
+  const familyOf = new Map(services.map((s) => [s.id, families.get(familyKey(s.name))!.id]));
+  return {
+    cards: cards.map((card) =>
+      card.services ? { ...card, services: unique([...card.services, ...card.services.map((id) => familyOf.get(id) ?? id)]) } : card,
+    ),
+    services: [...families.values()].map(({ id, name }) => ({ id, name })),
+  };
 }
 
 /**
@@ -159,7 +313,7 @@ export function noResultsSubject(
   serviceName: (id: number) => string | undefined,
   words: { movie: string; tv: string; anythingOn: (services: string) => string; a: (noun: string) => string },
 ): string | null {
-  if (filters.genres.length || filters.length !== null || filters.groups.length || filters.mine) return null;
+  if (filters.genres.length || filters.length !== null || filters.groups.length || filters.mine || filters.people.length || filters.hideMine) return null;
   const names = filters.services.map(serviceName).filter((n): n is string => Boolean(n));
   if (names.length !== filters.services.length) return null;
   const services = orList(names);
