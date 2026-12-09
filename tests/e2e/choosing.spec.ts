@@ -141,12 +141,14 @@ test.describe("choosing", () => {
     const page = await signedIn(browser, tess, `/list/${crew}`);
     await expect(cards(page)).toHaveCount(4);
 
-    await page.getByRole("radio", { name: "Movies" }).click();
+    const bar = page.getByRole("group", { name: "Filter the list" });
+    await bar.getByRole("button", { name: "Movies or shows: All" }).click();
+    await page.getByRole("menuitem", { name: "Movies" }).click();
     await expect(page).toHaveURL(/\?type=movie$/);
     await expect(cards(page)).toHaveCount(3);
 
-    const bar = page.getByRole("group", { name: "Filter the list" });
-    await bar.getByRole("button", { name: /^Netflix/ }).click();
+    await bar.getByRole("button", { name: "Streaming services: Services" }).click();
+    await page.getByRole("menuitem", { name: /^Netflix/ }).click();
     await expect(page).toHaveURL(/\?type=movie&services=8$/);
     await expect(bar.getByRole("status")).toHaveText("3 good words");
 

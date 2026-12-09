@@ -10,7 +10,7 @@ import { FriendLinkCard } from "@/components/domain/friend-link-card";
 import { InviteCard } from "@/components/domain/invite-card";
 import { PersonRow } from "@/components/domain/person-row";
 import { Poster } from "@/components/domain/poster";
-import { CaughtUpMarker, ImportRollupLine, RecCardDetail, RecCardGrid, RecCardHome, RecCardRow, VouchedByRow } from "@/components/domain/rec-card";
+import { ImportRollupLine, RecCardDetail, RecCardGrid, RecCardHome, RecCardRow, VouchedByRow } from "@/components/domain/rec-card";
 import { RobotGuessCard } from "@/components/domain/robot-guess-card";
 import { SpoilerCover } from "@/components/domain/spoiler-cover";
 import { TitleGoodWords } from "@/components/domain/title-good-words";
@@ -269,24 +269,6 @@ function RecCards() {
 function HomeParts() {
   return (
     <>
-      <Component id="caught-up" title="Caught-up marker" spec="4.2.14">
-        <SpecimenGrid>
-          <Specimen label="After new cards: the most recent earlier cards follow it">
-            <div className="w-full">
-              <CaughtUpMarker />
-            </div>
-          </Specimen>
-          <Specimen label="Nothing new: at the top, with Put in a good word">
-            <div className="w-full">
-              <CaughtUpMarker>
-                <Button variant="primary" size="lg" icon="add">
-                  {t("vouch.put")}
-                </Button>
-              </CaughtUpMarker>
-            </div>
-          </Specimen>
-        </SpecimenGrid>
-      </Component>
       <Component id="import-rollup" title="Import roll-up line" spec="4.2.15">
         <Specimen label="One line per import, counting only what you can see; links to their person view" wide>
           <div className="w-full max-w-reading">

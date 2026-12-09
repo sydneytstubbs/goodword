@@ -111,7 +111,7 @@ test.describe("Home", () => {
     return page;
   }
 
-  test("one card per title, new first, then caught up, then earlier cards", async ({ browser }) => {
+  test("one card per title, new first, then earlier cards", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/home");
     const main = page.getByRole("main");
 
@@ -135,8 +135,8 @@ test.describe("Home", () => {
     await expect(main.getByRole("link", { name: /Luis added 1 title to their list/ })).toBeVisible();
     await expect(main.getByRole("article", { name: /Moth Season/ })).toHaveCount(0);
 
-    // Then caught up, then the earlier cards, without a tap (PRD v1.6.0).
-    await expect(main.getByRole("heading", { level: 2, name: "You're all caught up" })).toBeVisible();
+    // Then the earlier cards, without a tap and with no caught-up marker (PRD v1.6.3).
+    await expect(main.getByText("You're all caught up")).toHaveCount(0);
     await expect(main.getByRole("article", { name: "Tess vouched for Grandma's Heist" })).toBeVisible();
     // Fewer than 24 earlier cards: no button, and Home says it's ended.
     await expect(main.getByRole("button", { name: "Show earlier good words" })).toHaveCount(0);
@@ -162,12 +162,12 @@ test.describe("Home", () => {
       .toBe(1);
   });
 
-  test("with nothing new, caught up sits at the top with Put in a good word, then earlier cards", async ({ browser }) => {
+  test("with nothing new, the earlier cards lead, with no caught-up marker", async ({ browser }) => {
     await admin().from("profiles").update({ home_viewed_at: new Date(Date.now() + 60_000).toISOString() }).eq("user_id", priya.id);
     const page = await signedIn(browser, priya, "/home");
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 2, name: "You're all caught up" })).toBeVisible();
-    await expect(main.getByRole("button", { name: "Put in a good word" })).toBeVisible();
+    await expect(main.getByText("You're all caught up")).toHaveCount(0);
+    await expect(main.getByRole("button", { name: "Put in a good word" })).toHaveCount(0);
     // Home is never blank when friends have vouched before (PRD F16.3, v1.6.0).
     await expect(main.getByRole("article", { name: /The Night Ferry/ })).toBeVisible();
     await expectNoViolations(page);
@@ -176,7 +176,8 @@ test.describe("Home", () => {
   test("filters narrow the cards and live in the URL", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/home");
     const main = page.getByRole("main");
-    await main.getByRole("radio", { name: "Movies" }).click();
+    await main.getByRole("button", { name: "Movies or shows: All" }).click();
+    await page.getByRole("menuitem", { name: "Movies" }).click();
     await expect(page).toHaveURL(/type=movie/);
     await expect(main.getByRole("article", { name: /Grandma's Heist/ })).toBeVisible();
     await expect(main.getByRole("article", { name: /The Night Ferry/ })).toHaveCount(0);

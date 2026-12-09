@@ -271,7 +271,7 @@ function Browsing() {
   const { cards } = filterList(listCards, filters);
   return (
     <Component id="browsing" title="Browsing and filtering the list" spec="5.6">
-      <Frame label="Live: All / Movies / Shows, service chips with counts, More filters, sort. Active filters stay visible with a count and Clear">
+      <Frame label="Live: a Movies or shows dropdown, a Streaming services dropdown with counts, More filters, sort. Active filters stay visible with a count and Clear">
         <div className="flex flex-col gap-6 px-4 pb-4">
           <FilterBar
             filters={filters}

@@ -15,7 +15,7 @@ export default function HomeLoading() {
               <Skeleton className="size-8 rounded-pill" />
               <Skeleton className="h-4 w-1/3 rounded-control" />
             </div>
-            <Skeleton className="aspect-2/3 w-full max-w-96 rounded-poster" />
+            <Skeleton className="-mx-4 aspect-2/3" />
             <Skeleton className="h-10 w-48 rounded-control" />
             <Skeleton className="h-5 w-1/2 rounded-control" />
             <Skeleton className="h-4 w-5/6 rounded-control" />

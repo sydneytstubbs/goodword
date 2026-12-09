@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FilterBar, type FilterChange } from "@/components/domain/filter-bar";
 import { FriendLinkCard } from "@/components/domain/friend-link-card";
-import { CaughtUpMarker, ImportRollupLine, RecCardHome } from "@/components/domain/rec-card";
+import { ImportRollupLine, RecCardHome } from "@/components/domain/rec-card";
 import type { Group, ListCard, MyGoodWord, Service } from "@/components/domain/types";
 import { VouchButton } from "@/components/domain/vouch-button";
 import type { SwitcherGroup } from "@/components/domain/group-switcher";
@@ -325,11 +325,8 @@ export function HomeScreen({
               <ul className="flex flex-col">{renderItems(interleave(fresh, freshLines), true)}</ul>
             </section>
           )}
-          <div ref={caughtUpRef}>
-            <CaughtUpMarker>
-              {nothingNew && !filtered && putButton}
-            </CaughtUpMarker>
-          </div>
+          {/* No caught-up marker (Sydney, v1.6.3); this still records reaching the end of what's new. */}
+          <div ref={caughtUpRef} aria-hidden="true" className="h-px" />
           {earlierShown.length + earlierLines.length > 0 && (
             <section aria-label={t("home.earlierCards")} className="flex flex-col gap-8">
               <ul className="flex flex-col">

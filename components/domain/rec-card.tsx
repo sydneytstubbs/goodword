@@ -453,9 +453,10 @@ export function RecCardHome({
         )}
         {group && <GroupChip group={group} />}
       </div>
-      <NextLink href={href} aria-label={card.isNew ? `${title.name}. ${t("common.new")}.` : title.name} className="group relative block w-full max-w-96 self-start rounded-poster">
-        <Poster title={title} size="feature" eager={eager} className="transition-shadow duration-fast ease-standard group-hover:shadow-md" />
-        {card.isNew && <LabelBadge className="absolute top-2 start-2" />}
+      {/* The poster runs the full width, edge to edge past the column's padding (DS 4.2.2 home, v3.6.1). */}
+      <NextLink href={href} aria-label={card.isNew ? `${title.name}. ${t("common.new")}.` : title.name} className="relative -mx-4 block">
+        <Poster title={title} size="hero" eager={eager} />
+        {card.isNew && <LabelBadge className="absolute top-3 start-4" />}
       </NextLink>
       <div className="-ms-3 flex flex-wrap items-center gap-2">
         <ButtonLink href={conversationHref} variant="ghost" icon="comment">
@@ -505,21 +506,6 @@ export function RecCardHome({
         </NextLink>
       </div>
     </article>
-  );
-}
-
-/** The caught-up marker (DS 4.2.14): where new ends; the most recent earlier good words follow it. */
-export function CaughtUpMarker({ children }: { children?: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-3 py-8">
-      <div className="flex w-full items-center gap-3">
-        <span aria-hidden="true" className="flex-1 border-t border-subtle" />
-        <Icon name="vouched" size={16} className="text-muted" />
-        <h2 className="text-body-strong text-default">{t("home.caughtUp")}</h2>
-        <span aria-hidden="true" className="flex-1 border-t border-subtle" />
-      </div>
-      {children}
-    </div>
   );
 }
 

@@ -70,7 +70,6 @@ test.describe("step 22", () => {
   test("Home keeps earlier good words on screen, image-first, with no title data", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/home");
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 2, name: "You're all caught up" })).toBeVisible();
     // Nothing is new, and the earlier card shows without a tap.
     const ferry = main.getByRole("article", { name: "Jonah vouched for The Night Ferry" });
     await expect(ferry).toBeVisible();

@@ -17,16 +17,15 @@ import { Icon } from "../icon";
 import { Button } from "../ui/button";
 import { ChipButton, FilterChip } from "../ui/chip";
 import { Menu } from "../ui/menu";
-import { SegmentedControl } from "../ui/segmented-control";
 import { Sheet } from "../ui/sheet";
 import { TextLink } from "../ui/text-link";
 import type { Group, Service } from "./types";
 
-// The list's filter bar (DS 5.6, PRD F5.4): All / Movies / Shows, then the
-// five most common streaming services with counts, then More filters, then
-// sort. Every active filter stays visible on the bar, with the result count
-// and one Clear. Chips are grouped by kind, so OR within a kind and AND
-// across kinds reads naturally.
+// The list's filter bar (DS 5.6, PRD F5.4, v1.6.3): two dropdown filters,
+// All / Movies / Shows and Streaming services, then More filters, then sort.
+// Other active filters (genres, length, your services, groups) show as chips
+// under them, with the result count and one Clear. OR within a kind and AND
+// across kinds.
 
 export type Counted<T> = T & { count: number };
 
@@ -81,10 +80,15 @@ export function FilterBar({
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const bar = barServices(options.services, filters);
-  const top = bar.slice(0, 5).map((s) => s.id);
+  // Every service is in the Services dropdown, so More filters counts none of them.
   const filtered = isFiltered(filters);
-  const more = moreCount(filters, top);
+  const more = moreCount(filters, bar.map((s) => s.id));
   const groupName = new Map((options.groups ?? []).map((g) => [g.id, g.name]));
+  const chips = filters.genres.length > 0 || filters.length !== null || filters.mine || filters.groups.length > 0;
+  const typeLabel = t(filters.type === "movie" ? "filters.movies" : filters.type === "tv" ? "filters.shows" : "filters.all");
+  const picked = bar.filter((s) => filters.services.includes(s.id));
+  const servicesLabel =
+    picked.length === 0 ? t("filters.servicesShort") : picked.length === 1 ? picked[0].name : t("filters.servicesCount", { count: picked.length });
 
   return (
     <div
@@ -95,56 +99,31 @@ export function FilterBar({
         stuck ? "border-subtle" : "border-transparent",
       )}
     >
-      <div className="flex items-center gap-3">
-        <SegmentedControl<TypeFilter>
+      <div className="flex flex-wrap items-center gap-2">
+        <DropdownFilter
           label={t("filters.typeLabel")}
-          value={filters.type}
-          segments={[
-            { value: "all", label: t("filters.all") },
-            { value: "movie", label: t("filters.movies") },
-            { value: "tv", label: t("filters.shows") },
-          ]}
-          onValueChange={(type) => onChange({ ...filters, type }, "push")}
-          className="min-w-0 flex-1 md:w-96 md:flex-none"
+          value={typeLabel}
+          active={filters.type !== "all"}
+          items={(["all", "movie", "tv"] as TypeFilter[]).map((type) => ({
+            label: t(type === "movie" ? "filters.movies" : type === "tv" ? "filters.shows" : "filters.all"),
+            selected: filters.type === type,
+            onSelect: () => onChange({ ...filters, type }, "push"),
+          }))}
         />
-        {sortable && <SortMenu sort={filters.sort} onSort={(sort) => onChange({ ...filters, sort }, "replace")} />}
-      </div>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 scrollbar-none">
-        {bar.map((service) => (
-          <FilterChip
-            key={service.id}
-            label={service.name}
-            count={service.count}
-            selected={filters.services.includes(service.id)}
-            onClick={() => onChange({ ...filters, services: toggle(filters.services, service.id) }, "replace")}
-          />
-        ))}
-        {filters.genres.map((genre) => (
-          <FilterChip
-            key={genre}
-            label={genre}
-            selected
-            onClick={() => onChange({ ...filters, genres: toggle(filters.genres, genre) }, "replace")}
-          />
-        ))}
-        {filters.length && (
-          <FilterChip
-            label={t(filters.length === 30 ? "filters.length30" : "filters.length120")}
-            selected
-            onClick={() => onChange({ ...filters, length: null }, "replace")}
-          />
-        )}
-        {filters.mine && (
-          <FilterChip label={t("filters.onMyServices")} selected onClick={() => onChange({ ...filters, mine: false }, "replace")} />
-        )}
-        {filters.groups.map((id) => (
-          <FilterChip
-            key={id}
-            label={groupName.get(id) ?? ""}
-            selected
-            onClick={() => onChange({ ...filters, groups: toggle(filters.groups, id) }, "replace")}
-          />
-        ))}
+        <DropdownFilter
+          label={t("filters.services")}
+          value={servicesLabel}
+          active={picked.length > 0}
+          items={
+            bar.length === 0
+              ? [{ label: t("filters.noServices"), selected: false, onSelect: () => {} }]
+              : bar.map((service) => ({
+                  label: t("filters.serviceItem", { name: service.name, count: service.count }),
+                  selected: filters.services.includes(service.id),
+                  onSelect: () => onChange({ ...filters, services: toggle(filters.services, service.id) }, "replace"),
+                }))
+          }
+        />
         <ChipButton
           label={t("filters.more")}
           count={more}
@@ -152,7 +131,38 @@ export function FilterBar({
           aria-expanded={moreOpen}
           onClick={() => setMoreOpen(true)}
         />
+        {sortable && <SortMenu sort={filters.sort} onSort={(sort) => onChange({ ...filters, sort }, "replace")} />}
       </div>
+      {chips && (
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 scrollbar-none">
+          {filters.genres.map((genre) => (
+            <FilterChip
+              key={genre}
+              label={genre}
+              selected
+              onClick={() => onChange({ ...filters, genres: toggle(filters.genres, genre) }, "replace")}
+            />
+          ))}
+          {filters.length && (
+            <FilterChip
+              label={t(filters.length === 30 ? "filters.length30" : "filters.length120")}
+              selected
+              onClick={() => onChange({ ...filters, length: null }, "replace")}
+            />
+          )}
+          {filters.mine && (
+            <FilterChip label={t("filters.onMyServices")} selected onClick={() => onChange({ ...filters, mine: false }, "replace")} />
+          )}
+          {filters.groups.map((id) => (
+            <FilterChip
+              key={id}
+              label={groupName.get(id) ?? ""}
+              selected
+              onClick={() => onChange({ ...filters, groups: toggle(filters.groups, id) }, "replace")}
+            />
+          ))}
+        </div>
+      )}
       <div className={cn("flex min-h-6 items-center gap-3", !filtered && "sr-only")}>
         <p role="status" className="text-label font-medium text-default tabular-nums">
           {filtered ? t("list.goodWords", { count: resultCount }) : ""}
@@ -187,6 +197,45 @@ export function FilterBar({
         <MoreFilters filters={filters} options={options} onChange={onChange} />
       </Sheet>
     </div>
+  );
+}
+
+/** A dropdown filter on the bar: a pill naming what's picked ("All", "Netflix", "2 services"); its menu checks what's on. */
+function DropdownFilter({
+  label,
+  value,
+  active,
+  items,
+}: {
+  /** What it filters, for its accessible name: "Movies or shows: All". */
+  label: string;
+  value: string;
+  active: boolean;
+  items: Array<{ label: string; selected: boolean; onSelect: () => void }>;
+}) {
+  return (
+    <Menu
+      label={label}
+      align="start"
+      items={items.map((item) => ({ label: item.label, ...(item.selected ? { icon: "vouched" as const } : {}), onSelect: item.onSelect }))}
+      trigger={(props) => (
+        <button
+          type="button"
+          {...props}
+          aria-label={`${label}: ${value}`}
+          className={cn(
+            "relative inline-flex h-8 min-w-0 shrink items-center gap-1 rounded-pill px-3 text-label font-medium transition duration-fast ease-standard",
+            "before:absolute before:inset-x-0 before:-inset-y-1.5 motion-ok:active:scale-98 fc-edge",
+            active
+              ? "bg-inverse text-inverse fc-selected"
+              : "border border-subtle bg-surface-raised text-default hover:bg-surface-hover active:bg-surface-pressed",
+          )}
+        >
+          <span className="truncate">{value}</span>
+          <Icon name="switcher" size={16} className={cn("shrink-0", active ? "text-inverse" : "text-muted")} />
+        </button>
+      )}
+    />
   );
 }
 

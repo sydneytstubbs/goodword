@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.6.2 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-09
+**Version** 1.6.3 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-09
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -65,7 +65,7 @@ These are the product's non-negotiables. They're expanded in DS 1.1.
 3. **Ten seconds to a good word.** Logging is the core habit and must be nearly effortless.
 4. **A library, not a mailbox.** You stock your own list and choose who sees each good word: your friends, any of your groups, or only you. You don't send recommendations to individuals (for now).
 5. **Useful alone, better together.** Your own list is valuable even before friends join.
-6. **It ends.** Home is newest first and finite: new good words, then "You're all caught up". No ranking, no endless scrolling (F16.3).
+6. **It ends.** Home is newest first and finite: new good words, then the earlier ones, ending with "That's everything from your friends". No ranking, no endless scrolling (F16.3).
 
 ### 1.4 What Good Word is not
 - Not a public social network. No followers, public profiles, or discovery of strangers. Friends are mutual, and nobody sees a count of them.
@@ -143,7 +143,7 @@ The same person moves between these roles. Design for all four in every flow.
 | Lists | Home, group list, My list | P0 |
 | Friends | Mutual friends: friend link, requests from your groups, Friends screen, remove a friend (F16.1) | P0 |
 | Good words | Audience: friends, any of your groups, or only you (F16.2) | P0 |
-| Home | Every good word you can see, one card per title, newest first, caught-up marker, import roll-ups (F16.3) | P0 |
+| Home | Every good word you can see, one card per title, newest first, import roll-ups (F16.3) | P0 |
 | Titles | One title page for everyone, showing what each viewer may see (F16.4, F16.6) | P0 |
 | Conversations | Conversations under a good word (F16.5) | P0 |
 | Lists | Filters (type, streaming service, genre, length) and sort | P0 |
@@ -259,7 +259,7 @@ Each journey is the end-to-end story the MVP must support. Detailed requirements
 ### J8. Adding a friend and opening Home
 1. Priya opens My list › Friends and taps **Share** on her friend link, sending it to Jonah.
 2. Jonah opens it on his iPhone: "Priya wants to be friends on Good Word." He taps **Add Priya as a friend** and signs in.
-3. He lands on Home. Priya's good words for The Night Ferry and Low Tide Club are there, one card each, with her notes first. Below them: "You're all caught up."
+3. He lands on Home. Priya's good words for The Night Ferry and Low Tide Club are there, one card each, with her notes first.
 4. He taps **Vouch too** on Low Tide Club, and the confirm sheet opens with the title chosen and Friends on.
 
 **Success:** under 90 seconds from tapping the link to seeing Priya's good words on Home.
@@ -478,8 +478,8 @@ Group lists and My list share one layout: a grid of rec cards (DS 4.2.2) with th
 
 #### F5.4 Sorting and filtering
 - **Sort:** Newest (default, by the most recent good word on that card) and Most vouched (by number of people, ties broken by newest).
-- **Type:** segmented control All / Movies / Shows.
-- **Streaming services:** up to five chips for the services most common on the current list in the user's region, with counts, then "More filters". A service counts when the title is included with a subscription, free, or free with ads (TMDB's `flatrate`, `free`, and `ads`); rent and buy don't. Counts show how many cards each chip would leave, given the other filters. A title whose providers haven't been fetched yet matches no service.
+- **Type:** a dropdown filter at the top of the bar: All, Movies, or Shows (v1.6.3).
+- **Streaming services:** a second dropdown filter beside Type, listing the services on the current list in the user's region, most common first, with counts; pick any number (v1.6.3). Then "More filters". A service counts when the title is included with a subscription, free, or free with ads (TMDB's `flatrate`, `free`, and `ads`); rent and buy don't. Counts show how many cards each chip would leave, given the other filters. A title whose providers haven't been fetched yet matches no service.
 - **More filters sheet:** services (all), genres (TMDB genres present on the list), length (Any, Under 30 minutes, Under 2 hours), and, if P1 is built, "On my services".
 - **Length** uses movie runtime, or typical episode runtime for shows. Titles with unknown runtime are excluded when a length filter is on, and the empty state says so.
 - **Filter logic:** AND across categories, OR within a category (DS 5.6). Active filters are always visible with a result count and a single Clear.
@@ -805,12 +805,12 @@ Home answers one question the moment the app opens: what are my friends watching
 - **One card per title.** If Jonah and Tess both vouch for The Night Ferry, that's one card with both names. You're named on it too when you've vouched.
 - **Newest first.** A newly visible good word moves its title to the top. Comments never reorder anything; they show as an unseen dot on the card.
 - **No ranking.** Nothing is sorted by engagement, and Home has no sort control. No suggested titles or suggested people, ever.
-- **It keeps what's been said.** Home is a lasting collection of your friends' good words, not just what's new. Cards new since your last visit come first, then a "You're all caught up" marker, then the 24 most recent earlier cards, always shown, so Home is never blank just because nobody vouched this week. More earlier cards load 24 at a time on a tap ("Show earlier good words"), never automatically, so there's still no endless scrolling (v1.6.0).
+- **It keeps what's been said.** Home is a lasting collection of your friends' good words, not just what's new. Cards new since your last visit come first, then the 24 most recent earlier cards (no caught-up marker between them, v1.6.3), always shown, so Home is never blank just because nobody vouched this week. More earlier cards load 24 at a time on a tap ("Show earlier good words"), never automatically, so there's still no endless scrolling (v1.6.0).
 - **Empty only when nobody has vouched.** Home is empty only when nobody you can see has ever put in a good word.
 - **Last visit** is stored per person and updates the way F5.5 does: when you leave Home, or after 10 seconds on it.
 - **Imports stay quiet.** Good words with source `import` don't make or move cards on their own. Friends see one line per import instead: "Luis added 40 titles to their list", counting only the good words that viewer can see, linking to Luis's person view (F8). If another person vouches for one of those titles, the card appears as usual and lists Luis too.
 - **Group chip.** A card shows the group's chip only when its good words reached you through a group and not through friendship.
-- **Filters.** The filter bar's type, services, genres, and length filters (F5.4) work on Home as on a list, and their state lives in the URL. The caught-up marker stays between new and older cards.
+- **Filters.** The filter bar's type, services, genres, and length filters (F5.4) work on Home as on a list, and their state lives in the URL.
 - **Live updates.** The "N new good words" pill (F5.6) works on Home for good words you can see.
 
 **The card** (DS 4.2.2, `home` variant) is image-first, laid out like a photo in a friends' app: who, the poster, the actions, then the words (v1.6.0, replacing "leads with the friend's words"):
@@ -828,7 +828,7 @@ Home answers one question the moment the app opens: what are my friends watching
 |---|---|
 | Empty, no friends and no groups | Your friend link and "Start your own list" with **Put in a good word** |
 | Friends or groups, nothing from anyone yet | "Nothing from your friends yet." with your friend link |
-| Nothing new | The caught-up marker with **Put in a good word**, then the most recent earlier cards and "Show earlier good words" |
+| Nothing new | The most recent earlier cards, then "Show earlier good words" |
 | No results | "Nobody's vouched for a Netflix movie yet." + Clear filters |
 | Loading | 4 skeleton cards |
 | Error | Error state + Retry |
@@ -838,8 +838,8 @@ Home answers one question the moment the app opens: what are my friends watching
 - Given Jonah and Tess both shared The Night Ferry with friends, when their friend Priya opens Home, then she sees one card naming both, with Tess's note if hers is newer.
 - Given a new comment on an older title, then its card doesn't move, and it shows an unseen dot.
 - Given Luis imports 40 titles shared with friends, then his friends' Home shows one line, "Luis added 40 titles to their list", and no card for each.
-- Given 3 cards are new since Priya's last visit, then they come first, then "You're all caught up", then up to 24 earlier cards; more appear only when she taps "Show earlier good words".
-- Given nothing is new since Priya's last visit and her friends have vouched before, then Home shows "You're all caught up" and her friends' earlier good words, never an empty screen.
+- Given 3 cards are new since Priya's last visit, then they come first, then up to 24 earlier cards; more appear only when she taps "Show earlier good words".
+- Given nothing is new since Priya's last visit and her friends have vouched before, then Home shows her friends' earlier good words, never an empty screen.
 - Given Jonah shared a good word only with College crew, when Priya (his friend, not in College crew) opens Home, then it isn't there; and for Tess (in College crew, not his friend) it's there with the College crew chip.
 
 #### F16.4 Title page (`/title/[type]/[tmdbId]`)
@@ -1259,6 +1259,7 @@ Decide before the slice that needs them.
 
 ## 16. Changelog
 
+- **v1.6.3 (2026-12-09):** Home and the filter bar, from Sydney's screenshots the same day. Home drops the caught-up marker and its **Put in a good word** button: new cards run straight into earlier ones (F16.3; `home_caught_up` is still recorded when you reach the end of what's new). Home's poster runs the full width of the column, edge to edge on phones. The filter bar's service chips and All / Movies / Shows control become two dropdown filters at the top, Type and Streaming services (F5.4).
 - **v1.6.2 (2026-12-09):** Step 23, from Sydney's "Good Word: UI update handoff" (2026-12-09), title page only (F16.4). Her calls: conversations keep today's model (one under each good word, F16.5), so the handoff's chosen-participant conversations and "Start a conversation" aren't built; the count is of people you know, never a global one (F16.6 rule 4); the layouts come across but cobalt and the glossary stay ("good word", not "recommendation"). New order: the poster at the full width of the screen at every size (Sydney's follow-up the same day), with a floating Back and no app header below 1024px, title, the count, a full-width vouch button, the overview to 3 lines with More and Less, From your friends (good words with a Comment link, then one row per conversation with comments), group conversations (flag on), then Where to watch and Details, whose row shows the meta line. Cast and crew stays out (open question 19). Home, My list, and the conversation screen from the same handoff follow as later steps.
 - **v1.6.1 (2026-12-09):** Sydney accepted steps 15 to 22; they're Done in CLAUDE.md. Step 21's copy pass (v1.5.1) is merged with step 22.
 - **v1.6.0 (2026-11-06):** Step 22, from Sydney's "Feed, Movie Details & Shelf: UX Updates" (2026-11-06): image-first, social-first, with progressive disclosure. **Home** (F16.3): the card leads with the poster, with who above it and Comment and Vouch too right under it, then the title's name, the note shown as the first comment, the latest comment, and "Add a comment…"; type, year, and Where to watch leave the card. Home keeps what's been said: the 24 most recent earlier cards always show under "You're all caught up", and "Show earlier good words" still adds 24 at a time, so Home ends (no endless scrolling). **Title page** (F16.4): poster, title, a short preview with View more, then the good words with their conversations open, then group conversations (flag on only), then Where to watch and Details in collapsed sections; genres move into Details. **Add** (DS 5.4): bigger posters in results with only the year, and a poster-first confirm step. **Groups** (F16.7): behind `NEXT_PUBLIC_GROUPS_ENABLED`, off by default; every group entry point is hidden and group routes are 404s, with nothing deleted and visibility unchanged. Open questions 17 to 19 added. The word "shelf" in the source spec is read as "list" (v1.4.0).
