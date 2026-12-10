@@ -48,8 +48,8 @@ export function MyLists({ view, list }: { view: ListView; list: List }) {
             <span className="text-display-m text-default">{name("recs")}</span>
           )}
         </h1>
-        {/* What My Recs is, in your words (PRD F5.3, v1.10.0). */}
-        {view === "recs" && <p className="text-body text-muted">{t("you.recsSubhead")}</p>}
+        {/* What each list is, in your words (PRD F5.3 v1.10.0, F17 v1.11.0). */}
+        <p className="text-body text-muted">{t(view === "recs" ? "you.recsSubhead" : "you.wantToWatchSubhead")}</p>
       </div>
       {view === "recs" ? (
         <ListCards

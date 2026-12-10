@@ -551,6 +551,7 @@
   "you": {
     "title": "My Recs",
     "recsSubhead": "Movies and shows I'd tell my friends to watch.",
+    "wantToWatchSubhead": "Movies and shows I've saved for later.",
     "emptyTitle": "No recs yet",
     "emptyBody": "What's something you'd tell a friend to watch?",
     "groupsHeading": "Your groups",
