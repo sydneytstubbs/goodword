@@ -79,7 +79,7 @@ function VouchButtons() {
       setVouched(true);
       showToast({ message: "In your Recs. Priya, Jonah, and 4 others will see it.", action: { label: "Undo", onAction: () => setVouched(false) } });
     },
-    onEditNote: () => showToast({ message: "Edit note opens the confirm sheet (step 4)." }),
+    onEditNote: () => showToast({ message: "Edit note opens the title's Add page." }),
     onChangeGroups: () => showToast({ message: "Change groups opens the group picker (step 4)." }),
     onTakeBack: () => {
       setVouched(false);
@@ -142,7 +142,7 @@ function WantToWatchToggles() {
 function RecCards() {
   const { showToast } = useToast();
   const handlers = {
-    onPut: () => showToast({ message: "The confirm sheet arrives in step 4." }),
+    onPut: () => showToast({ message: "Recommend this opens the title's Add page." }),
     onEditNote: () => {},
     onChangeGroups: () => {},
     onTakeBack: () => {},

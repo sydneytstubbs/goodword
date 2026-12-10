@@ -765,7 +765,7 @@
     "weekend": {
       "subject": "What did you watch this weekend?",
       "body": "If something was good, your groups would like to know.",
-      "button": "Put in a good word",
+      "button": "Add a movie or show I recommend",
       "why": "You're getting this because you haven't put in a good word in a couple of weeks. It comes at most every two weeks.",
       "unsubscribe": "Unsubscribe from weekend prompts"
     }
@@ -789,7 +789,7 @@
     "shortcutsIntro": "On a computer with a keyboard. They never fire while you're typing.",
     "shortcuts": {
       "search": "Search",
-      "add": "Put in a good word",
+      "add": "Add a movie or show I recommend",
       "groups": "Go to your groups",
       "myRecs": "Go to My Recs",
       "activity": "Go to Activity",

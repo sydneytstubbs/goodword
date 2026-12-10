@@ -233,7 +233,7 @@ describe("weekend prompt", () => {
   it("asks one question, with one button that opens Add from the email", () => {
     const email = weekendPromptEmail({ origin: ORIGIN, unsubscribe: `${ORIGIN}/unsubscribe?token=x` });
     expect(email.subject).toBe("What did you watch this weekend?");
-    expect(email.html).toContain("Put in a good word");
+    expect(email.html).toContain("Add a movie or show I recommend");
     expect(email.html).toContain(`${ORIGIN}/list?add=1&amp;ref=nudge_email`);
     expect(email.text).toContain(`${ORIGIN}/list?add=1&ref=nudge_email`);
     expect(email.html).toContain(`${ORIGIN}/unsubscribe?token=x`);

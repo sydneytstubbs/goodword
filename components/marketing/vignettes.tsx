@@ -77,7 +77,7 @@ export function HeroHomeScreen() {
   );
 }
 
-/** How it works 01 (spec 6.4): the confirm sheet (DS 5.4). */
+/** How it works 01 (spec 6.4): adding a title, with its note and who sees it (DS 5.4). */
 export function ConfirmSheetVignette() {
   return (
     <div className="rounded-sheet border border-subtle bg-surface-raised p-5 shadow-lg md:p-6">
