@@ -5,7 +5,7 @@ import { getTitle } from "@/lib/titles/cache";
 import { generateTitleFacts } from "./queue";
 
 // The one-time backfill for titles already on a list (PRD F16.12, open
-// question 22): fetch the cast for titles saved before step 28, then run
+// question 22): fetch the cast for titles saved before step 29, then run
 // facts for any title without them. A few titles a click, one at a time,
 // so it stays inside a request's time and Wikimedia's etiquette. Safe to
 // run again: titles already done are skipped.

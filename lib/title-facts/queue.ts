@@ -24,7 +24,7 @@ export async function generateTitleFacts(rowId: string, options: { force?: boole
   } else {
     const { data: claimed, error } = await admin.rpc("claim_title_facts", { p_title: rowId });
     if (error) {
-      // 42883 / PGRST202: the function doesn't exist yet, before step 28's migration.
+      // 42883 / PGRST202: the function doesn't exist yet, before step 29's migration.
       if (error.code !== "42883" && error.code !== "PGRST202") console.error("title facts: claim failed", error.code);
       return false;
     }

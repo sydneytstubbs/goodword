@@ -2,6 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import { IMPORT_MODEL } from "@/lib/import/ai";
 import type { Section } from "@/lib/wikipedia/sections";
 
 // Picking Why it matters and Behind the scenes from a title's Wikipedia
@@ -10,7 +11,7 @@ import type { Section } from "@/lib/wikipedia/sections";
 // recommends anything (principle 1, 4.3), and every fact is checked against
 // the article afterwards (verify.ts), so a made-up fact never shows.
 
-export const FACTS_MODEL = "claude-haiku-4-5";
+export const FACTS_MODEL = IMPORT_MODEL;
 
 export type FactsInput = { title: string; year: number | null; type: "movie" | "tv"; sections: Section[] };
 export type FactsReply = {
@@ -69,10 +70,12 @@ export const pickFacts: PickFacts = async (input) => {
   try {
     response = await client.messages.parse({
       model: FACTS_MODEL,
-      max_tokens: 2000,
+      // Six short facts, and room for the model's thinking.
+      max_tokens: 8000,
       system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: userMessage(input) }],
-      output_config: { format: zodOutputFormat(Reply) },
+      // Choosing what's interesting and checking it's in the article takes some care: medium effort.
+      output_config: { format: zodOutputFormat(Reply), effort: "medium" },
     });
   } catch (error) {
     if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) throw new FactsError("auth");

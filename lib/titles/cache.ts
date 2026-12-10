@@ -9,13 +9,13 @@ import { queueTitleFacts } from "@/lib/title-facts/queue";
 // The title cache (PRD 8, 9.1). A title is saved the first time anyone views
 // it, and refreshed from TMDB when it's older than 7 days. If TMDB is down,
 // the cached copy is used however old it is, so the app keeps working. A row
-// saved before step 28 has no cast yet, so it counts as stale once (F16.12).
+// saved before step 29 has no cast yet, so it counts as stale once (F16.12).
 
 export const TITLE_TTL_MS = 7 * 24 * 60 * 60_000;
 
 const COLUMNS =
   'id, tmdb_id, media_type, title, original_title, year, poster_path, genres, runtime_minutes, seasons, overview, accent, "cast", wikidata_id, fetched_at';
-/** For a database that hasn't run step 28's migration yet: the same, without its columns. */
+/** For a database that hasn't run step 29's migration yet: the same, without its columns. */
 const COLUMNS_BEFORE_28 =
   "id, tmdb_id, media_type, title, original_title, year, poster_path, genres, runtime_minutes, seasons, overview, accent, fetched_at";
 
@@ -24,7 +24,7 @@ export type CachedTitle = Title & {
   originalTitle?: string;
   /** The `titles` row id, once saved. */
   rowId?: string;
-  /** Top billed cast (F16.12). Undefined until step 28's migration has run or the title has refreshed. */
+  /** Top billed cast (F16.12). Undefined until step 29's migration has run or the title has refreshed. */
   cast?: CastMember[];
 };
 
@@ -55,7 +55,7 @@ export const getTitle = cache(async (type: TitleType, tmdbId: number): Promise<C
   const read = (columns: string) =>
     admin.from("titles").select(columns).eq("media_type", type).eq("tmdb_id", tmdbId).maybeSingle<Row>();
   let { data: cached, error: readError } = await read(COLUMNS);
-  // 42703: undefined column, before step 28's migration has run.
+  // 42703: undefined column, before step 29's migration has run.
   const migrated = readError?.code !== "42703";
   if (!migrated) ({ data: cached, error: readError } = await read(COLUMNS_BEFORE_28));
   if (readError) console.error("titles: cache read failed", readError.code);

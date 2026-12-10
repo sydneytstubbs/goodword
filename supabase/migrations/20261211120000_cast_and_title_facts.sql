@@ -1,4 +1,4 @@
--- Step 28 (PRD v1.11.0, F16.12): cast and context on the title page.
+-- Step 29 (PRD v1.12.0, F16.12): cast and context on the title page.
 -- `titles` gains the cast and two outside ids from the same TMDB details call,
 -- and `title_facts` holds Why it matters and Behind the scenes, one row per
 -- title, shared by everyone. Both are read by anyone signed in and written

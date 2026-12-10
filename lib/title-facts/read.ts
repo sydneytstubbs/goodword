@@ -9,7 +9,7 @@ import { factsFromRow, type ShownFacts } from "./verify";
 // by everyone and readable by anyone signed in (section 8); the server reads
 // them with the service role like the rest of the title cache. A title with
 // no row yet, or a failed run more than a day old, is queued here, which also
-// covers titles saved before step 28.
+// covers titles saved before step 29.
 
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -24,7 +24,7 @@ export const getTitleFacts = cache(async (rowId: string | undefined): Promise<Sh
     .eq("title_id", rowId)
     .maybeSingle<Row>();
   if (error) {
-    // 42P01: no such table, before step 28's migration. Show nothing.
+    // 42P01: no such table, before step 29's migration. Show nothing.
     if (error.code !== "42P01" && error.code !== "PGRST205") console.error("title facts: read failed", error.code);
     return null;
   }
