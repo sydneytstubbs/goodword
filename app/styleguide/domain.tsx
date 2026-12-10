@@ -22,13 +22,17 @@ import { VouchButton } from "@/components/domain/vouch-button";
 import { ShareTitleButton } from "@/components/domain/share-title-button";
 import { WantToWatchToggle } from "@/components/domain/want-to-watch-toggle";
 import { WhereToWatchList, WhereToWatchSkeleton } from "@/components/domain/where-to-watch";
+import { CastRow } from "@/components/domain/cast-row";
+import { TitleFactList } from "@/components/domain/title-facts";
 import { Wordmark } from "@/components/domain/wordmark";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { t } from "@/lib/messages";
 import {
   NOW,
+  cast,
   comments as initialComments,
+  facts,
   fakeSearch,
   goodWords,
   groups,
@@ -173,7 +177,7 @@ function RecCards() {
           <RecCardRow title={titles.moth} goodWords={[]} href="#rec-card" viewerId={viewer.id} trailing={<VouchButton vouched={false} titleName={titles.moth.name} {...handlers} />} />
         </div>
       </Specimen>
-      <Specimen label="detail, the title page: Back on the poster, how many people you know recommend it, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch and Details, collapsed" wide>
+      <Specimen label="detail, the title page: Back on the poster, how many people you know recommend it, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch, Cast, Why it matters, Behind the scenes, and Details, collapsed" wide>
         <Frame>
           {/* No padding: the hero poster runs to the frame's edges, as on the page. */}
           <div className="pb-5 md:pb-8">
@@ -181,6 +185,8 @@ function RecCards() {
               title={titles.nightFerry}
               headingLevel={4}
               whereToWatch={<WhereToWatchList providers={providers} headingLevel={5} />}
+              cast={cast}
+              facts={facts}
               knownCount={2}
               back={<TitleBack href="#rec-card" />}
               vouchButton={<VouchButton vouched block withFriends {...handlers} />}
@@ -228,6 +234,16 @@ function RecCards() {
           </div>
         </Frame>
       </Specimen>
+      <SpecimenGrid>
+        <Specimen label="Cast, open: headshots in billing order, sideways scroll; initials when there's no photo (PRD F16.12)">
+          <div className="w-full overflow-hidden px-4">
+            <CastRow cast={cast} />
+          </div>
+        </Specimen>
+        <Specimen label="Why it matters, open: facts retold from Wikipedia, then the credit">
+          <TitleFactList facts={facts.matters} wikipediaUrl={facts.wikipediaUrl} />
+        </Specimen>
+      </SpecimenGrid>
       <SpecimenGrid>
         <Specimen label="Where to watch: nothing in your region">
           <WhereToWatchList providers={{ stream: [], rent: [], buy: [], link: null }} headingLevel={4} />
