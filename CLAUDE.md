@@ -57,6 +57,7 @@ Work through these steps in order. Update this table when a step is reviewed and
 | 25 | My Recs, Want to watch, filters, profile photos | PRD 12, slice 25; F1, F5.3, F5.4, F17 | In review (needs migration `20261209120000_want_to_watch_and_avatars.sql`) |
 | 26 | Home, option C, and filters people use | PRD 12, slice 26; F5.4, F16.3, F17 | Shipped 2026-12-09 at Sydney's request, without the usual phone review |
 | 27 | CTAs, Add as a page, breadcrumbs, settings, cover photos, share image | PRD 12, slice 27; F1, F4, F5.4, F11, F16.3 | Shipped 2026-12-10 at Sydney's request (needs migration `20261210120000_cover_photos.sql`) |
+| 28 | Remove from lists, tour, good word mark, share fix, Add recs fix, friends sheet, title page good words | PRD 12, slice 28; F1, F4, F10, F15.2, F16.1, F16.3, F16.4, F17 | Shipped 2026-12-10 at Sydney's request, without the usual phone review (no new migrations) |
 
 Before starting a step, check PRD Section 15 for open questions that step depends on, and ask about any that are still open.
 
