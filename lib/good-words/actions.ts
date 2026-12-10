@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import type { GoodWordSource, MyGoodWord, TitleType } from "@/components/domain/types";
 import { recordEvent } from "@/lib/events/server";
 import { createClient } from "@/lib/supabase/server";
-import { titleRowId } from "./queries";
+import { titleRowId, toMine } from "./queries";
 
 // Good word writes (PRD F4). Each calls a database function that checks
 // membership and limits (supabase/migrations/…_good_words.sql), then refreshes
@@ -115,6 +115,32 @@ export async function takeBackGoodWord(ref: TitleRef): Promise<WriteResult> {
   await recordEvent("good_word_taken_back", { undone: false });
   refresh();
   return { ok: true };
+}
+
+/**
+ * Before taking a good word back from a list that doesn't hold its details
+ * (My Recs' poster grid, PRD F4 v1.11.0): your good word as it is, for Undo,
+ * and how many comments are under it, since its conversation goes with it.
+ * `comments` is null when it can't tell; `mine` is null when there's none.
+ */
+export async function takeBackPreview(ref: TitleRef): Promise<{ mine: MyGoodWord | null; comments: number | null }> {
+  const unknown = { mine: null, comments: null };
+  const titleId = await resolve(ref);
+  if (!titleId || titleId === "failed") return unknown;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return unknown;
+  const { data: word, error } = await supabase
+    .from("good_words")
+    .select("id, note, source, created_at, friends_shared_at, good_word_groups(group_id, shared_at)")
+    .eq("user_id", auth.user.id)
+    .eq("title_id", titleId)
+    .maybeSingle<Parameters<typeof toMine>[0] & { id: string }>();
+  if (error) return unknown;
+  if (!word) return { mine: null, comments: 0 };
+  const { data: state, error: stateError } = await supabase.rpc("word_conversation_state", { p_good_word: word.id });
+  const count = (state as Array<{ comment_count: number }> | null)?.[0]?.comment_count ?? 0;
+  return { mine: toMine(word), comments: stateError ? null : count };
 }
 
 /**

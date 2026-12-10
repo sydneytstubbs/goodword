@@ -245,7 +245,7 @@ type GoodWordRow = {
   good_word_groups: Array<{ group_id: string; shared_at: string }>;
 };
 
-function toMine(row: Omit<GoodWordRow, "user_id">): MyGoodWord {
+export function toMine(row: Omit<GoodWordRow, "user_id">): MyGoodWord {
   return {
     note: row.note ?? "",
     source: row.source,

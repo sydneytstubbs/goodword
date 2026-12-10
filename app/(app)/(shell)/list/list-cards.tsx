@@ -3,11 +3,13 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FilterBar, type FilterChange } from "@/components/domain/filter-bar";
+import { PosterMenu } from "@/components/domain/poster-menu";
 import { RecCardGrid } from "@/components/domain/rec-card";
 import type { Group, Service, ListCard } from "@/components/domain/types";
 import { groupsEnabled } from "@/lib/flags";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
+import { IconButton } from "@/components/ui/icon-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Milestone } from "@/components/ui/milestone";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
@@ -124,9 +126,9 @@ export function ListCards({
 }) {
   const posters = layout === "posters";
   const wantToWatch = scope.kind === "wantToWatch";
-  const { overlays, viewer, groups, myServices } = useGoodWords();
-  const { has } = useWantToWatch();
-  const { addLink } = useAdd();
+  const { overlays, viewer, groups, myServices, friends, takeBack } = useGoodWords();
+  const { has, set: setWantToWatch } = useWantToWatch();
+  const { addLink, editGoodWord } = useAdd();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const filters = useMemo(() => ({ ...parseFilters(searchParams), myServices, viewerId: viewer.id }), [searchParams, myServices, viewer.id]);
@@ -203,19 +205,40 @@ export function ListCards({
                 eager={i < 4}
                 lists={scope.kind === "mine" ? sharedLists(card, groupOf) : undefined}
                 friends={scope.kind === "mine" && card.friends}
+                // Your good word's options, and Remove from My Recs (PRD F5.3, v1.11.0).
+                overlay={
+                  scope.kind === "mine" && (
+                    <PosterMenu
+                      titleName={card.title.name}
+                      items={[
+                        { label: t("vouch.editNote"), icon: "edit", onSelect: () => editGoodWord(card.title, "note") },
+                        {
+                          label: friends !== null ? t("vouch.changeAudience") : t("vouch.changeGroups"),
+                          icon: "group",
+                          onSelect: () => editGoodWord(card.title, "audience"),
+                        },
+                        { label: t("vouch.removeFromRecs"), icon: "remove", onSelect: () => takeBack(card.title), destructive: true },
+                      ]}
+                    />
+                  )
+                }
               />
-              {/* Watched it? Make it a good word; putting it in takes it off (F17). */}
               {wantToWatch && (
-                <ButtonLink
-                  {...addLink({ title: card.title, entryPoint: "want_to_watch" })}
-                  variant="ghost"
-                  size="sm"
-                  icon="add"
-                  className="mt-1 -ms-1"
-                >
-                  {t("vouch.recommend")}
-                  <span className="sr-only">, {card.title.name}</span>
-                </ButtonLink>
+                <div className="mt-1 flex items-center justify-between">
+                  {/* Watched it? Make it a good word; putting it in takes it off (F17). */}
+                  <ButtonLink {...addLink({ title: card.title, entryPoint: "want_to_watch" })} variant="ghost" size="sm" icon="add" className="-ms-1">
+                    {t("vouch.recommend")}
+                    <span className="sr-only">, {card.title.name}</span>
+                  </ButtonLink>
+                  {/* Off the list at once, with Undo in the toast (F17, v1.11.0). */}
+                  <IconButton
+                    icon="remove"
+                    tone="muted"
+                    label={t("wantToWatch.removeLabel", { title: card.title.name })}
+                    onClick={() => setWantToWatch(card.title, false)}
+                    className="-me-2"
+                  />
+                </div>
               )}
             </li>
           ))}

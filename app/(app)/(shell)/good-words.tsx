@@ -4,9 +4,12 @@ import { useRouter } from "next/navigation";
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useOptimistic, useRef, useState, type ReactNode } from "react";
 import type { SwitcherGroup } from "@/components/domain/group-switcher";
 import type { GoodWordSource, MyGoodWord, Person, Title } from "@/components/domain/types";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import {
   editGoodWordNote,
+  takeBackPreview,
   putGoodWord,
   restoreGoodWord,
   setGoodWordAudience,
@@ -64,7 +67,8 @@ type GoodWordsValue = {
   editNote: (title: Title, mine: MyGoodWord, note: string) => void;
   /** Change groups, or with friends given, change who sees it (PRD F16.2). */
   setGroups: (title: Title, mine: MyGoodWord, groupIds: string[], friends?: boolean) => void;
-  takeBack: (title: Title, mine: MyGoodWord) => void;
+  /** Take your good word back; from a list without its details (My Recs' grid), leave `mine` out. */
+  takeBack: (title: Title, mine?: MyGoodWord | null) => void;
   milestone: Milestone | null;
   /** A milestone reached elsewhere (the review deck), shown on the next list. */
   showMilestone: (milestone: Milestone) => void;
@@ -314,9 +318,8 @@ export function GoodWordsProvider({
     [run, failed],
   );
 
-  const takeBack = useCallback(
+  const takeBackNow = useCallback(
     (title: Title, mine: MyGoodWord) => {
-      // Immediate, with an 8-second Undo; no confirm dialog (DS 4.2.3, 5.11).
       showToast({ message: t("vouch.takenBack"), action: { label: t("common.undo"), onAction: () => revert(title, mine) } });
       const attempt = () =>
         run({ title, mine: null }, () => takeBackGoodWord(ref(title)), (result) => failed(result, attempt));
@@ -324,6 +327,36 @@ export function GoodWordsProvider({
     },
     [showToast, revert, run, failed],
   );
+
+  // Taking a good word back takes the conversation under it too (PRD F4,
+  // v1.11.0). With nothing to lose it's immediate, with Undo (DS 4.2.3); with
+  // comments, or when we can't tell, a dialog says what goes first (DS 5.11).
+  const [confirming, setConfirming] = useState<{ title: Title; mine: MyGoodWord; comments: number | null } | null>(null);
+  const takeBack = useCallback(
+    (title: Title, known?: MyGoodWord | null) => {
+      const check = () =>
+        takeBackPreview(ref(title))
+          .catch(() => ({ mine: null, comments: null }))
+          .then((preview) => (preview.comments === null && !known && !preview.mine ? null : preview));
+      const attempt = (): void =>
+        void check().then((preview) => {
+          // Couldn't tell what it is: nothing changed, so offer Retry (DS 5.10).
+          if (!preview) return retryToast(attempt);
+          // What's on screen wins: it includes changes still on their way.
+          const mine = known ?? preview.mine;
+          if (!mine) return;
+          if (preview.comments === 0) takeBackNow(title, mine);
+          else setConfirming({ title, mine, comments: preview.comments });
+        });
+      attempt();
+    },
+    [takeBackNow, retryToast],
+  );
+  const confirmTakeBack = () => {
+    if (!confirming) return;
+    setConfirming(null);
+    takeBackNow(confirming.title, confirming.mine);
+  };
 
   // Queued good words show like saved ones; a change in flight wins over them.
   const shown: Overlay[] = useMemo(
@@ -365,5 +398,27 @@ export function GoodWordsProvider({
     [viewer, groups, friends, myServices, shown, queued, retryQueued, removeQueued, mineFor, put, editNote, setGroups, takeBack, milestone, dismissMilestone],
   );
 
-  return <GoodWordsContext.Provider value={value}>{children}</GoodWordsContext.Provider>;
+  return (
+    <GoodWordsContext.Provider value={value}>
+      {children}
+      <Dialog
+        open={confirming !== null}
+        onClose={() => setConfirming(null)}
+        title={confirming ? t("vouch.takeBackTitle", { title: confirming.title.name }) : ""}
+        description={
+          confirming?.comments ? t("vouch.takeBackComments", { count: confirming.comments }) : t("vouch.takeBackMaybeComments")
+        }
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setConfirming(null)}>
+              {t("vouch.keepIt")}
+            </Button>
+            <Button variant="danger" onClick={confirmTakeBack}>
+              {t("vouch.takeBackConfirm")}
+            </Button>
+          </>
+        }
+      />
+    </GoodWordsContext.Provider>
+  );
 }

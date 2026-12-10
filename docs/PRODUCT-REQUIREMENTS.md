@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.10.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-10
+**Version** 1.11.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-10
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -452,7 +452,7 @@ The core feature. The flow is defined in DS 5.4; these are the product rules.
 - **Note:** optional, up to 140 characters, plain text, no links rendered as links, emoji allowed.
 - **Audience** (F16.2): **Friends** on and groups off by default. The Add page shows the audience as choices you can change in place (v1.10.0); elsewhere the visibility line (DS 4.2.6) shows it. A good word may be shared with nobody ("Only you, for now"), in which case it lives only on My Recs. This keeps Good Word useful before friends join.
 - **One card per title per group.** When several members vouch for the same title, the list shows one card with a growing vouched-by row and their notes (most recent note on the grid card, all notes on detail).
-- **Take it back** removes the good word from all groups immediately with an 8-second Undo toast (DS 5.11). Undo restores the note and groups exactly.
+- **Take it back** removes the good word from all groups immediately with an 8-second Undo toast (DS 5.11). Undo restores the note and groups exactly. The conversation under it (F16.5) goes with it, so when that conversation has comments, or the app can't tell, a dialog asks first: "Take The Night Ferry off My Recs?", saying how many comments go with it (v1.11.0; other people's words are at stake, DS 5.11). Friends' own good words for the title, and group conversations, are never touched. After Undo or within 10 minutes, putting the same good word back brings its conversation back.
 - **Edits** to the note or groups are saved immediately, optimistically, with no "edited" label.
 - **Source tracking:** each good word records how the user arrived (Section 11.3): `organic`, `digest`, `nudge_email`, `join_prompt`, `share`.
 - **Milestones** (DS 4.1.20): first good word ever, and the 10th, show the milestone moment once.
@@ -489,6 +489,7 @@ Group lists and My Recs share one layout: a grid of rec cards (DS 4.2.2) with th
 #### F5.3 My Recs (the My Recs tab, `/you`)
 - A main navigation destination, labeled **My Recs** in the tab bar and rail (v1.8.0). The page leads with your cover photo, if you have one (v1.10.0), then your photo (or initials, F1) and name, with a More menu: **Edit profile** (Settings › Profile, F1), Friends, Add recs, Settings, and Help. Then the page title, a title menu (DS 4.1.22) that switches between **My Recs** and **Want to watch** (F17), and under My Recs the subhead "Movies and shows I'd tell my friends to watch." (v1.10.0); the view is in the URL (`?view=want-to-watch`) and the last one picked is remembered on this device. Then the filter bar (F5.4) over a grid of posters, then (with the groups flag on) your groups. My Recs shows only your own good words, including ones with zero groups. A person's Recs read "Priya's Recs".
 - Each poster's accessible name says where it's shared, or "Only you" (the poster grid shows no chips, v1.7.0).
+- **More** (v1.11.0), a round button on each poster's top corner: Edit note, Change who sees it, and **Remove from My Recs**, which is Take it back (F4): at once with Undo, or after the dialog when the good word has comments.
 - A group filter lets you see what you've shared into a specific group.
 
 #### F5.4 Sorting and filtering
@@ -990,7 +991,7 @@ The aim is that Home, group lists, My Recs, and title pages are four views of on
 **Rules**
 - **Add to my want to watch** replaces Comment on Home cards (comments stay one tap away under the card: the comment count and "Add a comment"). On a Home card it reads **Add to watch list**, and **On my watch list** once on (v1.9.0, Sydney's mockup). The title page has the same toggle under the vouch button, reading **Add to my want to watch** and **On your want to watch**. Tapping it again takes it off. Each change toasts with Undo. The toggle hides once you've vouched for the title.
 - **Private.** Only you see your Want to watch. It never shows on friends' Home, a group list, a person view, or the title page count, and it adds to no count.
-- **Want to watch** is the second view of My Recs (F5.3), in the same poster grid with the same filters (F5.4, no sort; newest saved first). Each poster has **Recommend it**, which opens the normal Add flow for that title.
+- **Want to watch** is the second view of My Recs (F5.3), in the same poster grid with the same filters (F5.4, no sort; newest saved first). Each poster has **Recommend it**, which opens the normal Add flow for that title, and **Remove** (v1.11.0), which takes it off at once with Undo in the toast. Nothing else hangs off a Want to watch row, so removing it touches nothing else.
 - **Putting in a good word** for a title takes it off your Want to watch.
 - **Empty state:** "Your couch is wide open", with a link to Home.
 
@@ -1305,6 +1306,8 @@ Decide before the slice that needs them.
 
 ## 16. Changelog
 
+- **v1.11.0 (2026-12-10):** Step 28, from Sydney's brief (2026-12-10), shipped at her request without the usual phone review.
+  - **Delete from a list:** My Recs posters get **More** with **Remove from My Recs** (F5.3), and Want to watch posters a **Remove** button (F17). Taking a good word back now asks first when its conversation has comments, because those go with it (F4).
 - **v1.10.0 (2026-12-10):** Step 27, from Sydney's brief (2026-12-09), shipped at her request. **CTAs** checked against DS 4.1.1: verb-and-object labels everywhere, one primary per screen, `lg` for a page's main action, secondary for Retry. **Home's top** loses its stray gap. **My Recs** gets the subhead "Movies and shows I'd tell my friends to watch." **Filters** (F5.4): Filters is named, filters picked in the sheet join the row as selected chips, one result line with Clear all, and the sheet's button reads "Show 12 good words". **Add is a page** (F4): `/add` and `/add/[type]/[tmdbId]` replace the sheet, which also edits a good word; "Put in a good word" becomes **Add a movie or show I recommend** (or **Recommend this** on a title, **Add to My Recs** on the page); question 20 revisits a native sheet once there's an app. **Breadcrumbs** (6.2) on pages below My Recs and on Add, per NN/g's mobile guidance. **Cover photos** (F1): `profiles.cover_path`, the `covers` bucket, and `cover_path(user)` in migration `20261210120000_cover_photos.sql`; until it runs, the cover controls stay hidden. **Settings** (F11) is an index of rows with a page each: Profile, Streaming services (with region), Notifications, Share my Recs, Account (with your data), Help, and Sign out. **Share** (F16.3) sends an image of the poster with "Recommended by" and your name.
 - **v1.9.0 (2026-12-09):** Step 26, from Sydney's "Feed, option C" mockups (2026-12-09), shipped at her request without the usual phone review. **Home cards** (F16.3): Share floats on the poster (a link to the title page; never a friend's words, so the old "nothing that shares outside Good Word" rule now covers only friends' words); **Add to watch list** and **Recommend this** side by side (F17's Home copy); the title's name leaves the card; the note and the latest comment are led by avatars; "Comments from friends · N" with **View all**; your avatar beside "Add a comment…". Home's header adds the tagline "Recommendations from people you like and trust". **Filters** (F5.4), from research on how people choose what to watch: the sheet follows the order people decide; services merge by family (one Netflix chip, not two) and genres across movies and TV (one Sci-fi); new **Recommended by**, **One season**, and **Hide ones I've recommended**; the All and Any chips go. Sources: Hub "Conquering Content" (2025), Gracenote "State of Play", Nielsen "State of Play" (2023), YouGov global survey on word of mouth, Morning Consult on finished shows, Baymard on promoted filters. Home reads each latest comment's author from `comments` under its existing row-level security; there's no schema change.
 

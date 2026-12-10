@@ -56,10 +56,13 @@ export function RecCardGrid({
   eager,
   lists,
   friends = false,
+  overlay,
   className,
 }: Common & {
   href: string;
   variant?: "card" | "poster";
+  /** A control floating on the poster's top corner, beside the link (My Recs' More, v3.11.0). */
+  overlay?: ReactNode;
   isNew?: boolean;
   commentCount?: number;
   unseenComments?: boolean;
@@ -71,7 +74,7 @@ export function RecCardGrid({
   className?: string;
 }) {
   const note = latestNote(goodWords);
-  return (
+  const link = (
     <NextLink
       href={href}
       aria-label={[
@@ -127,6 +130,14 @@ export function RecCardGrid({
         </>
       )}
     </NextLink>
+  );
+  if (!overlay) return link;
+  // A button can't sit inside a link, so the control is the link's sibling.
+  return (
+    <div className="relative">
+      {link}
+      <div className="absolute top-2 end-2">{overlay}</div>
+    </div>
   );
 }
 

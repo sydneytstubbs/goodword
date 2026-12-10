@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.10.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-10
+**Version** 3.11.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-10
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -743,7 +743,7 @@ One component, four variants. Home uses the same component (`variant="home"`), n
   - Vouched: `--action-wash` fill, `--action-text` label and `Check` icon, "Your good word". `aria-pressed="true"`.
 - **Behavior:**
   - Tapping when not vouched opens the confirm sheet (5.4) so the user can add a note and see who will see it.
-  - Tapping when vouched opens a small menu: Edit note, Change groups, Take it back. "Take it back" removes immediately with an Undo toast; there is no confirm dialog.
+  - Tapping when vouched opens a small menu: Edit note, Change groups, Take it back. "Take it back" removes immediately with an Undo toast, unless the conversation under the good word has comments: then a dialog asks first (5.11, v3.11.0).
   - Updates are optimistic. On failure, the state reverts and a toast offers Retry.
   - Success cross-fades the icon from `Plus` to `Check` (3.7.2).
 - **Sizes:** `lg` on the detail screen, `md` in rows.
@@ -1006,6 +1006,7 @@ Never use a dialog for success. Never use a toast for something the user must ac
 - **Prefer Undo over confirmation.** Confirmation dialogs train people to click "Yes" without reading; Undo lets them act fast and recover.
 - **Reversible** (take back a good word, remove a filter, edit a note): act immediately, show a toast with Undo for 8 seconds.
 - **Irreversible or affecting others** (delete group, remove member, leave group, reset invite link, delete account): a dialog that names the object and the consequence, with the danger button repeating the action ("Delete College crew").
+- **Taking back a good word with comments under it** (v3.11.0) affects others, since its conversation goes too: "Take The Night Ferry off My Recs?", "The conversation under your good word goes with it, including 3 comments from you and your friends.", with **Keep it** and a danger **Take it off**. Undo still follows in the toast. With no comments it stays immediate.
 - Destructive actions are never the default focused button, never cobalt, and never placed where a thumb rests.
 
 ### 5.12 Screen states
@@ -1633,6 +1634,8 @@ It is excluded from search indexing and from production navigation, and it's the
 
 ## 17. Changelog
 
+- **v3.11.0 (2026-12-10):** Step 28 (PRD v1.11.0).
+  - **Removing from a list:** the `poster` rec card can float one control on its top corner, beside its link, never inside it (4.2.2); My Recs uses it for **More** (the round 44px button Share uses on Home, `DotsThree`): Edit note, Change who sees it, **Remove from My Recs**. Want to watch posters get a muted Remove icon button beside Recommend it. Take it back confirms when comments would go with it (5.11).
 - **v3.10.0 (2026-12-10):** Step 27 (PRD v1.10.0). **CTA audit** (4.1.1): when a button is `primary` `lg`, `secondary`, or `ghost` `sm`; links that look like buttons are links; "Continue", "Choose", and a bare count aren't labels. **Add is a page** (5.1, 5.4): search, then the title's page with the note, Who sees it in place, and **Add to My Recs**; the same page edits; the tab bar's Add and the rail's **Add a rec** are links (4.2.8); a native sheet waits for an app (16). **Breadcrumbs** (4.1.23), per NN/g: the full trail from 768px, the parent alone on phones. **Settings rows** (4.1.24) and Settings as an index of pages (5.16). **Cover photos** on My Recs and Profile (5.6, 5.16). The **filter bar** (4.1.9, 5.6): Filters always labeled, picked filters as selected chips in the row, one result line, "Show 12 good words"; the removable chip is retired. My Recs' subhead (5.6). Home's filter bar sits right under the header (5.19). **Share** sends a picture of the poster with "Recommended by" and your name (4.2.2).
 - **v3.9.0 (2026-12-09):** Home from Sydney's "Feed, option C" mockups (PRD v1.9.0). The `home` card (4.2.2): who in a 56px row, the full-width poster with **Share** floating on it (a new exception: it shares the title's link, never a friend's words), **Add to watch list** and **Recommend this** side by side as `round` buttons, the note led by its author's avatar, no title name, then **Comments from friends** with View all, the latest comment with its author's avatar, and your avatar beside an Add a comment pill; an 8px sunken band between cards. New: button `round` shape and `wash` variant (4.1.1), the `sm` breakpoint (3.3.2), icon `Export` (3.5), the icon-only chip button and 36px filter chips (4.1.9), the Home tagline in the header, a 72px tab bar with a 56px Add (4.2.8). Filters (5.6): the sheet in decision order, services merged by family, genres merged across movies and TV, Recommended by, One season, and Hide ones I've recommended; no All or Any chips. Glossary (1.4): the Home card's "watch list" and "Recommend this" labels.
 

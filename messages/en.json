@@ -140,7 +140,15 @@
     "friendsAndGroupsSee": "Your friends and {count} groups can see this.",
     "changeAudience": "Change who sees it",
     "friendsChip": "Friends",
-    "sharedWithFriends": "Shared with your friends"
+    "sharedWithFriends": "Shared with your friends",
+    "takeBackTitle": "Take {title} off My Recs?",
+    "takeBackComments_one": "The conversation under your good word goes with it, including 1 comment.",
+    "takeBackComments_other": "The conversation under your good word goes with it, including {count} comments from you and your friends.",
+    "takeBackMaybeComments": "If anyone commented on your good word, that conversation goes with it.",
+    "keepIt": "Keep it",
+    "takeBackConfirm": "Take it off",
+    "removeFromRecs": "Remove from My Recs",
+    "posterMenu": "More for {title}"
   },
   "search": {
     "label": "Search for a show or movie",
@@ -1097,7 +1105,9 @@
     "count_one": "{count} title",
     "count_other": "{count} titles",
     "addShort": "Add to watch list",
-    "onShort": "On my watch list"
+    "onShort": "On my watch list",
+    "remove": "Remove",
+    "removeLabel": "Remove {title} from Want to watch"
   },
   "profile": {
     "title": "Edit profile",
