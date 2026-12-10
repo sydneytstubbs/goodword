@@ -7,6 +7,10 @@ import { TitleFactsBackfill } from "./title-facts-backfill";
 
 export const metadata: Metadata = { title: "Metrics · Good Word" };
 
+// The title facts backfill (PRD F16.12) runs here as a server action: each title
+// can take several seconds (TMDB, Wikipedia, and one model call).
+export const maxDuration = 300;
+
 // /admin/metrics (PRD 11.4): the hypotheses, week by week, from first-party
 // events. Sydney's account only; anyone else gets a plain not-found, so the
 // page doesn't admit it exists. Tables, no charts.
