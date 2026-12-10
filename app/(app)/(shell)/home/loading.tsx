@@ -6,7 +6,7 @@ import { t } from "@/lib/messages";
 // poster, the actions, the title, and the note.
 export default function HomeLoading() {
   return (
-    <main className="mx-auto flex w-full max-w-reading flex-col gap-6 px-4 pb-12">
+    <main className="mx-auto flex w-full max-w-reading flex-col px-4 pb-12">
       <SkeletonRegion label={t("home.loading")} className="flex flex-col">
         {groupsEnabled && <Skeleton className="my-1 h-8 w-32 rounded-control" />}
         {[0, 1, 2, 3].map((i) => (

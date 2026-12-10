@@ -21,7 +21,8 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
   const link = empty ? `${await siteOrigin()}/join/${await myFriendLinkCode()}` : null;
   await recordEvent("list_viewed", { list: "home", filters: filterKeys(await searchParams), new_count: newCount(home.list.cards) }, user.id);
   return (
-    <main className="mx-auto flex w-full max-w-reading flex-col gap-6 px-4 pb-12">
+    // No gap: the filter bar sits right under the header, and the cards right under it (DS 5.19, v3.10.0).
+    <main className="mx-auto flex w-full max-w-reading flex-col px-4 pb-12">
       <HomeScreen
         groups={groups}
         cards={home.list.cards}
