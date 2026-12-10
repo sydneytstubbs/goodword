@@ -8,12 +8,13 @@ import { InviteCard } from "@/components/domain/invite-card";
 import type { List } from "@/components/domain/types";
 import { AvatarStack } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 import { nameList } from "@/lib/format";
 import { t } from "@/lib/messages";
-import { useAdd } from "../../add";
+import { useAdd } from "../../add-provider";
 import { useGoodWords } from "../../good-words";
 import { ListBar } from "../list-bar";
 import { useMarkViewed } from "../../list-news";
@@ -44,7 +45,7 @@ export function GroupList({
   /** People here you could add as friends (PRD F16.1); empty unless the flag is on. */
   friendPrompt?: FriendPerson[];
 }) {
-  const { openAdd } = useAdd();
+  const { addLink } = useAdd();
   const { overlays } = useGoodWords();
   const [inviteOpen, setInviteOpen] = useState(false);
   // The welcome shows for the group you arrived in and stays for this visit,
@@ -86,9 +87,9 @@ export function GroupList({
             body={t("list.groupEmptyBody")}
             action={
               <div className="flex flex-wrap gap-3 md:justify-center">
-                <Button variant="primary" size="lg" icon="add" onClick={() => openAdd({ entryPoint: "empty_state" })}>
+                <ButtonLink {...addLink({ entryPoint: "empty_state" })} variant="primary" size="lg" icon="add">
                   {t("vouch.put")}
-                </Button>
+                </ButtonLink>
                 {openInvite && (
                   <Button variant="secondary" size="lg" icon="share" onClick={openInvite}>
                     {t("list.inviteFriends")}

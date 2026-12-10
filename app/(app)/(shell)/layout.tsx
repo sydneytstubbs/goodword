@@ -1,6 +1,6 @@
 import { AvatarPhotosProvider } from "@/components/ui/avatar";
-import { avatarUrls } from "@/lib/avatars/actions";
-import { ownAvatar } from "@/lib/avatars/queries";
+import { avatarUrls } from "@/lib/profile-images/actions";
+import { ownProfileImages } from "@/lib/profile-images/queries";
 import { safeRegion } from "@/lib/titles/providers";
 import { wantToWatchKeys } from "@/lib/want-to-watch/queries";
 import { unreadActivityCount } from "@/lib/conversations/queries";
@@ -10,7 +10,7 @@ import { listMyGroups, newGoodWordCounts } from "@/lib/groups/queries";
 import { groupsEnabled } from "@/lib/flags";
 import { createClient } from "@/lib/supabase/server";
 import { ActivityCountProvider } from "./activity-count";
-import { AddProvider } from "./add";
+import { AddProvider } from "./add-provider";
 import { AppNav } from "./app-nav";
 import { GoodWordsProvider } from "./good-words";
 import { ListNewsProvider } from "./list-news";
@@ -18,8 +18,8 @@ import { SharePrompt } from "./share-prompt";
 import { ShellChrome } from "./shell-chrome";
 import { WantToWatchProvider } from "./want-to-watch";
 
-// Signed-in chrome: the tab bar or rail (DS 4.2.8), with Add opening the
-// search sheet from any screen, and the viewer's good words written
+// Signed-in chrome: the tab bar or rail (DS 4.2.8), with Add a page any
+// screen links to, and the viewer's good words written
 // optimistically everywhere at once. Each page still checks who's signed in;
 // New good words since your last visit badge the List tab and switcher
 // (PRD F5.5). The Activity bell's unread count stays live (PRD F14). Your Want
@@ -48,7 +48,8 @@ export default async function ShellLayout({ children }: LayoutProps<"/">) {
   const friends = userId ? { count: await friendCount(userId) } : null;
   // "Share your Recs with friends?", once after the flip (PRD F16.10).
   const prompt = userId ? await sharePrompt(userId).catch(() => null) : null;
-  const [wantToWatch, photo] = userId ? await Promise.all([wantToWatchKeys().catch(() => null), ownAvatar(userId)]) : [null, null];
+  const [wantToWatch, images] = userId ? await Promise.all([wantToWatchKeys().catch(() => null), ownProfileImages(userId)]) : [null, null];
+  const photo = images?.avatar;
 
   return (
     <AvatarPhotosProvider load={avatarUrls} seed={userId ? { [userId]: photo ?? null } : {}}>

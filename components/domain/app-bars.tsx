@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/messages";
 import { Icon, type IconName } from "../icon";
-import { Button } from "../ui/button";
+import { ButtonLink } from "../ui/button-link";
 import { CountBadge, UnreadDot } from "../ui/badge";
 import { GroupDot } from "../ui/chip";
 import { IconButton } from "../ui/icon-button";
@@ -14,12 +14,14 @@ import type { Group } from "./types";
 import { Wordmark } from "./wordmark";
 
 // App bars and navigation (DESIGN-SYSTEM.md 4.2.8, 8.1). Top bar and tab bar
-// on mobile and tablet; a 240px rail from 1024px. Add is a command (it opens
-// the log sheet), not a destination. `placement="inline"` renders a bar in
-// the page flow, for /styleguide.
+// on mobile and tablet; a 240px rail from 1024px. Add is a page (v3.10.0), so
+// both bars link to it. `placement="inline"` renders a bar in the page flow,
+// for /styleguide.
 
 type Placement = "fixed" | "inline";
 export type Destination = "home" | "activity" | "you";
+/** The Add link: the Add page, and a click handler that notes where it was opened from. */
+export type AddLinkProps = { href: string; onClick?: () => void };
 
 /** Icon-only link with the icon button's look (the Activity bell navigates). */
 function IconLink({ href, icon, label, badge }: { href: string; icon: IconName; label: string; badge?: ReactNode }) {
@@ -123,14 +125,14 @@ function TabLink({ tab, current, dot = false }: { tab: Tab; current: boolean; do
 export function TabBar({
   current,
   listDot = false,
-  onAdd,
+  add,
   placement = "fixed",
   label,
 }: {
   current?: Exclude<Destination, "activity">;
   /** Some group has new good words since you last looked (PRD F5.5). */
   listDot?: boolean;
-  onAdd: () => void;
+  add: AddLinkProps;
   placement?: Placement;
   /** Landmark name; defaults to "Main". */
   label?: string;
@@ -146,14 +148,13 @@ export function TabBar({
       <div className="flex h-tabbar items-center">
         <TabLink tab={homeTab} current={current === "home"} dot={listDot} />
         <div className="flex flex-1 justify-center">
-          <button
-            type="button"
-            onClick={onAdd}
-            aria-label={t("nav.add")}
+          <NextLink
+            {...add}
+            aria-label={t("vouch.put")}
             className="grid size-14 place-items-center rounded-pill bg-action text-on-action shadow-md transition duration-fast ease-standard hover:bg-action-hover active:bg-action-hover motion-ok:active:scale-98 fc-edge"
           >
             <Icon name="add" size={24} />
-          </button>
+          </NextLink>
         </div>
         <TabLink tab={youTab} current={current === "you"} />
       </div>
@@ -177,7 +178,7 @@ export function Rail({
   newCounts = {},
   groups,
   currentGroupId,
-  onAdd,
+  add,
   placement = "fixed",
   label,
   hide = [],
@@ -189,7 +190,7 @@ export function Rail({
   newCounts?: Record<string, number>;
   groups: Group[];
   currentGroupId?: string;
-  onAdd: () => void;
+  add: AddLinkProps;
   placement?: Placement;
   /** Landmark name; defaults to "Main". */
   label?: string;
@@ -210,9 +211,9 @@ export function Rail({
       <NextLink href="/home" className="self-start rounded-control px-2">
         <Wordmark />
       </NextLink>
-      <Button variant="primary" size="md" icon="add" fullWidth onClick={onAdd}>
-        {t("vouch.put")}
-      </Button>
+      <ButtonLink {...add} variant="primary" size="md" icon="add" fullWidth>
+        {t("nav.addRail")}
+      </ButtonLink>
       <ul className="flex flex-col gap-1">
         {railLinks.filter((link) => !hide.includes(link.id)).map((link) => {
           const isCurrent = current === link.id;

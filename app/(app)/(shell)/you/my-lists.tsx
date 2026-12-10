@@ -2,13 +2,12 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { List } from "@/components/domain/types";
-import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TitleMenu } from "@/components/ui/title-menu";
 import { rememberView, type ListView } from "@/lib/good-words/views";
 import { t } from "@/lib/messages";
-import { useAdd } from "../add";
+import { useAdd } from "../add-provider";
 import { ListCards } from "../list/list-cards";
 import { useWantToWatch } from "../want-to-watch";
 
@@ -25,7 +24,7 @@ export function MyLists({ view, list }: { view: ListView; list: List }) {
   const { available: wantToWatch } = useWantToWatch();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { openAdd } = useAdd();
+  const { addLink } = useAdd();
 
   function show(next: ListView) {
     if (next === view) return;
@@ -38,16 +37,20 @@ export function MyLists({ view, list }: { view: ListView; list: List }) {
   const name = (v: ListView) => t(v === "recs" ? "you.title" : "you.wantToWatch");
   return (
     <section aria-labelledby="list-title" className="flex flex-col gap-4">
-      <h1 id="list-title">
-        {wantToWatch ? (
-          <TitleMenu
-            label={(current) => t("you.viewLabel", { view: current })}
-            items={(["recs", "want-to-watch"] as const).map((v) => ({ label: name(v), selected: v === view, onSelect: () => show(v) }))}
-          />
-        ) : (
-          <span className="text-display-m text-default">{name("recs")}</span>
-        )}
-      </h1>
+      <div className="flex flex-col gap-1">
+        <h1 id="list-title">
+          {wantToWatch ? (
+            <TitleMenu
+              label={(current) => t("you.viewLabel", { view: current })}
+              items={(["recs", "want-to-watch"] as const).map((v) => ({ label: name(v), selected: v === view, onSelect: () => show(v) }))}
+            />
+          ) : (
+            <span className="text-display-m text-default">{name("recs")}</span>
+          )}
+        </h1>
+        {/* What My Recs is, in your words (PRD F5.3, v1.10.0). */}
+        {view === "recs" && <p className="text-body text-muted">{t("you.recsSubhead")}</p>}
+      </div>
       {view === "recs" ? (
         <ListCards
           key="recs"
@@ -62,9 +65,9 @@ export function MyLists({ view, list }: { view: ListView; list: List }) {
               title={t("you.emptyTitle")}
               body={t("you.emptyBody")}
               action={
-                <Button variant="primary" size="lg" icon="add" onClick={() => openAdd({ entryPoint: "empty_state" })}>
+                <ButtonLink {...addLink({ entryPoint: "empty_state" })} variant="primary" size="lg" icon="add">
                   {t("vouch.put")}
-                </Button>
+                </ButtonLink>
               }
             />
           }

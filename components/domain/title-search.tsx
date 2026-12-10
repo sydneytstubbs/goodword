@@ -39,16 +39,16 @@ export function TitleSearch({
   onSelect,
   onClose,
   annotations = {},
-  recent: initialRecent = [],
+  recent: storedRecent = [],
   onRecentChange,
   autoFocus = false,
 }: {
   search: (query: string, signal: AbortSignal) => Promise<Title[]>;
   onSelect: (title: Title) => void;
-  /** Esc on an empty field closes the search sheet. */
+  /** Esc on an empty field leaves the search. */
   onClose?: () => void;
   annotations?: SearchAnnotations;
-  /** Recent searches, newest first (stored on the device by the caller). */
+  /** Recent searches, newest first, kept on the device by the caller. */
   recent?: string[];
   onRecentChange?: (recent: string[]) => void;
   autoFocus?: boolean;
@@ -58,7 +58,7 @@ export function TitleSearch({
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Title[]>([]);
   const [active, setActive] = useState(0);
-  const [recent, setRecent] = useState(initialRecent.slice(0, MAX_RECENT));
+  const recent = storedRecent.slice(0, MAX_RECENT);
   const [attempt, setAttempt] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -102,10 +102,7 @@ export function TitleSearch({
     }
   }
 
-  function updateRecent(next: string[]) {
-    setRecent(next);
-    onRecentChange?.(next);
-  }
+  const updateRecent = (next: string[]) => onRecentChange?.(next);
 
   function select(title: Title) {
     updateRecent([trimmed, ...recent.filter((q) => q !== trimmed)].slice(0, MAX_RECENT));
@@ -180,7 +177,7 @@ export function TitleSearch({
       {shown === "idle" && recent.length > 0 && (
         <section className="flex flex-col">
           <div className="flex items-center justify-between">
-            <h3 className="text-caption font-semibold text-muted">{t("search.recent")}</h3>
+            <h2 className="text-caption font-semibold text-muted">{t("search.recent")}</h2>
             <Button variant="ghost" size="sm" onClick={() => updateRecent([])}>
               {t("search.clearRecent")}
             </Button>

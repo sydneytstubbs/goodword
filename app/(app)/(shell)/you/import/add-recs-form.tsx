@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ClipboardEvent as ReactClipboardEvent
 import { GroupPickerFields, VisibilityLine, type GroupWithCount } from "@/components/domain/visibility-line";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { Sheet } from "@/components/ui/sheet";
@@ -16,7 +17,7 @@ import { deckHref } from "@/lib/import/paths";
 import { shrinkImage, type Shrunk } from "@/lib/import/shrink";
 import { MAX_SCREENSHOTS, MAX_TEXT } from "@/lib/import/text";
 import { t } from "@/lib/messages";
-import { useAdd } from "../../add";
+import { useAdd } from "../../add-provider";
 
 // Add recs (PRD F15.1, DS 5.18): paste, dictate, or add up to 5 Letterboxd
 // screenshots, pick who sees them, then Find my titles. While it looks, the
@@ -70,7 +71,7 @@ export function AddRecsForm({
 }) {
   const router = useRouter();
   const { showToast } = useToast();
-  const { openAdd } = useAdd();
+  const { addLink } = useAdd();
   const [text, setText] = useState("");
   const [shots, setShots] = useState<Shrunk[]>([]);
   // The same default as a single good word: all your groups, or Friends with the flag (F15.1, F16.2).
@@ -203,10 +204,12 @@ export function AddRecsForm({
         body={t("importRecs.nothingBody")}
         action={
           <div className="flex flex-wrap gap-3">
-            <Button variant="primary" onClick={() => setPhase({ kind: "input" })}>
-              {t("common.retry")}
+            <Button variant="primary" size="lg" onClick={() => setPhase({ kind: "input" })}>
+              {t("importRecs.editList")}
             </Button>
-            <Button onClick={() => openAdd({ entryPoint: "empty_state", source: "import" })}>{t("importRecs.searchInstead")}</Button>
+            <ButtonLink {...addLink({ entryPoint: "empty_state", source: "import" })} variant="secondary" size="lg">
+              {t("importRecs.searchInstead")}
+            </ButtonLink>
           </div>
         }
       />

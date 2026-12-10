@@ -10,6 +10,7 @@ import { ShareTitleButton } from "@/components/domain/share-title-button";
 import { VouchButton } from "@/components/domain/vouch-button";
 import type { SwitcherGroup } from "@/components/domain/group-switcher";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { conversationHref as groupConversationHref, wordConversationHref } from "@/lib/conversations/paths";
 import { track } from "@/lib/events/client";
@@ -29,7 +30,7 @@ import {
 import type { ImportRollup } from "@/lib/good-words/queries";
 import { applyOverlays } from "@/lib/good-words/list";
 import { t } from "@/lib/messages";
-import { useAdd } from "../add";
+import { useAdd } from "../add-provider";
 import { useGoodWords } from "../good-words";
 import { WantToWatchButton } from "../want-to-watch";
 import { ListBar } from "../list/list-bar";
@@ -135,7 +136,7 @@ function interleave(cards: ListCard[], rollups: ImportRollup[]): Item[] {
 /** One Home card with its own actions (DS 4.2.2 home, v3.9.0). */
 function HomeCard({ card, serverMine, group, eager }: { card: ListCard; serverMine: MyGoodWord | null; group?: Group; eager?: boolean }) {
   const { viewer, friends, mineFor, takeBack } = useGoodWords();
-  const { openAdd, openEditNote, openChangeGroups } = useAdd();
+  const { openAdd, editGoodWord } = useAdd();
   const { title } = card;
   const mine = mineFor(title.id, serverMine);
   const titleHref = `/title/${title.type}/${title.tmdbId}`;
@@ -160,11 +161,10 @@ function HomeCard({ card, serverMine, group, eager }: { card: ListCard; serverMi
         <VouchButton
           vouched={mine !== null}
           round
-          putLabel={t("home.recommend")}
           titleName={title.name}
           onPut={() => openAdd({ title, entryPoint: "home_card" })}
-          onEditNote={() => mine && openEditNote(title, mine)}
-          onChangeGroups={() => mine && openChangeGroups(title, mine)}
+          onEditNote={() => editGoodWord(title, "note")}
+          onChangeGroups={() => editGoodWord(title, "audience")}
           onTakeBack={() => mine && takeBack(title, mine)}
           withFriends={friends !== null}
         />
@@ -199,7 +199,7 @@ export function HomeScreen({
   hasPeople: boolean;
 }) {
   const { overlays, viewer, groups: myGroups, myServices } = useGoodWords();
-  const { openAdd } = useAdd();
+  const { addLink } = useAdd();
   useMarkHomeViewed();
 
   const pathname = usePathname();
@@ -284,7 +284,7 @@ export function HomeScreen({
   // Empty: nothing from anyone yet (PRD F16.3 states).
   if (cards.length === 0 && rollups.length === 0) {
     return (
-      <>
+      <div className="flex flex-col gap-6 pt-2">
         {bar}
         <ListMilestone />
         {hasPeople ? (
@@ -300,15 +300,15 @@ export function HomeScreen({
               title={t("home.emptyStartTitle")}
               body={t("home.emptyStartBody")}
               action={
-                <Button variant="primary" size="lg" icon="add" onClick={() => openAdd({ entryPoint: "empty_state" })}>
+                <ButtonLink {...addLink({ entryPoint: "empty_state" })} variant="primary" size="lg" icon="add">
                   {t("vouch.put")}
-                </Button>
+                </ButtonLink>
               }
             />
             {link && <FriendLinkCard me={viewer} link={link} shareVariant="secondary" />}
           </>
         )}
-      </>
+      </div>
     );
   }
 
@@ -317,7 +317,7 @@ export function HomeScreen({
   return (
     <>
       {bar}
-      <ListMilestone />
+      <ListMilestone className="mt-2 mb-4" />
       {/* The hairline under the bar always shows on Home: the cards run edge to edge right under it (v3.9.0). */}
       <FilterBar
         filters={filters}
@@ -334,15 +334,17 @@ export function HomeScreen({
         }}
       />
       {shown.length === 0 && filtered ? (
-        <NoResults
-          filters={filters}
-          services={services}
-          unknownLength={unknownLength}
-          onClear={() => onChange(clearFilters(filters), "replace")}
-        />
+        <div className="pt-6">
+          <NoResults
+            filters={filters}
+            services={services}
+            unknownLength={unknownLength}
+            onClear={() => onChange(clearFilters(filters), "replace")}
+          />
+        </div>
       ) : (
         // Flush under the filter bar: the cards start right at its hairline.
-        <div className="-mt-6 flex flex-col">
+        <div className="flex flex-col">
           {!nothingNew && (
             <section aria-label={t("home.newCards")}>
               <ul className="flex flex-col">{renderItems(interleave(fresh, freshLines), true)}</ul>

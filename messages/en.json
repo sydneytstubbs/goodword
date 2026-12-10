@@ -112,8 +112,8 @@
     "noGoodWordsFriends": "Nobody you know has vouched for this yet."
   },
   "vouch": {
-    "put": "Put in a good word",
-    "putShort": "Add",
+    "put": "Add a movie or show I recommend",
+    "recommend": "Recommend this",
     "noteLabel": "Anything to add?",
     "notePlaceholder": "ep 3 is where it gets you",
     "yours": "Your good word",
@@ -123,8 +123,6 @@
     "takenBack": "Taken back.",
     "didntSave": "That didn't save. Check your connection and try again.",
     "menuLabel": "Your good word options",
-    "alreadyOnLists": "Your good word is already on these lists.",
-    "saveNote": "Save note",
     "onListAudience": "In your Recs. {names} will see it.",
     "onListInvite": "In your Recs. Invite friends to share it.",
     "onListOnlyYou": "In your Recs. Only you can see it for now.",
@@ -245,11 +243,23 @@
     "home": "Home",
     "groups": "Groups",
     "add": "Add",
+    "addRail": "Add a rec",
     "you": "My Recs",
     "activity": "Activity",
     "activityWithCount": "Activity, {count} unread",
     "invite": "Invite to {group}",
     "help": "Help"
+  },
+  "breadcrumbs": {
+    "label": "Breadcrumb",
+    "backTo": "Back to"
+  },
+  "add": {
+    "title": "Add a movie or show I recommend",
+    "crumb": "Add",
+    "submit": "Add to My Recs",
+    "save": "Save changes",
+    "already": "Your good word is already in. Change the note or who sees it."
   },
   "robot": {
     "label": "Robot guess"
@@ -497,7 +507,7 @@
       "title": "What should friends call you?",
       "body": "This is the name on every good word you put in.",
       "nameLabel": "Your name",
-      "submit": "Continue",
+      "submit": "Save name",
       "nameRequired": "Add a name so friends know who's vouching.",
       "saveFailed": "That didn't save. Check your connection and try again."
     }
@@ -532,6 +542,7 @@
   },
   "you": {
     "title": "My Recs",
+    "recsSubhead": "Movies and shows I'd tell my friends to watch.",
     "emptyTitle": "No recs yet",
     "emptyBody": "What's something you'd tell a friend to watch?",
     "groupsHeading": "Your groups",
@@ -614,7 +625,7 @@
     "filtersActive_one": "Filters, {count} on",
     "filtersActive_other": "Filters, {count} on",
     "clearAll": "Clear all",
-    "remove": "Remove {name}",
+    "showResults": "Show {results}",
     "people": "Recommended by",
     "from": "From {name}",
     "yourRecs": "Your Recs",
@@ -622,8 +633,16 @@
   },
   "settings": {
     "title": "Settings",
+    "profileTitle": "Profile",
+    "profileRow": "Photo, cover photo, and name",
+    "preferencesHeading": "Preferences",
+    "privacyHeading": "Privacy",
+    "accountTitle": "Account",
     "notificationsHeading": "Notifications",
     "notificationsIntro": "Emails from Good Word. Activity in the app shows everything, whatever you pick here.",
+    "notificationsAll": "All on",
+    "notificationsSome": "Some on",
+    "notificationsOff": "Off",
     "digest": "Weekly digest",
     "digestHint": "Thursday evenings, when friends have put in good words that week",
     "mentions": "Mentions",
@@ -657,6 +676,11 @@
     "deleteFailed": "Your account wasn't deleted. Check your connection and try again.",
     "servicesHeading": "Streaming services",
     "servicesIntro": "Tick the ones you have. On a list, “On my services” then shows only what you can watch now.",
+    "servicesNone": "None yet",
+    "servicesTwo": "{a} and {b}",
+    "servicesMore": "{a}, {b}, and {count} more",
+    "servicesCount_one": "{count} picked",
+    "servicesCount_other": "{count} picked",
     "servicesAll": "Show all {count} services",
     "servicesUnavailable": "Services didn't load. Check your connection and try again.",
     "shareHeading": "Share my Recs",
@@ -666,7 +690,7 @@
     "shareLinkLabel": "Your link",
     "shareCopy": "Copy link",
     "shareCopied": "Link copied.",
-    "shareShare": "Share",
+    "shareShare": "Share link",
     "shareShareText": "My good words on Good Word",
     "shareReset": "Reset link",
     "shareResetDone": "New link made. The old one doesn't work anymore.",
@@ -692,7 +716,7 @@
     "failed": "That didn't work. Check your connection and try again.",
     "invalidTitle": "This link doesn't work",
     "invalid": "It may have been cut off in your email app. You can change which emails you get in Settings.",
-    "openSettings": "Open settings"
+    "openSettings": "Open notification settings"
   },
   "email": {
     "brand": "Good Word",
@@ -799,8 +823,11 @@
   },
   "shareTitle": {
     "label": "Share {title}",
-    "text": "{title}, on Good Word",
-    "copied": "Link copied."
+    "recommendedBy": "Recommended by",
+    "failed": "That picture didn't load. Check your connection and try again.",
+    "saved": "Picture saved to your downloads.",
+    "ready": "Your picture is ready.",
+    "share": "Share"
   },
   "legal": {
     "updated": "Last updated October 1, 2026",
@@ -909,23 +936,24 @@
     "nothingBody": "Try rewording it, or search for titles one at a time.",
     "allAlready": "Everything there is already in My Recs.",
     "searchInstead": "Search instead",
+    "editList": "Edit your list",
     "error": "Good Word is having a moment. Try again in a minute.",
     "offline": "You're offline. Finding titles needs a connection.",
     "limited": "You've added a lot today. Try again tomorrow, or search for titles one at a time.",
     "tooMuch": "That's a lot at once. Try a shorter list, or fewer screenshots.",
     "truncated": "We found more than 100 titles. Here are the first 100.",
-    "fromSheet": "Have a list already? Add recs",
+    "fromAdd": "Have a list already? Add recs",
     "openButton": "Add recs",
     "resume_one": "You have {count} rec left to review.",
     "resume_other": "You have {count} recs left to review.",
-    "finish": "Finish"
+    "finish": "Finish reviewing"
   },
   "importDeck": {
     "title": "Check your recs",
     "progress": "{current} of {total}",
     "back": "Back",
     "close": "Back to My Recs",
-    "add": "Add",
+    "add": "Add to My Recs",
     "edit": "Edit",
     "skip": "Skip",
     "keyAdd": "A",
@@ -956,7 +984,7 @@
     "doneDuplicates_one": "{count} was already in My Recs.",
     "doneDuplicates_other": "{count} were already in My Recs.",
     "viewMyRecs": "View My Recs",
-    "addMore": "Add more",
+    "addMore": "Add more recs",
     "stillFindingTitle": "Still finding your titles",
     "stillFindingBody": "Check back in a minute.",
     "unfinishedTitle": "This import didn't finish",
@@ -1039,19 +1067,18 @@
     "commentsHeading": "Comments from friends",
     "viewAll": "View all",
     "viewAllLabel_one": "View {count} comment on {title}",
-    "viewAllLabel_other": "View all {count} comments on {title}",
-    "recommend": "Recommend this"
+    "viewAllLabel_other": "View all {count} comments on {title}"
   },
   "sharePrompt": {
     "title": "Share your Recs with friends?",
     "body": "Your friends will see the good words you share. Nothing changes for your groups.",
     "shareAll": "Share all",
-    "choose": "Choose",
+    "choose": "Choose which to share",
     "notNow": "Not now",
     "chooseTitle": "Choose what to share",
-    "share": "Share",
-    "shareCount_one": "Share {count}",
-    "shareCount_other": "Share {count}",
+    "share": "Share with friends",
+    "shareCount_one": "Share {count} good word",
+    "shareCount_other": "Share {count} good words",
     "pickOne": "Choose at least one good word to share.",
     "done_one": "Your friends can see {count} of your good words.",
     "done_other": "Your friends can see {count} of your good words.",
@@ -1066,8 +1093,6 @@
     "emptyTitle": "Your couch is wide open",
     "emptyBody": "Save anything your friends vouch for, and it'll wait here for a night when the remote's all yours.",
     "goHome": "Find something on Home",
-    "recommend": "Recommend it",
-    "recommendFor": "Recommend {title}",
     "noResults": "Nothing on your want to watch like that.",
     "count_one": "{count} title",
     "count_other": "{count} titles",
@@ -1080,6 +1105,14 @@
     "choose": "Choose a photo",
     "change": "Change photo",
     "remove": "Remove photo",
+    "cover": "Cover photo",
+    "coverHint": "A wide picture across the top of your Recs. Friends see it there too.",
+    "chooseCover": "Choose a cover photo",
+    "changeCover": "Change cover photo",
+    "removeCover": "Remove cover photo",
+    "coverCropHint": "Drag to move it. Only the box shows.",
+    "coverSaved": "Cover photo updated.",
+    "coverRemoved": "Cover photo removed.",
     "use": "Use this photo",
     "cancel": "Pick another",
     "zoom": "Zoom",
@@ -1089,7 +1122,6 @@
     "unreadable": "That file didn't open as a photo. Try a JPG or PNG.",
     "uploadFailed": "That didn't upload. Check your connection and try again.",
     "saved": "Photo updated.",
-    "removed": "Photo removed.",
-    "nameHint": "Your name and email are in Settings."
+    "removed": "Photo removed."
   }
 }

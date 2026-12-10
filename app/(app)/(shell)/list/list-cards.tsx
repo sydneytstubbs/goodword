@@ -7,6 +7,7 @@ import { RecCardGrid } from "@/components/domain/rec-card";
 import type { Group, Service, ListCard } from "@/components/domain/types";
 import { groupsEnabled } from "@/lib/flags";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Milestone } from "@/components/ui/milestone";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
@@ -26,7 +27,7 @@ import {
 } from "@/lib/good-words/filters";
 import { applyOverlays, type ListScope } from "@/lib/good-words/list";
 import { t } from "@/lib/messages";
-import { useAdd } from "../add";
+import { useAdd } from "../add-provider";
 import { useGoodWords } from "../good-words";
 import { useWantToWatch } from "../want-to-watch";
 
@@ -125,7 +126,7 @@ export function ListCards({
   const wantToWatch = scope.kind === "wantToWatch";
   const { overlays, viewer, groups, myServices } = useGoodWords();
   const { has } = useWantToWatch();
-  const { openAdd } = useAdd();
+  const { addLink } = useAdd();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const filters = useMemo(() => ({ ...parseFilters(searchParams), myServices, viewerId: viewer.id }), [searchParams, myServices, viewer.id]);
@@ -205,16 +206,16 @@ export function ListCards({
               />
               {/* Watched it? Make it a good word; putting it in takes it off (F17). */}
               {wantToWatch && (
-                <Button
+                <ButtonLink
+                  {...addLink({ title: card.title, entryPoint: "want_to_watch" })}
                   variant="ghost"
                   size="sm"
                   icon="add"
-                  aria-label={t("wantToWatch.recommendFor", { title: card.title.name })}
-                  onClick={() => openAdd({ title: card.title, entryPoint: "want_to_watch" })}
                   className="mt-1 -ms-1"
                 >
-                  {t("wantToWatch.recommend")}
-                </Button>
+                  {t("vouch.recommend")}
+                  <span className="sr-only">, {card.title.name}</span>
+                </ButtonLink>
               )}
             </li>
           ))}
@@ -297,11 +298,12 @@ export function NoResults({
   );
 }
 
-export function ListMilestone() {
+export function ListMilestone({ className }: { className?: string }) {
   const { milestone, dismissMilestone } = useGoodWords();
   if (!milestone) return null;
   return (
     <Milestone
+      className={className}
       line={t(milestone === "first" ? "milestone.firstLine" : "milestone.tenthLine")}
       body={t(milestone === "first" ? "milestone.firstBody" : "milestone.tenthBody")}
       onDismiss={dismissMilestone}

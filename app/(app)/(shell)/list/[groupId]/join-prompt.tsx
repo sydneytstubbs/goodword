@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { JoinPromptCard } from "@/components/domain/join-prompt-card";
 import { track } from "@/lib/events/client";
 import { dismissJoinPrompt } from "@/lib/good-words/actions";
-import { useAdd } from "../../add";
+import { useAdd } from "../../add-provider";
 
 // The first-good-word prompt (PRD F5.7, DS 5.2): a small inline card at the
 // end of the list, not a modal. It appears once you've looked around (you
@@ -14,7 +14,7 @@ import { useAdd } from "../../add";
 const DELAY_MS = 20_000;
 
 export function JoinPrompt({ groupId }: { groupId: string }) {
-  const { openAdd } = useAdd();
+  const { addLink } = useAdd();
   const [shown, setShown] = useState(false);
   const [gone, setGone] = useState(false);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -45,14 +45,18 @@ export function JoinPrompt({ groupId }: { groupId: string }) {
   }
 
   if (gone) return null;
+  const link = addLink({ source: "join_prompt", entryPoint: "join_prompt" });
   return (
     <div ref={sentinel}>
       {shown && (
         <JoinPromptCard
-          onPut={() => {
-            openAdd({ source: "join_prompt", entryPoint: "join_prompt" });
-            track("first_good_word_prompt", { action: "used" });
-            finish();
+          add={{
+            ...link,
+            onClick: () => {
+              link.onClick();
+              track("first_good_word_prompt", { action: "used" });
+              finish();
+            },
           }}
           onDismiss={() => {
             track("first_good_word_prompt", { action: "dismissed" });

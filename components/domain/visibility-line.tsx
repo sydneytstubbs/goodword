@@ -74,9 +74,9 @@ export function VisibilityLine({
 }
 
 /**
- * The audience picker's checkboxes, for a sheet of their own or a step inside
- * another sheet: Friends first when they're an option (PRD F16.2), then each
- * of your groups.
+ * The audience picker's checkboxes, for a sheet of their own or in place on
+ * the Add page, where the legend shows: Friends first when they're an option
+ * (PRD F16.2), then each of your groups.
  */
 export function GroupPickerFields({
   groups,
@@ -84,16 +84,19 @@ export function GroupPickerFields({
   onSelectedChange,
   friends,
   onFriendsChange,
+  showLegend = false,
 }: {
   groups: GroupWithCount[];
   selectedIds: string[];
   onSelectedChange: (ids: string[]) => void;
   friends?: FriendsPick;
   onFriendsChange?: (on: boolean) => void;
+  /** In a sheet, the sheet's title says it; on a page, the legend does. */
+  showLegend?: boolean;
 }) {
   return (
     <fieldset>
-      <legend className="sr-only">{t("visibility.pickerTitle")}</legend>
+      <legend className={showLegend ? "mb-1 text-label-caps text-muted" : "sr-only"}>{t("visibility.pickerTitle")}</legend>
       {friends && onFriendsChange && (
         <Checkbox
           label={t("visibility.friendsOption")}

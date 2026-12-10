@@ -48,7 +48,7 @@ function HomeCard({ title, words, comments, latest }: { title: Title; words: typ
       href="#"
       conversationHref="#"
       vouchButton={
-        <VouchButton vouched={false} round putLabel={t("home.recommend")} titleName={title.name} onPut={noop} onEditNote={noop} onChangeGroups={noop} onTakeBack={noop} />
+        <VouchButton vouched={false} round titleName={title.name} onPut={noop} onEditNote={noop} onChangeGroups={noop} onTakeBack={noop} />
       }
       now={NOW}
     />
@@ -101,7 +101,7 @@ export function ConfirmSheetVignette() {
         <VisibilityLine groups={[{ ...groups.college, memberCount: members.college.length }]} peopleCount={members.college.length} friends={{ on: true, count: 8 }} />
       </div>
       <Button variant="primary" size="lg" icon="add" fullWidth className="mt-4">
-        {t("vouch.put")}
+        {t("add.submit")}
       </Button>
     </div>
   );

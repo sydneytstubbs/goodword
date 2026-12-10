@@ -6,7 +6,7 @@ import { TitleBack } from "@/components/domain/title-back";
 import { TitleGoodWords } from "@/components/domain/title-good-words";
 import type { MyGoodWord, Title, TitlePageGoodWord } from "@/components/domain/types";
 import { VouchButton } from "@/components/domain/vouch-button";
-import { useAdd } from "../../../add";
+import { useAdd } from "../../../add-provider";
 import { useGoodWords } from "../../../good-words";
 import { WantToWatchButton } from "../../../want-to-watch";
 
@@ -40,7 +40,7 @@ export function TitleDetail({
   withBack?: boolean;
 }) {
   const { viewer, groups, friends, mineFor, takeBack } = useGoodWords();
-  const { openAdd, openEditNote, openChangeGroups } = useAdd();
+  const { openAdd, editGoodWord } = useAdd();
   const mine = mineFor(title.id, serverMine);
   const serverOwn = goodWords.find((g) => g.person.id === viewer.id);
   const others = goodWords.filter((g) => g.person.id !== viewer.id);
@@ -68,8 +68,8 @@ export function TitleDetail({
           vouched={mine !== null}
           block
           onPut={() => openAdd({ title, entryPoint: "title" })}
-          onEditNote={() => mine && openEditNote(title, mine)}
-          onChangeGroups={() => mine && openChangeGroups(title, mine)}
+          onEditNote={() => editGoodWord(title, "note")}
+          onChangeGroups={() => editGoodWord(title, "audience")}
           onTakeBack={() => mine && takeBack(title, mine)}
           withFriends={friends !== null}
         />
