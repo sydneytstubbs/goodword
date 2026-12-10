@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { SubPage } from "@/components/domain/sub-page";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { underMyRecs } from "@/lib/breadcrumbs";
 import { friendCount } from "@/lib/friends/queries";
 import { groupsEnabled } from "@/lib/flags";
 import { listMyGroups } from "@/lib/groups/queries";
@@ -16,16 +18,12 @@ export default async function AddRecsPage() {
   // Friends are an audience (PRD F16.2).
   const friends = { count: await friendCount(user.id) };
   return (
-    <main className="mx-auto flex w-full max-w-reading flex-col gap-6 px-4 py-8">
-      <div className="flex flex-col gap-3">
-        <h1 className="text-title-l text-default">{t("importRecs.title")}</h1>
-        <p className="text-body text-muted">{t("importRecs.intro")}</p>
-      </div>
+    <SubPage trail={underMyRecs()} title={t("importRecs.title")} intro={t("importRecs.intro")} gap={6}>
       <AddRecsForm
         groups={groups.map((g) => ({ id: g.id, name: g.name, memberCount: g.members.length }))}
         peopleIn={Object.fromEntries(groups.map((g) => [g.id, g.members.map((m) => m.id)]))}
         friends={friends}
       />
-    </main>
+    </SubPage>
   );
 }

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import pkg from "@/package.json";
-import { TextLink } from "@/components/ui/text-link";
+import { SubPage } from "@/components/domain/sub-page";
 import { JUSTWATCH_URL } from "@/components/domain/where-to-watch";
+import { TextLink } from "@/components/ui/text-link";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { underMyRecs } from "@/lib/breadcrumbs";
 import { t, type MessageKey } from "@/lib/messages";
 import { FeedbackForm } from "./feedback-form";
 
@@ -32,8 +34,7 @@ export default async function HelpPage() {
   const version = sha ? `${pkg.version} (${sha})` : pkg.version;
 
   return (
-    <main className="mx-auto flex w-full max-w-reading flex-col gap-12 px-4 py-8">
-      <h1 className="text-title-l text-default">{t("help.title")}</h1>
+    <SubPage trail={underMyRecs()} title={t("help.title")} gap={12}>
 
       <Section id="questions" title={t("help.faqHeading")}>
         <div className="flex flex-col gap-6">
@@ -94,7 +95,7 @@ export default async function HelpPage() {
         </div>
         <p className="text-caption text-muted">{t("help.version", { version })}</p>
       </Section>
-    </main>
+    </SubPage>
   );
 }
 

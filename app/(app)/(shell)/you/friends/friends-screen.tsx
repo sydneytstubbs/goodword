@@ -3,10 +3,12 @@
 import { startTransition, useOptimistic, useState, type ReactNode } from "react";
 import { FriendLinkCard } from "@/components/domain/friend-link-card";
 import { PersonRow } from "@/components/domain/person-row";
+import { SubPage } from "@/components/domain/sub-page";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
+import { underMyRecs } from "@/lib/breadcrumbs";
 import { cancelRequest, removeFriend, requestFriend, resetFriendLink, respondToRequest, type FriendResult } from "@/lib/friends/actions";
 import type { FriendPerson, FriendsOverview } from "@/lib/friends/queries";
 import { t } from "@/lib/messages";
@@ -90,8 +92,7 @@ export function FriendsScreen({ me, overview, link }: { me: FriendPerson; overvi
   const nobody = view.incoming.length + view.fromGroups.length + view.friends.length + view.sent.length === 0;
 
   return (
-    <main className="mx-auto flex w-full max-w-reading flex-col gap-8 px-4 py-8">
-      <h1 className="text-title-l text-default">{t("friends.title")}</h1>
+    <SubPage trail={underMyRecs()} title={t("friends.title")}>
       <FriendLinkCard me={me} link={link} justReset={justReset} onReset={() => setResetting(true)} />
 
       {nobody && <EmptyState headingLevel={2} title={t("friends.emptyTitle")} body={t("friends.emptyBody")} />}
@@ -149,7 +150,7 @@ export function FriendsScreen({ me, overview, link }: { me: FriendPerson; overvi
           </>
         }
       />
-    </main>
+    </SubPage>
   );
 }
 
