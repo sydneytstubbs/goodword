@@ -1,6 +1,6 @@
 "use client";
 
-import { copyText } from "@/lib/clipboard";
+import { useRef } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/messages";
 import { Icon } from "../icon";
@@ -8,33 +8,75 @@ import { useToast } from "../ui/toast";
 import type { Title } from "./types";
 
 /**
- * Share a title (DS 4.2.2 home, v3.9.0): a round button floating on a Home
- * card's poster. It opens the system share sheet with the title's link, or
- * copies the link where there's no share sheet. Only the title and its link
- * travel: never a friend's note or name, which are theirs to share. Someone
- * without an account signs in first, then lands on the title page.
+ * Share a title (DS 4.2.2 home, v3.10.0): a round button floating on a Home
+ * card's poster. It shares a picture: the poster with "Recommended by" and
+ * your name, through the system share sheet, or downloads it where a browser
+ * can't share pictures. Only your own name is on it, never a friend's.
  */
+
+/** "the-night-ferry.png" */
+const fileName = (name: string) =>
+  `${
+    name
+      .normalize("NFKD")
+      .replace(/[^\w\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .toLowerCase() || "good-word"
+  }.png`;
+
+function download(file: File) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function ShareTitleButton({ title, className }: { title: Title; className?: string }) {
   const { showToast } = useToast();
+  const image = useRef<Promise<File | null> | null>(null);
+
+  // Start making the picture as soon as a finger or the pointer goes down,
+  // so it's usually ready by the click and the share sheet opens at once.
+  const prepare = () =>
+    (image.current ??= fetch(`/api/share-image/${title.type}/${title.tmdbId}`)
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => (blob ? new File([blob], fileName(title.name), { type: "image/png" }) : null))
+      .catch(() => null));
+
+  const shareFile = (file: File) => navigator.share({ files: [file], title: title.name });
 
   async function share() {
     if (!title.tmdbId) return;
-    const url = `${window.location.origin}/title/${title.type}/${title.tmdbId}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: t("shareTitle.text", { title: title.name }), url });
-      } catch {
-        // Dismissing the share sheet isn't an error.
-      }
+    const file = await prepare();
+    if (!file) {
+      image.current = null;
+      showToast({ message: t("shareTitle.failed"), action: { label: t("common.retry"), onAction: () => void share() } });
       return;
     }
-    showToast({ message: (await copyText(url)) ? t("shareTitle.copied") : t("invite.copyFailed") });
+    if (!navigator.canShare?.({ files: [file] })) {
+      download(file);
+      showToast({ message: t("shareTitle.saved") });
+      return;
+    }
+    try {
+      await shareFile(file);
+    } catch (error) {
+      // Dismissing the share sheet isn't an error. If the picture took too
+      // long and the browser wants a fresh tap, the toast's Share is one.
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        showToast({ message: t("shareTitle.ready"), action: { label: t("shareTitle.share"), onAction: () => void shareFile(file).catch(() => {}) } });
+      }
+    }
   }
 
   return (
     <button
       type="button"
       onClick={share}
+      onPointerDown={prepare}
       aria-label={t("shareTitle.label", { title: title.name })}
       className={cn(
         // 44px, on the poster's own colors, so it reads on any artwork.
