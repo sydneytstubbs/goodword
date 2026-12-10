@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RateLimit } from "@/lib/rate-limit";
-import { heroSrcSet, posterSrc, posterSrcSet } from "./images";
-import { detailsToRecord, normalizeQuery, providersForRegion, recordToTitle, regionProviders, searchResultsToTitles, yearOf } from "./normalize";
+import { headshotSrc, headshotSrcSet, heroSrcSet, posterSrc, posterSrcSet } from "./images";
+import { castFromRow, detailsToExtras, detailsToRecord, normalizeQuery, providersForRegion, recordToTitle, regionProviders, searchResultsToTitles, yearOf } from "./normalize";
 import { SearchCache } from "./search-cache";
 
 // TMDB shapes are invented here, with the project's sample titles (CLAUDE.md).
@@ -207,5 +207,55 @@ describe("streaming services in a region (P1)", () => {
       { id: 8, name: "Netflix", logo: "/n.png" },
     ]);
     expect(regionProviders("US", {}, { results: null })).toEqual([]);
+  });
+});
+
+describe("cast and outside ids (F16.12)", () => {
+  it("keeps a film's top 10 billed actors in order, with a photo when there is one", () => {
+    const cast = Array.from({ length: 12 }, (_, i) => ({
+      id: 900 + i,
+      name: ["Priya", "Jonah", "Tess", "Mo", "Luis", "Bea"][i % 6] + ` ${i}`,
+      character: `Role ${i}`,
+      order: 11 - i,
+      profile_path: i === 11 ? null : `/p${i}.jpg`,
+    }));
+    const extras = detailsToExtras("movie", { id: 505, credits: { cast }, external_ids: { imdb_id: "tt0123456", wikidata_id: "Q42" } });
+    expect(extras.cast).toHaveLength(10);
+    expect(extras.cast[0]).toEqual({ id: 911, name: "Bea 11", character: "Role 11", profile_path: null });
+    expect(extras.cast[1].profile_path).toBe("/p10.jpg");
+    expect(extras.imdb_id).toBe("tt0123456");
+    expect(extras.wikidata_id).toBe("Q42");
+  });
+
+  it("uses a show's series regulars with the role they played most", () => {
+    const extras = detailsToExtras("tv", {
+      id: 101,
+      aggregate_credits: {
+        cast: [
+          { id: 1, name: "Tess", order: 0, roles: [{ character: "Guest", episode_count: 1 }, { character: "Captain Vale", episode_count: 20 }] },
+          { id: 1, name: "Tess", order: 1, roles: [] },
+          { id: 2, name: "Mo", order: 2, adult: true },
+          { id: 3, name: "", order: 3 },
+        ],
+      },
+    });
+    expect(extras.cast).toEqual([{ id: 1, name: "Tess", character: "Captain Vale", profile_path: null }]);
+  });
+
+  it("drops ids that don't look right, and copes with no credits", () => {
+    const extras = detailsToExtras("movie", { id: 1, external_ids: { imdb_id: "nope", wikidata_id: "42" } });
+    expect(extras).toEqual({ cast: [], imdb_id: null, wikidata_id: null });
+  });
+
+  it("reads a stored cast back, and treats a missing one as not fetched", () => {
+    expect(castFromRow(null)).toBeNull();
+    expect(castFromRow([{ id: 1, name: "Luis", character: null, profile_path: "/l.jpg" }, { id: 0, name: "x" }])).toEqual([
+      { id: 1, name: "Luis", character: null, profile_path: "/l.jpg" },
+    ]);
+  });
+
+  it("builds headshot URLs from TMDB's profile sizes", () => {
+    expect(headshotSrc("/l.jpg")).toBe("https://image.tmdb.org/t/p/w185/l.jpg");
+    expect(headshotSrcSet("/l.jpg")).toContain("h632/l.jpg 421w");
   });
 });

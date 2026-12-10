@@ -131,6 +131,79 @@ export function detailsToRecord(type: TitleType, raw: Raw): TitleRecord | null {
   };
 }
 
+/** One billed actor on a title (PRD F16.12): the `titles.cast` json. */
+export type CastMember = { id: number; name: string; character: string | null; profile_path: string | null };
+
+/** The most cast a title keeps (F16.12). */
+export const MAX_CAST = 10;
+
+/** What a details call adds beyond the `titles` row's core: cast and outside ids (F16.12). */
+export type TitleExtras = { cast: CastMember[]; imdb_id: string | null; wikidata_id: string | null };
+
+function castMember(raw: Raw, character: string | null): CastMember | null {
+  const id = num(raw?.id);
+  const name = str(raw?.name);
+  if (!id || !name || raw.adult === true) return null;
+  return { id, name, character, profile_path: str(raw.profile_path) };
+}
+
+/**
+ * The top billed cast from a details response that appended `credits` (movies)
+ * or `aggregate_credits` (shows). Shows use the series' regulars across
+ * seasons, with the character they played in the most episodes.
+ */
+export function castFrom(type: TitleType, raw: Raw): CastMember[] {
+  const credits = (type === "movie" ? raw.credits : raw.aggregate_credits) as Raw | undefined;
+  const list = credits && Array.isArray(credits.cast) ? (credits.cast as Raw[]) : [];
+  const ordered = [...list].filter((c) => c && typeof c === "object").sort((a, b) => {
+    const ao = typeof a.order === "number" ? a.order : Number.MAX_SAFE_INTEGER;
+    const bo = typeof b.order === "number" ? b.order : Number.MAX_SAFE_INTEGER;
+    return ao - bo;
+  });
+  const seen = new Set<number>();
+  const cast: CastMember[] = [];
+  for (const raw of ordered) {
+    let character = str(raw.character);
+    if (type === "tv" && Array.isArray(raw.roles)) {
+      const best = (raw.roles as Raw[])
+        .filter((r) => r && str(r.character))
+        .sort((a, b) => (num(b.episode_count) ?? 0) - (num(a.episode_count) ?? 0))[0];
+      character = best ? str(best.character) : null;
+    }
+    const member = castMember(raw, character);
+    if (!member || seen.has(member.id)) continue;
+    seen.add(member.id);
+    cast.push(member);
+    if (cast.length === MAX_CAST) break;
+  }
+  return cast;
+}
+
+/** IMDb and Wikidata ids from an appended `external_ids`, when they look right. */
+export function externalIdsFrom(raw: Raw): Pick<TitleExtras, "imdb_id" | "wikidata_id"> {
+  const ids = raw.external_ids as Raw | undefined;
+  const imdb = str(ids?.imdb_id) ?? str(raw.imdb_id);
+  const wikidata = str(ids?.wikidata_id);
+  return {
+    imdb_id: imdb && /^tt\d{1,10}$/.test(imdb) ? imdb : null,
+    wikidata_id: wikidata && /^Q\d{1,12}$/.test(wikidata) ? wikidata : null,
+  };
+}
+
+/** Cast and outside ids from a details response (F16.12). */
+export function detailsToExtras(type: TitleType, raw: Raw): TitleExtras {
+  return { cast: castFrom(type, raw), ...externalIdsFrom(raw) };
+}
+
+/** A `titles.cast` value read back from the database, cleaned the same way. */
+export function castFromRow(value: unknown): CastMember[] | null {
+  if (!Array.isArray(value)) return null;
+  return value
+    .map((raw) => (raw && typeof raw === "object" ? castMember(raw as Raw, str((raw as Raw).character)) : null))
+    .filter((m): m is CastMember => m !== null)
+    .slice(0, MAX_CAST);
+}
+
 /** A cached row to the shape components use. */
 export function recordToTitle(record: Omit<TitleRecord, "overview" | "original_title">): Title {
   return {

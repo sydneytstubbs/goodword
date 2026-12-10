@@ -6,6 +6,8 @@ import type { GroupWithCount } from "@/components/domain/visibility-line";
 import type { SwitcherGroup } from "@/components/domain/group-switcher";
 import { resolveGenreAccent } from "@/lib/genre-accent";
 import type { WatchProviders } from "@/lib/tmdb/normalize";
+import type { CastMember } from "@/lib/tmdb/normalize";
+import type { ShownFacts } from "@/lib/title-facts/verify";
 
 /** A fixed "now", so relative times and screenshots never drift. */
 export const NOW = new Date("2026-09-28T18:00:00Z");
@@ -83,6 +85,39 @@ export const providers: WatchProviders = {
     { id: 10, name: "Amazon Video", logo: null },
   ],
   link: "https://www.themoviedb.org/",
+};
+
+/** Cast (PRD F16.12), invented people with no photos, so the initials show. */
+export const cast: CastMember[] = [
+  { id: 1, name: "Priya Anand", character: "Captain Vale", profile_path: null },
+  { id: 2, name: "Jonah Reyes", character: "The Night Purser", profile_path: null },
+  { id: 3, name: "Tess", character: "Herself", profile_path: null },
+  { id: 4, name: "Mo Okafor", character: "Deckhand", profile_path: null },
+  { id: 5, name: "Luis Ferreira", character: null, profile_path: null },
+];
+
+/** Why it matters and Behind the scenes (F16.12), invented, about The Night Ferry. */
+export const facts: ShownFacts = {
+  matters: [
+    {
+      text: "It came out the year the last overnight ferries on the coast were cut, and critics read it as a goodbye to them.",
+      source_sentence: "Invented for the styleguide.",
+      section: "Themes",
+    },
+    {
+      text: "Critics at the time called it a quiet show about the people who keep a town running while it sleeps.",
+      source_sentence: "Invented for the styleguide, too.",
+      section: "Reception",
+    },
+  ],
+  behind: [
+    {
+      text: "Every episode was filmed aboard a working ferry between its real crossings.",
+      source_sentence: "Invented for the styleguide, again.",
+      section: "Production › Filming",
+    },
+  ],
+  wikipediaUrl: "https://en.wikipedia.org/wiki/Ferry",
 };
 
 export const comments: CommentData[] = [

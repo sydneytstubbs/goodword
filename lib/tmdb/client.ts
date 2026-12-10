@@ -1,12 +1,14 @@
 import "server-only";
 import type { Title, TitleType } from "@/components/domain/types";
 import {
+  detailsToExtras,
   detailsToRecord,
   NO_PROVIDERS,
   providersForRegion,
   regionProviders,
   searchResultsToTitles,
   type Provider,
+  type TitleExtras,
   type TitleRecord,
   type WatchProviders,
 } from "./normalize";
@@ -63,9 +65,13 @@ export async function searchTitles(query: string, signal?: AbortSignal): Promise
 }
 
 /** Details for one movie or show, or null if TMDB doesn't have it (or it's adult). */
-export async function fetchTitleDetails(type: TitleType, tmdbId: number): Promise<TitleRecord | null> {
+export async function fetchTitleDetails(type: TitleType, tmdbId: number): Promise<(TitleRecord & TitleExtras) | null> {
   try {
-    return detailsToRecord(type, await get(`/${type}/${tmdbId}`, {}));
+    // Cast and outside ids ride along in the same call (F16.12): no extra request.
+    const credits = type === "movie" ? "credits" : "aggregate_credits";
+    const raw = await get(`/${type}/${tmdbId}`, { append_to_response: `${credits},external_ids` });
+    const record = detailsToRecord(type, raw);
+    return record ? { ...record, ...detailsToExtras(type, raw) } : null;
   } catch (error) {
     if (error instanceof TmdbError && error.status === 404) return null;
     throw error;

@@ -93,6 +93,7 @@ export default async function HelpPage() {
           </a>
           <p className="text-caption text-muted">{t("help.justWatchNotice")}</p>
         </div>
+        <p className="text-caption text-muted">{t("help.wikipediaNotice")}</p>
         <p className="text-caption text-muted">{t("help.version", { version })}</p>
       </Section>
     </SubPage>

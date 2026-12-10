@@ -81,6 +81,9 @@
     "comments_other": "{count} comments",
     "unseenComments": "New comments",
     "whereToWatch": "Where to watch",
+    "cast": "Cast",
+    "whyItMatters": "Why it matters",
+    "behindTheScenes": "Behind the scenes",
     "genres": "Genres",
     "goodWords": "Good words",
     "more": "More",
@@ -114,6 +117,14 @@
     "detailRuntime": "Runtime",
     "detailSeasons": "Seasons",
     "detailOriginalTitle": "Original title"
+  },
+  "titleCast": {
+    "listLabel": "Cast, in billing order",
+    "as": "as"
+  },
+  "titleFacts": {
+    "fromWikipedia": "From Wikipedia",
+    "license": "Text adapted under CC BY-SA 4.0"
   },
   "titleDetail": {
     "loading": "Loading title",
@@ -835,7 +846,8 @@
     "tmdbLogo": "The Movie Database (TMDB)",
     "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "justWatchLogo": "JustWatch",
-    "justWatchNotice": "Streaming data from JustWatch."
+    "justWatchNotice": "Streaming data from JustWatch.",
+    "wikipediaNotice": "Title facts from Wikipedia and Wikidata. Wikipedia text is used under CC BY-SA 4.0."
   },
   "share": {
     "title": "{name}'s Recs",
@@ -863,7 +875,7 @@
       "s3h": "Who can see it",
       "s3b": "Members of a group see that group's members, the good words shared into it, and its conversations. Nobody outside your groups can see any of it, unless you turn on Share my Recs in Settings: that makes a read-only page of your own good words and notes for anyone with its link, never your groups or anyone else. Turn it off or reset it and the old link stops working. Nothing on Good Word is indexed by search engines. Your email address is never shown to other people.",
       "s4h": "Services we use",
-      "s4b": "Supabase stores the app's data and handles sign-in. Vercel hosts the app. Resend sends our emails. Google handles sign-in if you choose Continue with Google. If you use Add recs, the text and screenshots you add are sent to Anthropic, whose AI model reads the show and movie titles in them; it doesn't recommend anything. Title details and posters come from TMDB, with streaming data from JustWatch; they don't receive your personal data. There are no third-party analytics or advertising trackers.",
+      "s4b": "Supabase stores the app's data and handles sign-in. Vercel hosts the app. Resend sends our emails. Google handles sign-in if you choose Continue with Google. If you use Add recs, the text and screenshots you add are sent to Anthropic, whose AI model reads the show and movie titles in them; it doesn't recommend anything. Title details, cast, and posters come from TMDB, with streaming data from JustWatch, and title facts come from Wikipedia and Wikidata, picked from the article by Anthropic's model; none of them receive your personal data. There are no third-party analytics or advertising trackers.",
       "s5h": "Emails",
       "s5b": "We send sign-in links, and, if you leave them on, a weekly digest, mention emails, and a note when someone joins your group. Every email has a one-click unsubscribe, and you can change them any time in Settings. We don't track whether you open our emails.",
       "s6h": "Keeping and deleting your data",
@@ -885,7 +897,7 @@
       "s3h": "Being a good member",
       "s3b": "Don't use Good Word to harass anyone, share anything illegal, impersonate someone, send spam, or try to get into groups, accounts, or data that aren't yours. Group owners can remove members, and we may suspend accounts that break these rules.",
       "s4h": "Titles and streaming data",
-      "s4b": "Title details and posters come from TMDB, and where-to-watch data comes from JustWatch. They're provided as they are, and may be incomplete or out of date. Good Word isn't endorsed or certified by TMDB or JustWatch.",
+      "s4b": "Title details, cast, and posters come from TMDB, where-to-watch data comes from JustWatch, and title facts are adapted from Wikipedia under CC BY-SA 4.0. They're provided as they are, and may be incomplete or out of date. Good Word isn't endorsed or certified by TMDB, JustWatch, or Wikipedia.",
       "s5h": "The service",
       "s5b": "Good Word is new and still changing. We work to keep it running and your data safe, but it's provided as it is, without guarantees that it will always be available or free of errors. As far as the law allows, we aren't liable for indirect losses from using it.",
       "s6h": "Ending",
@@ -932,7 +944,12 @@
     "h7Target": "Comments, and how many people wrote them",
     "comments": "Comments",
     "commenters": "People",
-    "failed": "The numbers didn't load. Try again in a minute."
+    "failed": "The numbers didn't load. Try again in a minute.",
+    "titleFacts": "Cast and title facts",
+    "titleFactsStatus": "{onLists} titles on lists. {withFacts} have facts. {waiting} still to fill in.",
+    "titleFactsFailed": "Couldn't count titles. Reload to try again.",
+    "titleFactsRun_one": "Fill in the next title",
+    "titleFactsRun_other": "Fill in the next {count} titles"
   },
   "importRecs": {
     "title": "Add recs",

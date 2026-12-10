@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { t, type MessageKey } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
+import { TitleFactsBackfill } from "./title-facts-backfill";
 
 export const metadata: Metadata = { title: "Metrics · Good Word" };
 
@@ -161,6 +162,7 @@ export default async function MetricsPage() {
           </section>
         ))
       )}
+      <TitleFactsBackfill />
     </main>
   );
 }

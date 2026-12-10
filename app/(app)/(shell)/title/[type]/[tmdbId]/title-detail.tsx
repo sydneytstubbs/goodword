@@ -5,6 +5,8 @@ import { RecCardDetail } from "@/components/domain/rec-card";
 import { TitleBack } from "@/components/domain/title-back";
 import { TitleGoodWords } from "@/components/domain/title-good-words";
 import type { MyGoodWord, Title, TitlePageGoodWord } from "@/components/domain/types";
+import type { CastMember } from "@/lib/tmdb/normalize";
+import type { ShownFacts } from "@/lib/title-facts/verify";
 import { VouchButton } from "@/components/domain/vouch-button";
 import { useAdd } from "../../../add-provider";
 import { useGoodWords } from "../../../good-words";
@@ -23,6 +25,8 @@ export function TitleDetail({
   conversation,
   overview,
   originalTitle,
+  cast,
+  facts,
   headingLevel = 1,
   withBack = false,
 }: {
@@ -34,6 +38,10 @@ export function TitleDetail({
   conversation?: ReactNode;
   overview?: ReactNode;
   originalTitle?: string;
+  /** Top billed cast (PRD F16.12). */
+  cast?: CastMember[];
+  /** Why it matters and Behind the scenes (F16.12). */
+  facts?: ShownFacts | null;
   /** Beside a conversation on desktop, the conversation has the page's h1. */
   headingLevel?: 1 | 2;
   /** Back on the poster: the title page on its own, not beside a conversation. */
@@ -87,6 +95,8 @@ export function TitleDetail({
       conversation={conversation}
       whereToWatch={whereToWatch}
       originalTitle={originalTitle}
+      cast={cast}
+      facts={facts}
     />
   );
 }
