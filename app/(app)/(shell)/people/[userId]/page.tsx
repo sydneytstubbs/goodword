@@ -7,6 +7,7 @@ import { personList } from "@/lib/good-words/queries";
 import { friendIds } from "@/lib/friends/queries";
 import { groupsEnabled } from "@/lib/flags";
 import { listMyGroups } from "@/lib/groups/queries";
+import { coverFor } from "@/lib/profile-images/queries";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/lib/messages";
 import { PersonList } from "./person-list";
@@ -45,16 +46,19 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
   }
 
   // Their good words you can see, and only them on each card (the one card query, PRD F16.11).
-  const list = await personList(
-    userId,
-    shared.map((g) => g.id),
-    profile.region,
-  );
+  const [list, cover] = await Promise.all([
+    personList(
+      userId,
+      shared.map((g) => g.id),
+      profile.region,
+    ),
+    coverFor(userId),
+  ]);
   await recordEvent("list_viewed", { list: "person", filters: filterKeys(await searchParams), new_count: 0 }, user.id);
 
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 py-8">
-      <PersonList name={name} groups={groupsEnabled ? shared.map(({ id, name }) => ({ id, name })) : []} friend={friend} list={list} />
+      <PersonList name={name} cover={cover} groups={groupsEnabled ? shared.map(({ id, name }) => ({ id, name })) : []} friend={friend} list={list} />
     </main>
   );
 }

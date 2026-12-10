@@ -12,7 +12,7 @@ export function weekendPromptEmail(links: EmailLinks): Email {
   const footer: Footer = {
     why: t("email.weekend.why"),
     unsubscribe: { label: t("email.weekend.unsubscribe"), href: links.unsubscribe },
-    settings: { label: t("email.settings"), href: `${origin}/you/settings` },
+    settings: { label: t("email.settings"), href: `${origin}/you/settings/notifications` },
   };
   const rows = [
     row(`<p style="${styles.heading}margin:0;">${escapeHtml(subject)}</p>`, "0 0 12px 0"),

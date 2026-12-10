@@ -27,7 +27,7 @@ export function mentionEmail(batch: MentionBatch, links: EmailLinks): Email {
   const footer: Footer = {
     why: word ? t("email.mention.whyWord") : t("email.mention.why", { group: batch.group_name ?? "" }),
     unsubscribe: { label: t("email.mention.unsubscribe"), href: links.unsubscribe },
-    settings: { label: t("email.settings"), href: `${origin}/you/settings` },
+    settings: { label: t("email.settings"), href: `${origin}/you/settings/notifications` },
   };
 
   const comments = batch.comments.map((c) => ({

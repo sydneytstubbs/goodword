@@ -25,7 +25,7 @@ export function groupJoinEmail(joins: JoinBatch, links: EmailLinks): Email {
   const footer: Footer = {
     why: t("email.groupJoin.why", { groups: joinList(groups.map(([, g]) => g.name)) }),
     unsubscribe: { label: t("email.groupJoin.unsubscribe"), href: links.unsubscribe },
-    settings: { label: t("email.settings"), href: `${origin}/you/settings` },
+    settings: { label: t("email.settings"), href: `${origin}/you/settings/notifications` },
   };
 
   const rows = [

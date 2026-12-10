@@ -22,7 +22,7 @@ export function digestEmail(content: DigestContent, links: EmailLinks): Email {
   const footer: Footer = {
     why: t("email.digest.why"),
     unsubscribe: { label: t("email.digest.unsubscribe"), href: links.unsubscribe },
-    settings: { label: t("email.settings"), href: `${origin}/you/settings` },
+    settings: { label: t("email.settings"), href: `${origin}/you/settings/notifications` },
   };
   const homeHref = `${origin}/home?${new URLSearchParams(REF)}`;
 

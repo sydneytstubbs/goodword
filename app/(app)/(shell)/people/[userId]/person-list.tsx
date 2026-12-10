@@ -1,5 +1,6 @@
 "use client";
 
+import { ProfileCover } from "@/components/domain/profile-cover";
 import type { List } from "@/components/domain/types";
 import { Icon } from "@/components/icon";
 import { GroupDot, type Group } from "@/components/ui/chip";
@@ -8,13 +9,27 @@ import { joinList } from "@/lib/format";
 import { t } from "@/lib/messages";
 import { ListCards } from "../../list/list-cards";
 
-// Person view (PRD F8): their name, the groups you share (and whether
-// they're your friend), and their good words you can see, with the usual filters. The empty scope keeps your
-// own pending good words out of their Recs.
-export function PersonList({ name, groups, friend = false, list }: { name: string; groups: Group[]; friend?: boolean; list: List }) {
+// Person view (PRD F8): their cover photo if they have one (F1, v1.10.0),
+// their name, the groups you share (and whether they're your friend), and
+// their good words you can see, with the usual filters. The empty scope keeps
+// your own pending good words out of their Recs.
+export function PersonList({
+  name,
+  cover,
+  groups,
+  friend = false,
+  list,
+}: {
+  name: string;
+  cover?: string | null;
+  groups: Group[];
+  friend?: boolean;
+  list: List;
+}) {
   return (
     <>
       <header className="flex flex-col gap-2">
+        {cover && <ProfileCover src={cover} className="mb-2" />}
         <h1 className="text-title-l text-default break-words">{t("people.title", { name })}</h1>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted">
           {friend && (

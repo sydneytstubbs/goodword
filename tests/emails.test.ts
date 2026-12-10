@@ -126,7 +126,7 @@ describe("weekly digest", () => {
     const { html, text } = digestEmail(digest(), LINKS);
     expect(text).toContain("You're getting this because you have friends or groups on Good Word.");
     expect(hrefs(html)).toContain(LINKS.unsubscribe);
-    expect(hrefs(html)).toContain(`${ORIGIN}/you/settings`);
+    expect(hrefs(html)).toContain(`${ORIGIN}/you/settings/notifications`);
     expect(text).toContain(`Unsubscribe from the weekly digest: ${LINKS.unsubscribe}`);
   });
 

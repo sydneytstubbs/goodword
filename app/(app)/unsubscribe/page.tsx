@@ -27,7 +27,7 @@ export default async function UnsubscribePage({ searchParams }: PageProps<"/unsu
             title={t("unsubscribe.invalidTitle")}
             body={t("unsubscribe.invalid")}
             action={
-              <ButtonLink href="/you/settings" variant="secondary">
+              <ButtonLink href="/you/settings/notifications" variant="primary" size="lg">
                 {t("unsubscribe.openSettings")}
               </ButtonLink>
             }

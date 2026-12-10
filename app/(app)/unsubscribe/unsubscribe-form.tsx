@@ -58,12 +58,12 @@ export function UnsubscribeForm({ token, pref }: { token: string; pref: EmailPre
             {t("common.undo")}
           </Button>
         ) : state.status === "on" ? null : (
-          <Button type="submit" variant="primary" loading={pending}>
+          <Button type="submit" variant="primary" size="lg" loading={pending}>
             {state.status === "failed" ? t("common.retry") : t("unsubscribe.confirm", { kind })}
           </Button>
         )}
       </form>
-      <TextLink href="/you/settings" variant="standalone" className="self-start">
+      <TextLink href="/you/settings/notifications" variant="standalone" className="self-start">
         {t("unsubscribe.openSettings")}
       </TextLink>
     </div>

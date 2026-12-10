@@ -1,76 +1,75 @@
 import type { Metadata } from "next";
+import { SubPage } from "@/components/domain/sub-page";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { SettingsGroup, SettingsRow } from "@/components/ui/settings-rows";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { underMyRecs } from "@/lib/breadcrumbs";
 import { t } from "@/lib/messages";
-import { siteOrigin } from "@/lib/origin";
-import { regionOptions } from "@/lib/regions";
-import { createClient } from "@/lib/supabase/server";
 import { safeRegion } from "@/lib/titles/providers";
-import { fetchRegionProviders } from "@/lib/tmdb/client";
-import type { Provider } from "@/lib/tmdb/normalize";
-import { AccountSettings } from "./account";
-import { NotificationSettings, type Prefs } from "./notifications";
-import { StreamingServices } from "./services";
-import { ShareList } from "./share-list";
-import { YourData } from "./your-data";
+import { signOut } from "./actions";
+import { myServiceIds, notificationPrefs, regionProviders, shareLink } from "./data";
+import { LegacySettingsHash } from "./legacy-hash";
+import type { Prefs } from "./notifications";
 
 export const metadata: Metadata = { title: "Settings · Good Word" };
 
-// Settings (PRD F11, DS 5.16), grouped: Account, Streaming services (P1),
-// Notifications (F7.7), Share my Recs (F9), Your data (F1). Email footers
-// link to #notifications; "On my services" links to #services.
-export default async function SettingsPage() {
-  const { user, profile } = await requireOnboardedUser("/you/settings");
-  const supabase = await createClient();
-  const region = safeRegion(profile.region);
-  const [{ data, error }, services, share, providers] = await Promise.all([
-    supabase.from("notification_prefs").select("digest, mention_email, group_joins, weekend_prompt").eq("user_id", user.id).maybeSingle(),
-    supabase.from("streaming_services").select("provider_ids").eq("user_id", user.id).eq("region", region).maybeSingle(),
-    supabase.from("share_links").select("enabled, token, view_count").eq("user_id", user.id).maybeSingle(),
-    // If TMDB is down, the rest of Settings still works.
-    fetchRegionProviders(region).catch((): Provider[] => []),
-  ]);
-  if (error || services.error || share.error) throw new Error("settings didn't load");
-  // No row yet means the defaults: everything on.
-  const prefs: Prefs = {
-    digest: data?.digest ?? true,
-    mention_email: data?.mention_email ?? true,
-    group_joins: data?.group_joins ?? true,
-    weekend_prompt: data?.weekend_prompt ?? true,
-  };
-
-  return (
-    <main className="mx-auto flex w-full max-w-reading flex-col gap-10 px-4 py-8">
-      <h1 className="text-title-l text-default">{t("settings.title")}</h1>
-      <Section id="account" title={t("settings.accountHeading")}>
-        <AccountSettings name={profile.display_name} email={user.email ?? ""} region={profile.region} regions={regionOptions()} />
-      </Section>
-      <Section id="services" title={t("settings.servicesHeading")} intro={t("settings.servicesIntro")}>
-        <StreamingServices key={region} region={region} providers={providers} initial={(services.data?.provider_ids as number[] | undefined) ?? []} />
-      </Section>
-      <Section id="notifications" title={t("settings.notificationsHeading")} intro={t("settings.notificationsIntro")}>
-        <NotificationSettings initial={prefs} />
-      </Section>
-      <Section id="share" title={t("settings.shareHeading")} intro={t("settings.shareIntro")}>
-        <ShareList
-          origin={await siteOrigin()}
-          initial={{ enabled: share.data?.enabled ?? false, token: (share.data?.token as string | undefined) ?? null, views: share.data?.view_count ?? 0 }}
-        />
-      </Section>
-      <Section id="your-data" title={t("settings.dataHeading")}>
-        <YourData />
-      </Section>
-    </main>
-  );
+/** "Netflix, Hulu, and 2 more"; just a count if TMDB didn't say their names. */
+function servicesValue(picked: number[], names: Map<number, string>): string {
+  if (picked.length === 0) return t("settings.servicesNone");
+  const known = picked.map((id) => names.get(id)).filter((name): name is string => Boolean(name));
+  if (known.length < picked.length) return t("settings.servicesCount", { count: picked.length });
+  if (known.length === 1) return known[0];
+  if (known.length === 2) return t("settings.servicesTwo", { a: known[0], b: known[1] });
+  return t("settings.servicesMore", { a: known[0], b: known[1], count: known.length - 2 });
 }
 
-function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
+function notificationsValue(prefs: Prefs): string {
+  const on = Object.values(prefs).filter(Boolean).length;
+  return on === 0 ? t("settings.notificationsOff") : on === Object.keys(prefs).length ? t("settings.notificationsAll") : t("settings.notificationsSome");
+}
+
+// Settings (PRD F11, DS 5.16, v1.10.0): an index, like a phone's. Your
+// profile first, then a row for each page, each saying what's set, then
+// Sign out on its own.
+export default async function SettingsPage() {
+  const { user, profile } = await requireOnboardedUser("/you/settings");
+  const region = safeRegion(profile.region);
+  const [prefs, picked, providers, share] = await Promise.all([
+    notificationPrefs(user.id),
+    myServiceIds(user.id, region),
+    regionProviders(region),
+    shareLink(user.id),
+  ]);
+  const names = new Map(providers.map((p) => [p.id, p.name]));
+
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="flex flex-col gap-3">
-      <h2 id={`${id}-heading`} className="text-title-m text-default">
-        {title}
-      </h2>
-      {intro && <p className="text-body text-muted">{intro}</p>}
-      {children}
-    </section>
+    <SubPage trail={underMyRecs()} title={t("settings.title")}>
+      <LegacySettingsHash />
+      <SettingsGroup id="profile">
+        <SettingsRow
+          href="/you/settings/profile"
+          label={profile.display_name}
+          description={t("settings.profileRow")}
+          leading={<Avatar person={{ id: user.id, name: profile.display_name }} size={56} decorative />}
+        />
+      </SettingsGroup>
+      <SettingsGroup id="preferences" heading={t("settings.preferencesHeading")}>
+        <SettingsRow href="/you/settings/services" icon="whereToWatch" label={t("settings.servicesHeading")} value={servicesValue(picked, names)} />
+        <SettingsRow href="/you/settings/notifications" icon="activity" label={t("settings.notificationsHeading")} value={notificationsValue(prefs)} />
+      </SettingsGroup>
+      <SettingsGroup id="privacy" heading={t("settings.privacyHeading")}>
+        <SettingsRow href="/you/settings/sharing" icon="copyLink" label={t("settings.shareHeading")} value={share.enabled ? t("common.on") : t("common.off")} />
+      </SettingsGroup>
+      <SettingsGroup id="account" heading={t("settings.accountHeading")}>
+        <SettingsRow href="/you/settings/account" icon="you" label={t("settings.accountTitle")} value={user.email} />
+        <SettingsRow href="/you/help" icon="help" label={t("you.helpLink")} />
+      </SettingsGroup>
+      <form action={signOut}>
+        <Button type="submit" variant="secondary" size="lg" icon="signOut" className="w-full md:w-auto">
+          {t("settings.signOut")}
+        </Button>
+      </form>
+    </SubPage>
   );
 }

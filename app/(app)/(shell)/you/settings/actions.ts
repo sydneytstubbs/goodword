@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { AVATAR_BUCKET } from "@/lib/avatars/paths";
+import { PROFILE_IMAGES } from "@/lib/profile-images/paths";
 import type { EmailPref } from "@/lib/email/secrets";
 import { recordEvent } from "@/lib/events/server";
 import { setNotice } from "@/lib/notice";
@@ -88,9 +88,11 @@ export async function deleteAccount(): Promise<{ ok: false }> {
     return { ok: false };
   }
   const admin = createAdminClient();
-  // Your photos go too (PRD F2.4); storage isn't removed with the user.
-  const { data: photos } = await admin.storage.from(AVATAR_BUCKET).list(data.user.id);
-  if (photos?.length) await admin.storage.from(AVATAR_BUCKET).remove(photos.map((f) => `${data.user.id}/${f.name}`));
+  // Your photo and cover photo go too (PRD F1); storage isn't removed with the user.
+  for (const { bucket } of Object.values(PROFILE_IMAGES)) {
+    const { data: files } = await admin.storage.from(bucket).list(data.user.id);
+    if (files?.length) await admin.storage.from(bucket).remove(files.map((f) => `${data.user.id}/${f.name}`));
+  }
   const deleted = await admin.auth.admin.deleteUser(data.user.id);
   if (deleted.error) {
     console.error("account deletion: delete failed", deleted.error.status);
