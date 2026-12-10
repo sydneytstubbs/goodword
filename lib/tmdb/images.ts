@@ -25,3 +25,16 @@ export function heroSrcSet(path: string): string {
 export function logoSrc(path: string): string {
   return `${TMDB_IMAGE_BASE}w92${path}`;
 }
+
+/**
+ * Cast headshots (PRD F16.12): TMDB's profile sizes are w45, w185, h632, and
+ * original. w185 covers the 2:3 headshot at up to 92px wide on 2x screens; h632
+ * (about 421px wide) covers 3x.
+ */
+export function headshotSrc(path: string): string {
+  return `${TMDB_IMAGE_BASE}w185${path}`;
+}
+
+export function headshotSrcSet(path: string): string {
+  return `${TMDB_IMAGE_BASE}w185${path} 185w, ${TMDB_IMAGE_BASE}h632${path} 421w`;
+}
