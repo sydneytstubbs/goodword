@@ -460,7 +460,7 @@ The core feature. The flow is defined in DS 5.4; these are the product rules.
 
 **Add is a page** (v1.10.0, Sydney's call, 2026-12-09): it replaces the sheet. `/add` is search, with recent searches and Add recs below. Picking a title opens `/add/[type]/[tmdbId]`: the poster, title, and year, the note, who sees it, and **Add to My Recs**, all on one page. The same page edits a good word you already have ("Your good word is already in", with **Save changes**); Edit note and Change who sees it open it. Saving returns you to wherever you opened Add, with the toast; so does **Cancel**. A typed note is kept as a draft for the session, as before.
 
-**Labels** (v1.10.0): wherever the action isn't about one title (the rail, empty states, the join prompt), it reads **Add a movie or show I recommend**. On one title (the title page, Home cards, Want to watch) it reads **Recommend this**.
+**Labels** (v1.10.0): wherever the action isn't about one title (empty states, the join prompt, the tab bar's Add for screen readers), it reads **Add a movie or show I recommend**; the desktop rail, too narrow for that, says **Add a rec**. On one title (the title page, Home cards, Want to watch) it reads **Recommend this**.
 
 **Entry points:** the Add tab, the rail's Add button, the `n` shortcut on desktop, the vouch button on any title detail or search row, the first-good-word prompt, and empty-state actions. Each opens the Add page.
 

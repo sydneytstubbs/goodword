@@ -74,7 +74,7 @@ export function FeedbackForm() {
         className="w-full"
       />
       <Checkbox label={t("help.feedbackContact")} checked={mayContact} onChange={(e) => setMayContact(e.target.checked)} />
-      <Button type="submit" variant="primary" loading={sending}>
+      <Button type="submit" variant="primary" size="lg" loading={sending} className="w-full md:w-auto">
         {t("help.feedbackSend")}
       </Button>
     </form>
