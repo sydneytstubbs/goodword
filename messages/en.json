@@ -948,6 +948,8 @@
     "editList": "Edit your list",
     "error": "Good Word is having a moment. Try again in a minute.",
     "offline": "You're offline. Finding titles needs a connection.",
+    "unavailable": "Finding titles in a list isn't working right now, and it's on our side. Your list is still here. Until it's fixed, add titles one at a time.",
+    "busy": "Lots of lists are being read right now. Wait a minute, then try again.",
     "limited": "You've added a lot today. Try again tomorrow, or search for titles one at a time.",
     "tooMuch": "That's a lot at once. Try a shorter list, or fewer screenshots.",
     "truncated": "We found more than 100 titles. Here are the first 100.",

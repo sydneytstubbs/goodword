@@ -84,8 +84,9 @@ describe("reading a list", () => {
     expect([0, 100, 1000, 4000].map(lengthBucket)).toEqual(["none", "short", "medium", "long"]);
   });
 
-  it("prices Haiku tokens in microdollars", () => {
-    expect(costMicrodollars(1000, 200)).toBe(2000);
+  it("prices Haiku 5.5 tokens in whole microdollars", () => {
+    expect(costMicrodollars(1000, 200)).toBe(200);
+    expect(costMicrodollars(3, 1)).toBe(1);
   });
 });
 

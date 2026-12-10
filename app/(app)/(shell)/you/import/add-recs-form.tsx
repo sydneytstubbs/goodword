@@ -57,6 +57,8 @@ const ERRORS: Record<string, string> = {
   limited: "importRecs.limited",
   too_much: "importRecs.tooMuch",
   offline: "importRecs.offline",
+  unavailable: "importRecs.unavailable",
+  busy: "importRecs.busy",
 };
 
 export function AddRecsForm({

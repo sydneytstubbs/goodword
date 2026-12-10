@@ -91,7 +91,7 @@ export const EVENTS = {
     client: false,
     props: {
       stage: ["parse", "save"],
-      reason: ["config", "auth", "rate_limited", "bad_request", "unavailable", "refused", "unparsed", "failed"],
+      reason: ["config", "auth", "rate_limited", "bad_request", "unavailable", "refused", "truncated", "unparsed", "failed"],
     },
   },
   import_card_decided: { client: false, props: { decision: ["added", "skipped"], opened_alternatives: "bool", bulk: "bool" } },

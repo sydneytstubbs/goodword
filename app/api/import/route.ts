@@ -11,10 +11,13 @@ import { createClient } from "@/lib/supabase/server";
 // Add recs (PRD F15): POST /api/import with form data (`text`, up to 5
 // `image` files, `group` ids). Signed-in only; 10 imports a day. Streams
 // newline-delimited JSON: {type:"found",count} as titles are matched, then
-// {type:"done",importId,...} or {type:"error",reason}. Screenshots are read
+// {type:"done",importId,...} or {type:"error",reason}, where reason is
+// "unavailable" (no key, or the key was refused: ours to fix), "busy" (rate
+// limited), or "failed". Screenshots are read
 // once and never stored. Neither the text nor the titles are logged.
 
-export const maxDuration = 60;
+// The model call can take 50 seconds and retry once (lib/import/ai.ts).
+export const maxDuration = 120;
 
 // Shrunk in the browser to about 1568px; this leaves room under Vercel's
 // 4.5MB request limit for 5 of them.
@@ -28,6 +31,14 @@ function imageType(bytes: Uint8Array): ImageInput["mediaType"] | null {
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
   if (String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") return "image/webp";
   return null;
+}
+
+/** What the person is told: not the details, just whose problem it is and whether to wait. */
+function clientReason(err: unknown): "unavailable" | "busy" | "failed" {
+  if (!(err instanceof ExtractError)) return "failed";
+  if (err.reason === "config" || err.reason === "auth") return "unavailable";
+  if (err.reason === "rate_limited") return "busy";
+  return "failed";
 }
 
 export async function POST(request: Request) {
@@ -151,7 +162,7 @@ export async function POST(request: Request) {
             err instanceof ExtractError ? { stage: "parse", reason: err.reason } : { stage: "save", reason: "failed" },
             userId,
           );
-          send({ type: "error", reason: "failed" });
+          send({ type: "error", reason: clientReason(err) });
         }
       } finally {
         try {
