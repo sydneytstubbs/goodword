@@ -22,7 +22,7 @@ export type FactsReply = {
 export type PickFacts = (input: FactsInput) => Promise<FactsReply>;
 
 export class FactsError extends Error {
-  constructor(readonly reason: "config" | "auth" | "rate_limited" | "bad_request" | "unavailable" | "refused" | "unparsed" | "failed") {
+  constructor(readonly reason: "config" | "auth" | "forbidden" | "rate_limited" | "bad_request" | "unavailable" | "refused" | "unparsed" | "failed") {
     super(`Couldn't pick facts: ${reason}`);
     this.name = "FactsError";
   }
@@ -78,7 +78,11 @@ export const pickFacts: PickFacts = async (input) => {
       output_config: { format: zodOutputFormat(Reply), effort: "medium" },
     });
   } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) throw new FactsError("auth");
+    if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
+      // 401 is a bad or revoked key; 403 is a key that can't use this model or workspace. Logged without the key.
+      console.error("title facts: the API refused the key", error.status, error.message.slice(0, 200));
+      throw new FactsError(error.status === 403 ? "forbidden" : "auth");
+    }
     if (error instanceof Anthropic.RateLimitError) throw new FactsError("rate_limited");
     if (error instanceof Anthropic.BadRequestError || error instanceof Anthropic.NotFoundError) {
       console.error("title facts: the API rejected the request", error.status, error.message.slice(0, 200));
