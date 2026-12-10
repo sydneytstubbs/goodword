@@ -855,7 +855,7 @@ One component, four variants. Home uses the same component (`variant="home"`), n
 - **Purpose:** who's in a title, inside the title page's collapsed **Cast** section (PRD F16.12).
 - **Anatomy:** up to 10 entries in billing order, in one row that scrolls sideways (scroll-snap), bleeding to the column's edges. Each entry is 88px wide: a 2:3 headshot with `--radius-poster` on `--surface-sunken`, then the name (`label`, medium, `--text`, 2 lines max) and the character (`caption`, `--text-muted`, 2 lines max). With no photo, or one that fails, the person's initials (`title-m`, `--text-muted`) sit centered on the fill: never a people tone, since these aren't people in the app.
 - **Behavior:** names are text, not links. Images load lazily from TMDB's `w185` and `h632` sizes.
-- **Accessibility:** a list named "Cast, in billing order"; each entry reads "Name, as Character" (the "as" is visually hidden). Headshots are decorative (`alt=""`): the name says who it is.
+- **Accessibility:** the scrolling row is a focusable region named "Cast, in billing order" (so it scrolls from the keyboard), holding a list; each entry reads "Name, as Character" (the "as" is visually hidden). Headshots are decorative (`alt=""`): the name says who it is.
 
 #### 4.2.19 Title facts (v3.12.0)
 - **Purpose:** **Why it matters** and **Behind the scenes** on the title page, each in its own collapsed section, only when it has facts (PRD F16.12).

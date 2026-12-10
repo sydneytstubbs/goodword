@@ -51,8 +51,10 @@ function Headshot({ member }: { member: CastMember }) {
 
 export function CastRow({ cast }: { cast: CastMember[] }) {
   return (
-    // Scrolls sideways inside the column; each entry reads "Name, as Character".
-    <ul aria-label={t("titleCast.listLabel")} className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+    // Scrolls sideways inside the column. The scroller takes focus so the row
+    // can be scrolled from the keyboard (WCAG 2.1.1); each entry reads "Name, as Character".
+    <div role="region" aria-label={t("titleCast.listLabel")} tabIndex={0} className="-mx-4 snap-x overflow-x-auto px-4 pb-2">
+      <ul className="flex gap-3">
       {cast.map((member) => (
         <li key={member.id} className="flex w-22 shrink-0 snap-start flex-col gap-2">
           <Headshot member={member} />
@@ -67,6 +69,7 @@ export function CastRow({ cast }: { cast: CastMember[] }) {
           </div>
         </li>
       ))}
-    </ul>
+      </ul>
+    </div>
   );
 }
