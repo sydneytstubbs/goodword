@@ -4,8 +4,8 @@ import { t } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 import { posterSrc } from "@/lib/tmdb/images";
 
-// The share image for a title (PRD F16.3, v1.10.0): its poster with
-// "Recommended by" and your name. Signed in only, and only ever your own
+// The share image for a title (PRD F16.3, v1.11.0): its poster with a small
+// "Recommended by" tag and your name. Signed in only, and only ever your own
 // name, so it never says anything about anyone else.
 export async function GET(_request: Request, { params }: RouteContext<"/api/share-image/[type]/[tmdbId]">) {
   const supabase = await createClient();
@@ -29,6 +29,5 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/shar
     titleName: title.name,
     recommendedBy: t("shareTitle.recommendedBy"),
     name,
-    wordmark: t("wordmark.name"),
   });
 }

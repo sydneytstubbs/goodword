@@ -9,8 +9,8 @@ import type { Title } from "./types";
 
 /**
  * Share a title (DS 4.2.2 home, v3.10.0): a round button floating on a Home
- * card's poster. It shares a picture: the poster with "Recommended by" and
- * your name, through the system share sheet, or downloads it where a browser
+ * card's poster. It shares a picture: the poster with a small "Recommended by"
+ * tag and your name, through the system share sheet, or downloads it where a browser
  * can't share pictures. Only your own name is on it, never a friend's.
  */
 
@@ -46,7 +46,9 @@ export function ShareTitleButton({ title, className }: { title: Title; className
       .then((blob) => (blob ? new File([blob], fileName(title.name), { type: "image/png" }) : null))
       .catch(() => null));
 
-  const shareFile = (file: File) => navigator.share({ files: [file], title: title.name });
+  // The picture alone: a title or text alongside it arrives as a second
+  // message (or a caption) in the recipient's conversation.
+  const shareFile = (file: File) => navigator.share({ files: [file] });
 
   async function share() {
     if (!title.tmdbId) return;
