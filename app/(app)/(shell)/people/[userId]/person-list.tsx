@@ -9,7 +9,7 @@ import { joinList } from "@/lib/format";
 import { t } from "@/lib/messages";
 import { ListCards } from "../../list/list-cards";
 
-// Person view (PRD F8): their cover photo if they have one (F1, v1.10.0),
+// Person view (PRD F8): their cover photo, or the plain band (F1, v1.11.0),
 // their name, the groups you share (and whether they're your friend), and
 // their good words you can see, with the usual filters. The empty scope keeps
 // your own pending good words out of their Recs.
@@ -29,7 +29,7 @@ export function PersonList({
   return (
     <>
       <header className="flex flex-col gap-2">
-        {cover && <ProfileCover src={cover} className="mb-2" />}
+        <ProfileCover src={cover ?? null} className="mb-2" />
         <h1 className="text-title-l text-default break-words">{t("people.title", { name })}</h1>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted">
           {friend && (

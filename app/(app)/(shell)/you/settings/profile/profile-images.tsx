@@ -18,6 +18,28 @@ import { createClient } from "@/lib/supabase/client";
 // shown at all.
 
 const MAX_BYTES = 15 * 1024 * 1024;
+
+// A cover can also be a plain color (v1.11.0): one of the people tones,
+// drawn at cover size on this device and saved like any cover photo.
+const TONES = [
+  { token: "--people-1", label: "profile.toneClay", className: "bg-people-1" },
+  { token: "--people-2", label: "profile.toneOchre", className: "bg-people-2" },
+  { token: "--people-3", label: "profile.toneMoss", className: "bg-people-3" },
+  { token: "--people-4", label: "profile.tonePlum", className: "bg-people-4" },
+] as const;
+
+/** A 1500 × 500 JPEG in one tone, the size every cover is saved at. */
+function toneCover(token: string): Promise<Blob | null> {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1500;
+  canvas.height = 500;
+  const context = canvas.getContext("2d");
+  const color = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  if (!context || !color) return Promise.resolve(null);
+  context.fillStyle = color;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  return new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.9));
+}
 type Problem = "tooBig" | "unreadable" | "uploadFailed";
 
 const COPY = {
@@ -49,20 +71,25 @@ export function ProfileImages({ person, avatar, cover }: { person: Person; avata
     setPicked(image);
   }
 
-  async function use(jpeg: Blob | null) {
-    setBusy(kind);
+  async function upload(jpeg: Blob | null, which: ProfileImage = kind) {
+    setBusy(which);
     const path = `${person.id}/${crypto.randomUUID()}.jpg`;
     const uploaded = jpeg
       ? await createClient()
-          .storage.from(PROFILE_IMAGES[kind].bucket)
+          .storage.from(PROFILE_IMAGES[which].bucket)
           .upload(path, jpeg, { contentType: "image/jpeg", cacheControl: "31536000" })
           .catch(() => ({ error: true }))
       : { error: true };
-    const saved = !uploaded.error && (await saveProfileImage(kind, path).catch(() => false));
+    const saved = !uploaded.error && (await saveProfileImage(which, path).catch(() => false));
     setBusy(null);
     setPicked(null);
-    if (!saved) return setProblem({ kind, problem: "uploadFailed" });
-    showToast({ message: t(COPY[kind].saved) });
+    if (!saved) return setProblem({ kind: which, problem: "uploadFailed" });
+    showToast({ message: t(COPY[which].saved) });
+  }
+
+  async function pickTone(token: string) {
+    setProblem(null);
+    void upload(await toneCover(token), "cover");
   }
 
   async function remove(which: ProfileImage) {
@@ -108,7 +135,7 @@ export function ProfileImages({ person, avatar, cover }: { person: Person; avata
         </section>
       )}
       {cover !== undefined && (
-        <section aria-labelledby="cover-heading" className="flex flex-col items-start gap-3">
+        <section id="cover" aria-labelledby="cover-heading" className="flex scroll-mt-24 flex-col items-start gap-3">
           <h2 id="cover-heading" className="text-title-m text-default">
             {t(COPY.cover.heading)}
           </h2>
@@ -119,6 +146,23 @@ export function ProfileImages({ person, avatar, cover }: { person: Person; avata
             <div aria-hidden="true" className="aspect-3/1 w-full rounded-card bg-surface-sunken md:aspect-4/1" />
           )}
           {controls("cover", cover)}
+          <div role="group" aria-labelledby="cover-tones" className="flex flex-col gap-2">
+            <p id="cover-tones" className="text-label text-muted">
+              {t("profile.coverTones")}
+            </p>
+            <div className="flex gap-2">
+              {TONES.map((tone) => (
+                <button
+                  key={tone.token}
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={() => void pickTone(tone.token)}
+                  aria-label={t("profile.coverTone", { tone: t(tone.label) })}
+                  className={`size-11 rounded-pill ${tone.className} border border-subtle transition duration-fast ease-standard hover:opacity-90 disabled:opacity-40 motion-ok:active:scale-98 fc-edge`}
+                />
+              ))}
+            </div>
+          </div>
         </section>
       )}
       {(avatar !== undefined || cover !== undefined) && <p className="text-caption text-muted">{t("profile.formats")}</p>}
@@ -140,7 +184,7 @@ export function ProfileImages({ person, avatar, cover }: { person: Person; avata
         title={t(COPY[kind].heading)}
         hint={t(COPY[kind].hint)}
         busy={busy === kind}
-        onUse={(jpeg) => void use(jpeg)}
+        onUse={(jpeg) => void upload(jpeg)}
         onPickAnother={() => fileRef.current?.click()}
         onClose={() => setPicked(null)}
       />
