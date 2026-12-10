@@ -59,6 +59,7 @@ Work through these steps in order. Update this table when a step is reviewed and
 | 27 | CTAs, Add as a page, breadcrumbs, settings, cover photos, share image | PRD 12, slice 27; F1, F4, F5.4, F11, F16.3 | Shipped 2026-12-10 at Sydney's request (needs migration `20261210120000_cover_photos.sql`) |
 | 28 | Remove from lists, tour, good word mark, share fix, Add recs fix, friends sheet, title page good words | PRD 12, slice 28; F1, F4, F10, F15.2, F16.1, F16.3, F16.4, F17 | Shipped 2026-12-10 at Sydney's request, without the usual phone review (no new migrations) |
 | 29 | Cast and context on the title page | PRD 12, slice 29; F16.12, 9.8 | Built 2026-12-10 at Sydney's request, in review as a PR (needs migration `20261211120000_cast_and_title_facts.sql`) |
+| 30 | Cover designs: pick a ready-made banner for your cover | PRD 12, slice 30; F1 | Shipped 2026-12-10 at Sydney's request (no new migration; covers need `20261210120000_cover_photos.sql`) |
 
 Before starting a step, check PRD Section 15 for open questions that step depends on, and ask about any that are still open.
 

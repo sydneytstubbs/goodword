@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.12.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-10
+**Version** 3.13.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-10
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -1653,11 +1653,12 @@ It is excluded from search indexing and from production navigation, and it's the
 
 ## 17. Changelog
 
+- **v3.13.0 (2026-12-10):** Step 30 (PRD v1.13.0). Settings › Profile's cover section adds **Or pick a design** (5.16) between the cover's buttons and Or use a color: a group labeled in `label` `--text-muted`, then a grid of previews (2 columns, 3 from 768px), each a button with the 3:1 picture (`--radius-card`, `--border-subtle`) and its name under it (`caption`, `--text-muted`), labeled "Use Golden hour" for screen readers. The whole grid is disabled while a cover saves. The designs are user content, like a cover photo, so the no-gradient and no-illustration rule (3) still applies only to UI.
 - **v3.12.0 (2026-12-10):** Step 29 (PRD v1.12.0, F16.12). The title page's More about this title gains **Cast** (the cast row, 4.2.18) and **Why it matters** and **Behind the scenes** (title facts, 4.2.19), between Where to watch and Details. New icons `UsersFour`, `Lightbulb`, and `FilmSlate` (3.5). Numbered 4.2.18 and 4.2.19 because 4.2.17 was already taken.
 - **v3.11.0 (2026-12-10):** Step 28 (PRD v1.11.0).
   - **Removing from a list:** the `poster` rec card can float one control on its top corner, beside its link, never inside it (4.2.2); My Recs uses it for **More** (the round 44px button Share uses on Home, `DotsThree`): Edit note, Change who sees it, **Remove from My Recs**. Want to watch posters get a muted Remove icon button beside Recommend it. Take it back confirms when comments would go with it (5.11).
   - **The tour** (5.2): one short first-run tour in a sheet, four cards, shown once and replayable from Settings; replaces the "no tutorial carousels" rule at Sydney's request. New icon `ArrowCounterClockwise` (3.5).
-  - **Cover photos** (5.6, 5.16): without one, every profile shows the plain `--surface-sunken` band (yours with **Add a cover photo**), so a profile always has the same shape. Settings › Profile adds **Or use a color**: four 44px swatches in the people tones (clay, ochre, moss, plum) that save a 1500 × 500 cover in that tone.
+  - **Cover photos** (5.6, 5.16): without one, every profile shows the plain `--surface-sunken` band (yours with **Add a cover photo**), so a profile always has the same shape. Settings › Profile adds **Or pick a design** (v3.13.0: twelve original pictures in a 2-column grid of 3:1 previews with names) and **Or use a color**: four 44px swatches in the people tones (clay, ochre, moss, plum) that save a 1500 × 500 cover in that tone.
   - **The good word mark** (4.2.2 home): a Home card's note is led by the monogram at 32px and "Tess's good word" in `--action-text`, in curly quotes, so it no longer reads as a comment. Off the poster, so the poster and title stay clean.
   - **Share** (4.2.2 home): the picture is now just the poster with a small "Recommended by" tag in its bottom-right corner, sent alone, and falls back to the typographic poster when the poster is missing or slow.
   - **Friends on My Recs** (5.6, 4.2.16): your friend count under your name opens a friends sheet with search past 8 and **Add friends**; the count is shown only to you.
