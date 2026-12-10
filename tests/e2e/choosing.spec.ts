@@ -205,10 +205,10 @@ test.describe("choosing", () => {
     const page = await signedIn(browser, priya, `/title/movie/${byKey.lowTide.tmdbId}`);
     await expect(page).toHaveTitle("Low Tide Club · Good Word");
     const goodWords = page.getByRole("group", { name: "Good words" });
-    await expect(goodWords.getByRole("figure").first()).toContainText("You");
-    await expect(goodWords.getByRole("figure").first()).toContainText("comfort rewatch, every time");
-    await expect(goodWords.getByRole("figure").nth(1)).toContainText("Tess");
-    await expect(goodWords.getByRole("figure").nth(1)).toContainText("College crew");
+    await expect(goodWords.getByRole("article").first()).toContainText("You recommended this");
+    await expect(goodWords.getByRole("article").first()).toContainText("comfort rewatch, every time");
+    await expect(goodWords.getByRole("article").nth(1)).toContainText("Tess");
+    await expect(goodWords.getByRole("article").nth(1)).toContainText("College crew");
 
     const netflix = page.getByRole("link", { name: /^Netflix/ });
     await expect(netflix).toHaveAttribute("href", `https://www.themoviedb.org/movie/${byKey.lowTide.tmdbId}/watch?locale=US`);

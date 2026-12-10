@@ -187,7 +187,7 @@ function RecCards() {
               people={
                 <TitleGoodWords
                   title={titles.nightFerry}
-                  viewerId={viewer.id}
+                  viewer={viewer}
                   headingLevel={5}
                   now={NOW}
                   goodWords={[

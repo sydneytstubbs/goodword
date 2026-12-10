@@ -80,7 +80,7 @@ export function TitleDetail({
         <TitleGoodWords
           title={title}
           goodWords={own ? [own, ...others] : others}
-          viewerId={viewer.id}
+          viewer={viewer}
           headingLevel={headingLevel === 1 ? 2 : 3}
         />
       }

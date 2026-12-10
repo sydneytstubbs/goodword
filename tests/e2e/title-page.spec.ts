@@ -86,13 +86,21 @@ test.describe("the title page", () => {
   const goodWords = (page: Page) => page.getByRole("group", { name: "Good words" });
   const conversations = (page: Page) => page.getByRole("group", { name: "Conversations" });
 
-  test("Priya sees all three good words, hers first, and the conversation under Jonah's as a row", async ({ browser }) => {
+  test("Priya sees her card and her friends' card apart from the conversations", async ({ browser }) => {
     const page = await signedIn(browser, priya, path);
     const section = goodWords(page);
-    await expect(section.getByRole("listitem").filter({ has: page.getByRole("figure") })).toHaveCount(3);
-    await expect(section.getByRole("figure").first()).toContainText("You");
-    await expect(section).toContainText("the ferry scene");
-    await expect(section).toContainText("strange and perfect");
+    // Card A, then Card B with Jonah (the newest) and Tess behind Show 1 more (PRD F16.4, v1.11.0).
+    const cards = section.getByRole("article");
+    await expect(cards).toHaveCount(2);
+    await expect(cards.first()).toContainText("You recommended this");
+    await expect(cards.first()).toContainText("ep 3 is where it gets you");
+    await expect(cards.nth(1)).toContainText("Jonah and 1 other also recommended this");
+    await expect(cards.nth(1)).toContainText("the ferry scene");
+    const more = cards.nth(1).getByRole("button", { name: "Show 1 more" });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect(cards.nth(1).getByText("strange and perfect")).toBeHidden();
+    await more.click();
+    await expect(cards.nth(1).getByText("strange and perfect")).toBeVisible();
     await expect(section).not.toContainText("the lighthouse”");
     // The good words come before where to watch, which is collapsed (PRD F16.4, v1.6.0).
     const order = await page.getByRole("heading", { name: /^(Where to watch|Good words)$/ }).allTextContents();
@@ -101,22 +109,29 @@ test.describe("the title page", () => {
     // Only people she knows are counted, never herself (PRD F16.4, v1.6.2).
     await expect(page.getByText("2 people you know recommend this")).toBeVisible();
 
-    // The conversation under Jonah's good word is a row with its latest comment (v1.6.2).
+    // The conversation under Jonah's good word is a row of its own, outside the cards (v1.6.2, v1.11.0).
     const row = conversations(page).getByRole("link", { name: /Under Jonah's good word$/ });
     await expect(row).toContainText("the lighthouse bit got me");
     await expectNoViolations(page);
     await row.click();
     await expect(page).toHaveURL(new RegExp(`conversation\\?word=${words.jonah}`));
     await page.goBack();
-    await goodWords(page).getByRole("link", { name: "Comment, Under Jonah's good word" }).click();
-    await expect(page).toHaveURL(new RegExp(`conversation\\?word=${words.jonah}&compose=1`));
+    // Card B's link opens the same conversation; Tess's has no comments, so hers opens the composer.
+    await expect(cards.nth(1).getByRole("link", { name: /Open Jonah's conversation/ })).toContainText("1 comment");
+    await cards.nth(1).getByRole("link", { name: /Open Jonah's conversation/ }).click();
+    await expect(page).toHaveURL(new RegExp(`conversation\\?word=${words.jonah}$`));
+    await page.goBack();
+    await goodWords(page).getByRole("article").nth(1).getByRole("button", { name: "Show 1 more" }).click();
+    await goodWords(page).getByRole("link", { name: "Open Tess's conversation" }).click();
+    await expect(page).toHaveURL(new RegExp(`conversation\\?word=${words.tess}&compose=1`));
   });
 
   test("Bea sees only her own, with no count or hint of anyone else's", async ({ browser }) => {
     const page = await signedIn(browser, bea, path);
     const section = goodWords(page);
-    await expect(section.getByRole("figure")).toHaveCount(1);
-    await expect(section).toContainText("Nobody you know has vouched for this yet.");
+    await expect(section.getByRole("article")).toHaveCount(1);
+    await expect(section.getByRole("article")).toContainText("You recommended this");
+    await expect(section).toContainText("None of your friends have recommended this yet.");
     await expect(page.getByText(/people? you know recommends? this/)).toHaveCount(0);
     await expect(conversations(page)).toHaveCount(0);
     const text = await page.locator("body").innerText();
@@ -129,7 +144,8 @@ test.describe("the title page", () => {
   test("Mo sees Jonah's good word and Priya's comment under it, and neither Priya's nor Tess's", async ({ browser }) => {
     const page = await signedIn(browser, mo, path);
     const section = goodWords(page);
-    await expect(section.getByRole("figure")).toHaveCount(1);
+    await expect(section.getByRole("article")).toHaveCount(1);
+    await expect(section.getByRole("article")).toContainText("Jonah recommended this");
     await expect(section).toContainText("the ferry scene");
     await expect(section).not.toContainText("ep 3 is where it gets you");
     await expect(section).not.toContainText("strange and perfect");
