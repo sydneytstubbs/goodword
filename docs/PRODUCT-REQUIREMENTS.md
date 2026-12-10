@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.11.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-10
+**Version** 1.12.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-10
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -187,7 +187,7 @@ Ordered by likely value. Each needs its own spec before building.
 - Conversations that span groups. A conversation's audience is exactly its group, or exactly the people who can see the good word it sits under (F16.5).
 - Typing indicators and read receipts.
 - Star ratings, scores, or long-form reviews.
-- Any algorithmic or AI-generated recommendations. (Reading someone's own list during an import, F15, isn't recommending.)
+- Any algorithmic or AI-generated recommendations. (Reading someone's own list during an import, F15, isn't recommending. Neither is retelling what a title's Wikipedia article says about it, F16.12: it is never picked for you and never says you should watch it.)
 - Tracking viewing history or connecting streaming accounts.
 - Direct messages or chat.
 - Monetization, ads, or affiliate links.
@@ -875,9 +875,7 @@ Every title has one page at one URL, whoever opens it. What appears on it depend
    - **Conversations:** one row for each of those conversations that has comments: who's in it (the good word's author and the latest commenters), the latest comment, its time, and the unseen dot. A spoiler comment never previews. The row opens the conversation.
    - No "Start a conversation" button: a conversation always sits under one good word, so you start one from its card.
 6. **Group conversations** (only with the groups flag on, F16.7): each of your groups gets its own labeled section ("In College crew"), as F6 and F13.
-7. **More about the title**, in sections collapsed by default: **Where to watch** (as F6, with JustWatch attribution) and **Details** (type, year, runtime or seasons, genres, original title), whose row shows the meta line ("Film · 2023 · 1h 52m"). A link to `#where-to-watch` opens that section.
-
-- Cast and crew aren't shown: the title cache doesn't hold them (section 8). Adding them means fetching TMDB credits and is its own decision.
+7. **More about the title**, in sections collapsed by default: **Where to watch** (as F6, with JustWatch attribution), **Cast** (F16.12), **Why it matters** and **Behind the scenes** (F16.12, each only when it has something to show), and **Details** (type, year, runtime or seasons, genres, original title), whose row shows the meta line ("Film · 2023 · 1h 52m"). A link to `#where-to-watch` opens that section.
 
 - The composer always says who will see a comment before you type: "College crew will see this", or "Everyone who can see Jonah's good word will see this". It never names a group or count the viewer can't see (rule 4), which is why it doesn't say "Jonah's friends" when the good word also went to groups.
 - Anyone signed in can open any title's page. It shows only what passes F16.6, with no count or hint of anything else.
@@ -982,6 +980,45 @@ The aim is that Home, group lists, My Recs, and title pages are four views of on
 | 7 | Do new comments move a card up on Home? | No | A lively conversation on an older title shows only as the dot and in Activity |
 | 8 | Does tapping a friend's name open their good words? | Yes: the ones you can see | The closest thing to a profile; it stays a list, with no counts and no bio |
 
+#### F16.12 Cast and context (v1.12.0)
+The title page shows who's in it, and a few true, sourced things worth knowing about it: why it matters, and how it was made. Source: Sydney, 2026-12-10. It's background for the decision your friends already started; it never says you should watch something (principle 1, 4.3).
+
+**Cast** (from TMDB, 9.1)
+- The top 10 billed actors, in billing order: headshot, name, and character. For shows, the series' regular cast across seasons (TMDB's aggregate credits), with the character they're best known for.
+- A horizontal row inside the collapsed **Cast** section; each headshot is a 2:3 image like a small poster (DS 4.2.1), with the person's initials on a neutral fill when TMDB has no photo.
+- Names are text, not links: there are no person pages.
+- Fetched with the title's details (one TMDB call, `append_to_response`) and cached on the title (section 8), refreshed with it after 7 days.
+
+**Why it matters and Behind the scenes** (from Wikipedia, 9.8, picked by Claude, 9.7)
+- **Why it matters:** up to 3 short facts on its historical context (what was happening when it came out and how it speaks to that), social commentary or themes, and its legacy or influence. Taken only from the article's background, themes, historical context, release, reception, and legacy sections.
+- **Behind the scenes:** up to 3 short facts on how it was made: casting, writing, filming, music, and how it was released. Taken only from the article's production, development, casting, filming, music, and release sections.
+- **Rules for every fact:**
+  1. It says only what the article says. Each fact carries the sentence from the article it rests on, and the server drops any fact whose sentence isn't in the article word for word.
+  2. No spoilers: nothing from the plot or synopsis sections, and nothing about what happens past the setup.
+  3. One or two sentences each, in Good Word's voice (DS 6): plain, specific, no exclamation marks, no superlatives the article doesn't make.
+  4. No scores, star ratings, or box-office rankings retold as praise; no "you should watch" or "must-see". Saying what critics or historians said is fine when it's attributed ("Critics at the time called it…").
+  5. Nothing about any person's private life beyond what the film itself is about.
+- **Credit:** under the facts, "From Wikipedia" linking to the article, and "Text adapted under CC BY-SA 4.0" linking to the license.
+- **Nothing to show:** a section with no facts is hidden, with no empty state. A title with no English Wikipedia article shows neither section.
+
+**When it runs**
+- When a title is first cached (on its first good word, Want to watch, or title page view), the server queues it and does the work after responding (Next's `after()`), so nothing waits on it. The title page shows the sections once they're ready, on the next load.
+- Once per title, shared by everyone: never per person. Not refreshed on a schedule, since articles about older titles rarely change; the server can rerun one title by hand (`generateTitleFacts` with `force`).
+- **Backfill:** `/admin/metrics` shows how many titles on lists still need cast or facts, with a button that fills in the next 10, one at a time. Press it until nothing is waiting.
+- Lookup: TMDB's external ids give the Wikidata id; Wikidata gives the English Wikipedia article; the article's plain text by section is what Claude reads. One Claude call per title.
+- Failures (no Wikidata id, no article, Wikipedia or Claude down) record why on the row and show nothing; a failed title is retried at most once a day when its page is viewed.
+
+**States (DS 5.12):** Cast arrives with the title, so it has no loading state of its own; **empty** (no cast from TMDB, or a title not refreshed since step 29) hides the section; **error** hides it and the rest of the page works. The facts sections are hidden while pending, empty, or failed; **offline** shows whatever was cached on the page.
+
+**Acceptance criteria**
+- Given a movie with a full cast on TMDB, when someone opens its title page and expands Cast, then they see 10 actors in billing order with headshots, names, and characters, and an actor with no photo shows initials.
+- Given a title added for the first time, then the response isn't delayed by the facts work, and within a minute its row in `title_facts` is `ready`, `none`, or `failed`.
+- Given Claude returns a fact whose supporting sentence isn't in the article, then that fact is not stored.
+- Given a title whose article has facts only for Behind the scenes, then Why it matters is hidden and Behind the scenes shows with the Wikipedia credit.
+- Given a title with no Wikipedia article, then neither section shows and no Claude call is made.
+- Given two people open the same title, then Claude was called once for it, in total.
+- No fact contains text from the article's plot or synopsis sections (checked by test against fixtures).
+
 ---
 
 ### F17. Want to watch (P0)
@@ -1015,7 +1052,8 @@ Postgres (via Supabase). Names are indicative; keep them consistent once chosen.
 | `group_members` | `group_id`, `user_id`, `role` (`owner`, `member`), `joined_at`, `last_viewed_at`, `welcome_seen_at`, `join_prompt_dismissed_at`, `friend_prompt_dismissed_at` | Unique (`group_id`, `user_id`) |
 | `invites` | `kind` (`group`, `friend`), `group_id` (null for `friend`), `code` (unique), `created_by`, `revoked_at` | One active (non-revoked) invite per group, and one active friend link per person. One server function validates both kinds |
 | `friendships` | `user_low`, `user_high`, `status` (`pending`, `accepted`), `requested_by`, `accepted_at`, `seeded` (made at the flip, F16.10) | One row per pair, ids stored in order (`user_low` < `user_high`), unique on the pair, so a friendship can't disagree with itself. Declining, cancelling, or removing deletes the row |
-| `titles` | `tmdb_id`, `media_type` (`movie`, `tv`), `title`, `original_title`, `year`, `poster_path`, `genres` (array of TMDB genre ids and names), `runtime_minutes`, `seasons`, `overview`, `accent` (one of the four `genreAccent` values in DS 4.2.1), `fetched_at` | Unique (`tmdb_id`, `media_type`). `accent` set once on insert via `genreAccent` (DS 4.2.1) |
+| `titles` | `tmdb_id`, `media_type` (`movie`, `tv`), `title`, `original_title`, `year`, `poster_path`, `genres` (array of TMDB genre ids and names), `runtime_minutes`, `seasons`, `overview`, `accent` (one of the four `genreAccent` values in DS 4.2.1), `cast` (json: up to 10 of TMDB person id, name, character, profile path; F16.12), `imdb_id`, `wikidata_id`, `fetched_at` | Unique (`tmdb_id`, `media_type`). `accent` set once on insert via `genreAccent` (DS 4.2.1) |
+| `title_facts` (F16.12) | `title_id`, `status` (`pending`, `ready`, `none`, `failed`), `reason` (why `none` or `failed`), `wikipedia_title`, `wikipedia_revision`, `facts` (json: up to 3 each of `matters` and `behind`, each with `text`, `source_sentence`, `section`), `model`, `input_tokens`, `output_tokens`, `attempted_at`, `generated_at` | Unique (`title_id`). One row per title, shared by everyone |
 | `good_words` | `user_id`, `title_id`, `note` (max 140), `friends_shared_at`, `source` (`organic`, `digest`, `nudge_email`, `join_prompt`, `share`, `import`) | Unique (`user_id`, `title_id`). `friends_shared_at` null means not shared with friends; it mirrors `good_word_groups.shared_at` (F16.2) |
 | `good_word_groups` | `good_word_id`, `group_id`, `shared_at` | Unique pair. Which lists a good word is on |
 | `watch_providers` | `title_id`, `region`, `providers` (json: stream, rent, buy), `link`, `fetched_at` | Cached per title per region. Unique (`title_id`, `region`). Stream is TMDB's `flatrate`, `free`, and `ads` together. A region with nothing is stored with empty lists, so it isn't fetched again for a day |
@@ -1068,7 +1106,7 @@ Postgres (via Supabase). Names are indicative; keep them consistent once chosen.
 - Users can read only their own `activity_items`, `conversation_reads`, and `notification_prefs`.
 - Users can read, add, and remove only their own `want_to_watch` rows (F17). Nobody else ever sees them, and they count toward nothing.
 - Anyone can read a profile photo by its address; only you can upload into or delete from your own folder of the `avatars` bucket. `avatar_paths(users)` returns photo paths for a list of people to any signed-in user (the same reach as an avatar's initials). Cover photos (v1.10.0) work the same way: the public `covers` bucket, writes and deletes only in your own folder, and `cover_path(user)` returns one person's cover path to any signed-in user, never for a deleted account.
-- `titles` and `watch_providers` are readable by any signed-in user and writable only by the server.
+- `titles`, `watch_providers`, and `title_facts` are readable by any signed-in user and writable only by the server.
 - Joining via invite, and accepting a friend link, happen through a server function that validates the code and limits.
 - Every policy calls the visibility functions above and holds no visibility logic of its own.
 
@@ -1077,7 +1115,7 @@ Postgres (via Supabase). Names are indicative; keep them consistent once chosen.
 ## 9. Integrations
 
 ### 9.1 TMDB (The Movie Database)
-- **Use:** multi-search, movie and TV details (including genres, runtime, seasons), images, and watch providers.
+- **Use:** multi-search, movie and TV details (including genres, runtime, seasons), cast (`credits` for movies, `aggregate_credits` for shows) and external ids (IMDb and Wikidata), fetched in the same details call with `append_to_response` (F16.12), images (posters and headshots), and watch providers.
 - **Key handling:** server-side only. The browser calls the app's own API routes, which call TMDB.
 - **Caching:** search results 5 minutes; title details refreshed if older than 7 days when viewed; watch providers refreshed if older than 24 hours per region.
 - **Images:** built from TMDB's configuration base URL with size variants per DS 9 (`w154`, `w342`, `w500`).
@@ -1106,6 +1144,14 @@ Postgres (via Supabase). Names are indicative; keep them consistent once chosen.
 ### 9.7 Anthropic (F15)
 - Claude Haiku 5.5 reads pasted text and screenshots during an import and returns candidate titles. It never recommends anything (4.3): it only reads what the person wrote.
 - Server-side only, through the official SDK, with `ANTHROPIC_API_KEY`. Only signed-in people can trigger a call. The privacy page names Anthropic as a processor for import text and screenshots, which Good Word doesn't keep.
+- **Title facts (F16.12):** the same model (Claude Haiku 5.5, at medium effort) reads a title's Wikipedia sections and returns up to 6 facts as JSON, each with the sentence it rests on. One call per title, ever; its fixed instructions are prompt-cached. Nothing about any person is sent, only the title and the article. Tokens are recorded on `title_facts`; spend sits under the same console cap as imports.
+
+### 9.8 Wikipedia and Wikidata (F16.12)
+- **Wikidata** (CC0): looked up by the id TMDB gives, only to find the English Wikipedia article (its `enwiki` sitelink).
+- **Wikipedia** (CC BY-SA 4.0): the article's plain text by section, through the MediaWiki API. Every request sends a descriptive User-Agent with a contact address, per Wikimedia's policy, and backs off on 429 as `Retry-After` says.
+- **Attribution (required):** "From Wikipedia" linking to the article, and the CC BY-SA 4.0 license link, wherever its facts show. Wikidata needs none; About adds "Title facts from Wikipedia and Wikidata".
+- **Failure:** nothing shows and the page works; see F16.12.
+
 
 ---
 
@@ -1233,6 +1279,7 @@ Build in this order. Each slice ends with a phone-testable demo. Stop after each
 | **26. Home, option C, and filters people use** | Home cards from Sydney's "Feed, option C" mockups (F16.3): Share on the poster, Add to watch list and Recommend this side by side, the note and comments with avatars, Comments from friends with View all, no title name; the Home tagline; a larger Add in the tab bar. Filters (F5.4) in decision order with services and genres merged into families, Recommended by, One season, and Hide ones I've recommended. One extra read for the latest comment's author; no schema change | F16.3's and F5.4's acceptance criteria pass; typecheck, lint, unit tests, and the styleguide tests pass |
 | **27. CTAs, Add as a page, breadcrumbs, settings, cover photos, share image** | Every button checked against DS 4.1.1; Home's top tightened; My Recs' subhead; the filter bar cleaned up (F5.4); Add as a page with its new labels (F4); breadcrumbs (6.2); cover photos (F1) with the `covers` bucket; Settings as an index of pages (F11); Share as an image (F16.3) | Typecheck, lint, unit tests, build, and the styleguide's axe and snapshots pass; Sydney accepts it on her phone |
 | **28. Lists, tour, share, Add recs, friends, title page** | Remove from My Recs and Want to watch (F4, F5.3, F17); Want to watch subhead; cover color presets and the plain band (F1); the first-run tour (F10, F11); the good word mark on Home and the share picture fixed (F16.3); Add recs errors and Haiku 5.5 (F15.2); the friend count and sheet on My Recs (F16.1); good words as cards apart from conversations (F16.4) | Typecheck, lint, unit and database tests, build, and end-to-end pass; shipped at Sydney's request without the usual phone review |
+| **29. Cast and context** | `titles.cast`, `imdb_id`, and `wikidata_id` from one TMDB details call; the Cast section; `title_facts` with RLS; the Wikidata and Wikipedia lookup; one Claude call per title, after the response, with every fact checked against its sentence; Why it matters and Behind the scenes with the Wikipedia credit; a one-time backfill for titles already on a list; About's attribution (F16.12, 9.8) | F16.12's acceptance criteria pass, with TMDB, Wikipedia, and Claude faked in tests and checked once live on 5 real titles; Sydney accepts it on her phone |
 | **25. My Recs, Want to watch, filters, photos** | "My list" becomes "My Recs" in copy and code (the route stays `/you`); Want to watch (F17) with its table and RLS; the filter bar redesign (F5.4); profile photos (F1) with the `avatars` bucket | F17's acceptance criteria pass; no "My list" left in UI copy; typecheck, lint, and tests pass |
 
 **Across every slice:** each new screen meets DS 12.1 before the slice is called done, and is checked on iOS Safari first.
@@ -1303,12 +1350,15 @@ Decide before the slice that needs them.
 | 17 | With groups off, should the weekly digest drop its group conversation summaries? | Open. Left as is in slice 22: email is unchanged, and its links still work | Before groups-off ships to more people |
 | 18 | Should notes move into the conversation as real first comments (editable there, counted, 500 characters)? | Open. Slice 22 shows the note as the first comment but keeps it on the good word (140 characters, travels with it to every audience) | Before a later slice |
 | 20 | Add as a native sheet | Add is a page on the web (v1.10.0). Once Good Word is an iOS or Android app, revisit a native sheet (a `.sheet` with detents on iOS) for Add | When a native app starts |
-| 19 | Cast and crew on the title page | Open. Needs TMDB credits fetched and cached (9.1); not in slice 22 | Before a later slice |
+| 19 | Cast and crew on the title page | **Decided (2026-12-10, Sydney): yes.** Top 10 billed cast with headshots in a collapsed Cast section, cached on the title (F16.12). Crew stays out | Slice 29 |
+| 21 | Does Why it matters cross principle 1 ("the app never recommends on its own")? | **Decided (2026-12-10, Sydney): context, not a pitch.** It only retells the article, is never used to pick or rank titles, and never says you should watch, so principle 1 stands. Sections named **Why it matters** and **Behind the scenes** (Sydney, 2026-12-10) | Slice 29 |
+| 22 | Backfill facts for titles already on lists? | **Decided (2026-12-10, Sydney): yes,** once, for every title on any list, throttled to stay within Wikipedia's etiquette and the spend cap | Slice 29 |
 
 ---
 
 ## 16. Changelog
 
+- **v1.12.0 (2026-12-10):** Step 29, built at Sydney's request on its own branch while step 28 shipped, then rebased onto it. Cast and context on the title page (new F16.12, slice 29), from Sydney's ask the same day. **Cast** from TMDB credits, fetched with details and cached on `titles`. **Why it matters** (historical context, social commentary and themes, legacy) and **Behind the scenes** (production, casting, filming, release) are up to 3 facts each, picked by Claude from the title's English Wikipedia article, once per title, after the response; each fact must match a sentence in the article, nothing comes from the plot, and the sections credit Wikipedia (CC BY-SA 4.0). IMDb trivia and scraping IMDb were ruled out (licensing). New `title_facts` table; `titles` gains `cast`, `imdb_id`, and `wikidata_id`; new 9.8; 9.1 and 9.7 updated; 4.3 says why retelling an article isn't recommending. Open question 19 decided (cast in; crew stays out); 21 (context, not a pitch; section names) and 22 (backfill: yes) decided by Sydney. Both sections sit collapsed under More about the title, so friends' words stay first (my call; Sydney didn't weigh in). Calls made while building, without stopping to ask (Sydney's instruction): the lead section of the article isn't read (only named sections, per F16.12); "Release" feeds both kinds; a fact is also dropped if it sounds like a pitch ("you should", "must-see", "worth watching", "recommend"), has an exclamation mark, or repeats a sentence; Wikimedia requests identify as `GoodWord/1.0` with the app's address and hello@mail.goodwordfriends.com; titles cached before step 29 count as stale once so their cast fills in on the next view; the backfill is a button on `/admin/metrics` rather than a script, so it runs with the app's own keys; Cast names aren't links. Migration `20261211120000_cast_and_title_facts.sql` must run before Cast and facts appear; until then both stay hidden and the app works as before. Title facts use the imports' model, Claude Haiku 5.5 (v1.11.0), at medium effort; at its prices a title costs about a tenth of a cent, once.
 - **v1.11.0 (2026-12-10):** Step 28, from Sydney's brief (2026-12-10), shipped at her request without the usual phone review.
   - **Delete from a list:** My Recs posters get **More** with **Remove from My Recs** (F5.3), and Want to watch posters a **Remove** button (F17). Taking a good word back now asks first when its conversation has comments, because those go with it (F4).
   - **First-run tour** (F10, F11): four cards on Home, once for new accounts, replayable from Settings; recorded in `profiles.milestones` (no schema change); new `add_opened.entry_point = tour`. This reverses F10's "no tutorials" rule at Sydney's request.

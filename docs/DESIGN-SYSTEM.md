@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.11.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-10
+**Version** 3.12.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-10
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -455,6 +455,8 @@ Depth is quiet: most things sit flat on the page, and only temporary layers floa
 | Replay the tour (Settings, v3.11.0) | `ArrowCounterClockwise` | | |
 | Profile photo | `Camera` | | |
 | Go to the title (5.17) | `CaretRight` | | |
+| Cast (5.7, v3.12.0) | `UsersFour` | Why it matters (5.7, v3.12.0) | `Lightbulb` |
+| Behind the scenes (5.7, v3.12.0) | `FilmSlate` | | |
 | Title details (5.7) | `Info` | | |
 
 ### 3.6 Imagery
@@ -849,6 +851,18 @@ One component, four variants. Home uses the same component (`variant="home"`), n
 - **Behavior:** toggles at once (optimistic), with a toast and Undo ("The Night Ferry is on your want to watch."); a failed write reverts with Retry (5.10). Hidden once you've vouched for the title.
 - **Accessibility:** `aria-pressed`; the name carries the title ("Add to watch list, The Night Ferry" on a Home card; "Add to my want to watch, The Night Ferry" on the title page).
 
+#### 4.2.18 Cast row (v3.12.0)
+- **Purpose:** who's in a title, inside the title page's collapsed **Cast** section (PRD F16.12).
+- **Anatomy:** up to 10 entries in billing order, in one row that scrolls sideways (scroll-snap), bleeding to the column's edges. Each entry is 88px wide: a 2:3 headshot with `--radius-poster` on `--surface-sunken`, then the name (`label`, medium, `--text`, 2 lines max) and the character (`caption`, `--text-muted`, 2 lines max). With no photo, or one that fails, the person's initials (`title-m`, `--text-muted`) sit centered on the fill: never a people tone, since these aren't people in the app.
+- **Behavior:** names are text, not links. Images load lazily from TMDB's `w185` and `h632` sizes.
+- **Accessibility:** a list named "Cast, in billing order"; each entry reads "Name, as Character" (the "as" is visually hidden). Headshots are decorative (`alt=""`): the name says who it is.
+
+#### 4.2.19 Title facts (v3.12.0)
+- **Purpose:** **Why it matters** and **Behind the scenes** on the title page, each in its own collapsed section, only when it has facts (PRD F16.12).
+- **Anatomy:** a bulleted list of up to 3 facts (`body`, `--text`, markers `--text-muted`, 12px apart), then one credit line in `caption`, `--text-muted`: "From Wikipedia" · "Text adapted under CC BY-SA 4.0", both inline links with 44px targets that open in a new tab.
+- **Voice:** context, never a pitch (PRD principle 1): no "you should watch", no scores, no exclamation marks.
+- **Never:** an empty state. A section with nothing to show isn't there.
+
 #### 4.2.16 Person row
 - **Purpose:** one person on the Friends screen (5.20).
 - **Anatomy:** avatar (40), name (`body-strong`), an optional `caption` line ("In College crew", "Wants to be friends", "Requested"), and trailing actions: **Accept** (secondary) and **Decline** (tertiary) for a request to you; **Cancel** (tertiary) for one you sent; **Add** (secondary) for someone from your groups; a `DotsThree` menu with **Remove friend** for a friend. Level 0 rows with hairline dividers, at least 56px tall.
@@ -963,7 +977,7 @@ Target: median under 10 seconds from tapping Add to seeing the confirmation.
      - **Conversations** (`label-caps`, `--text-muted`), only when one has comments: one 72px row per conversation, a link to it: an avatar stack (32) of the good word's author and the latest commenters, their names (`body-strong`, "You" for you), the latest comment on one line (`caption`, `--text-muted`, "Mo: …", or "a spoiler comment" in italic), its relative time, and the 6px `--action` dot when you haven't seen it all. Its accessible name ends with whose good word it's under.
   7. **Group conversations** (groups flag on only, 5.17).
   8. **More about this title.**
-- **More about this title** is a stack of collapsible sections, collapsed by default: **Where to watch** (`MonitorPlay`) and **Details** (`Info`: type, year, runtime or seasons, genres, and original title as a description list). Each is a heading holding a disclosure button (`aria-expanded`, `aria-controls`): a 60px row with the section's icon, its name in `body-strong`, an optional summary right-aligned on one line (`caption`, `--text-muted`; Details shows the meta line, "Film · 2023 · 1h 52m"; hidden from the button's accessible name, since the panel holds the same facts), and `CaretDown` (`CaretUp` when open; the icon swaps, nothing rotates), with hairline dividers between rows. Each opens and closes on its own. The content stays in the DOM, hidden until opened, so Where to watch still streams in. Opening `#where-to-watch` from a link opens that section.
+- **More about this title** is a stack of collapsible sections, collapsed by default: **Where to watch** (`MonitorPlay`), **Cast** (`UsersFour`, the cast row, 4.2.18), **Why it matters** (`Lightbulb`) and **Behind the scenes** (`FilmSlate`) (title facts, 4.2.19; each only when it has facts), and **Details** (`Info`: type, year, runtime or seasons, genres, and original title as a description list). Each is a heading holding a disclosure button (`aria-expanded`, `aria-controls`): a 60px row with the section's icon, its name in `body-strong`, an optional summary right-aligned on one line (`caption`, `--text-muted`; Details shows the meta line, "Film · 2023 · 1h 52m"; hidden from the button's accessible name, since the panel holds the same facts), and `CaretDown` (`CaretUp` when open; the icon swaps, nothing rotates), with hairline dividers between rows. Each opens and closes on its own. The content stays in the DOM, hidden until opened, so Where to watch still streams in. Opening `#where-to-watch` from a link opens that section.
 - Nothing on the page hints at good words or conversations the viewer can't see: no counts, no "more from people you don't know" (5.14).
 - **Where to watch** comes from TMDB's watch provider data for the user's region, showing provider names and logos grouped by Stream / Rent / Buy. **JustWatch attribution is required** alongside this data, per TMDB's terms. If nothing is available: "Not streaming in your region right now." Each provider links to TMDB's watch page for the title and opens in a new tab, since the user is mid-choice (4.1.3). It loads after the rest of the screen, with its own skeleton and its own error state with Retry (5.12, partial).
 - The overview is collapsed to 3 lines with "More" when longer, and "Less" folds it again.
@@ -1639,6 +1653,7 @@ It is excluded from search indexing and from production navigation, and it's the
 
 ## 17. Changelog
 
+- **v3.12.0 (2026-12-10):** Step 29 (PRD v1.12.0, F16.12). The title page's More about this title gains **Cast** (the cast row, 4.2.18) and **Why it matters** and **Behind the scenes** (title facts, 4.2.19), between Where to watch and Details. New icons `UsersFour`, `Lightbulb`, and `FilmSlate` (3.5). Numbered 4.2.18 and 4.2.19 because 4.2.17 was already taken.
 - **v3.11.0 (2026-12-10):** Step 28 (PRD v1.11.0).
   - **Removing from a list:** the `poster` rec card can float one control on its top corner, beside its link, never inside it (4.2.2); My Recs uses it for **More** (the round 44px button Share uses on Home, `DotsThree`): Edit note, Change who sees it, **Remove from My Recs**. Want to watch posters get a muted Remove icon button beside Recommend it. Take it back confirms when comments would go with it (5.11).
   - **The tour** (5.2): one short first-run tour in a sheet, four cards, shown once and replayable from Settings; replaces the "no tutorial carousels" rule at Sydney's request. New icon `ArrowCounterClockwise` (3.5).
