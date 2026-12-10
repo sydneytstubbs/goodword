@@ -12,7 +12,11 @@ import { TextLink } from "../ui/text-link";
 import { LabelBadge, UnreadDot } from "../ui/badge";
 import { GroupChip, FriendsChip } from "../ui/chip";
 import { GoodWordMark } from "./good-word-mark";
+import type { CastMember } from "@/lib/tmdb/normalize";
+import type { ShownFacts } from "@/lib/title-facts/verify";
+import { CastRow } from "./cast-row";
 import { Poster } from "./poster";
+import { TitleFactList } from "./title-facts";
 import { cardAccessibleName, titleMeta, vouchedByCompact } from "./title-meta";
 import type { GoodWord, Group, ListCard, Person, Title } from "./types";
 
@@ -261,7 +265,8 @@ export function TitleDetails({ title, originalTitle }: { title: Title; originalT
  * poster, always the full width of the screen, with Back floating on it;
  * then, in a 480px column, the title, how many people you know recommend
  * it, the vouch button, Want to watch, and the overview; then From your friends;
- * then the group conversations; then where to watch and details, collapsed.
+ * then the group conversations; then where to watch, cast, why it matters,
+ * behind the scenes, and details, collapsed (F16.12).
  */
 export function RecCardDetail({
   title,
@@ -273,6 +278,8 @@ export function RecCardDetail({
   conversation,
   whereToWatch,
   originalTitle,
+  cast,
+  facts,
   back,
   knownCount = 0,
 }: {
@@ -293,6 +300,10 @@ export function RecCardDetail({
   whereToWatch?: ReactNode;
   /** For Details, when it differs from the title. */
   originalTitle?: string;
+  /** Top billed cast, in its own collapsed section; hidden when empty (PRD F16.12). */
+  cast?: CastMember[];
+  /** Why it matters and Behind the scenes, each in its own collapsed section when it has facts (F16.12). */
+  facts?: ShownFacts | null;
   /** Back, floating on the poster's top-left corner. */
   back?: ReactNode;
   /** Good words from people you know, not yours (PRD F16.4); hidden at 0. */
@@ -330,6 +341,21 @@ export function RecCardDetail({
           {whereToWatch && (
             <CollapsibleSection id="where-to-watch" icon="whereToWatch" title={t("title.whereToWatch")} headingLevel={subLevel}>
               {whereToWatch}
+            </CollapsibleSection>
+          )}
+          {cast && cast.length > 0 && (
+            <CollapsibleSection id="cast" icon="cast" title={t("title.cast")} headingLevel={subLevel}>
+              <CastRow cast={cast} />
+            </CollapsibleSection>
+          )}
+          {facts && facts.matters.length > 0 && (
+            <CollapsibleSection id="why-it-matters" icon="whyItMatters" title={t("title.whyItMatters")} headingLevel={subLevel}>
+              <TitleFactList facts={facts.matters} wikipediaUrl={facts.wikipediaUrl} />
+            </CollapsibleSection>
+          )}
+          {facts && facts.behind.length > 0 && (
+            <CollapsibleSection id="behind-the-scenes" icon="behindTheScenes" title={t("title.behindTheScenes")} headingLevel={subLevel}>
+              <TitleFactList facts={facts.behind} wikipediaUrl={facts.wikipediaUrl} />
             </CollapsibleSection>
           )}
           <CollapsibleSection id="title-details" icon="details" title={t("title.details")} headingLevel={subLevel} summary={titleMeta(title, true)}>

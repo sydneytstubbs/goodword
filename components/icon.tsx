@@ -41,6 +41,9 @@ import {
   ArrowSquareOut,
   Export,
   ArrowCounterClockwise,
+  FilmSlate,
+  Lightbulb,
+  UsersFour,
 } from "@phosphor-icons/react/dist/ssr";
 
 export const icons = {
@@ -68,6 +71,10 @@ export const icons = {
   activity: Bell,
   more: DotsThree,
   whereToWatch: MonitorPlay,
+  // The title page's cast and context sections (PRD F16.12)
+  cast: UsersFour,
+  whyItMatters: Lightbulb,
+  behindTheScenes: FilmSlate,
   list: BookmarksSimple,
   you: UserCircle,
   private: LockSimple,
