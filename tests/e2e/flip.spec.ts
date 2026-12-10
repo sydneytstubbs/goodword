@@ -61,14 +61,14 @@ test.describe("the flip", () => {
     await expect(sheet).toContainText("Jonah");
     await expectNoViolations(page);
 
-    await sheet.getByRole("button", { name: "Choose" }).click();
+    await sheet.getByRole("button", { name: "Choose which to share" }).click();
     const chooser = page.getByRole("dialog", { name: "Choose what to share" });
     await expect(chooser.getByRole("checkbox")).toHaveCount(2);
-    await chooser.getByRole("button", { name: "Share", exact: true }).click();
+    await chooser.getByRole("button", { name: "Share with friends", exact: true }).click();
     await expect(chooser.getByRole("alert")).toHaveText("Choose at least one good word to share.");
     await chooser.getByRole("checkbox", { name: /Moth Season/ }).check();
     await expectNoViolations(page);
-    await chooser.getByRole("button", { name: "Share 1" }).click();
+    await chooser.getByRole("button", { name: "Share 1 good word" }).click();
     await expect(page.getByText("Your friends can see 1 of your good words.").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 

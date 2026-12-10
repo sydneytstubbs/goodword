@@ -81,7 +81,7 @@ test.describe("step 22", () => {
     await expect(ferry.locator('[aria-hidden="true"]').getByText("Series · 2024")).toHaveCount(1);
     await expect(ferry.getByRole("link", { name: /Where to watch/ })).toHaveCount(0);
     await expect(ferry.getByRole("link", { name: /Add a comment/ })).toBeVisible();
-    await expect(ferry.getByRole("button", { name: "Recommend this The Night Ferry" })).toBeVisible();
+    await expect(ferry.getByRole("button", { name: "Recommend this, The Night Ferry" })).toBeVisible();
     await expectNoViolations(page);
   });
 
@@ -126,11 +126,10 @@ test.describe("step 22", () => {
     await expect(page.getByRole("heading", { name: "Groups" })).toHaveCount(0);
 
     // The audience picker offers only Friends.
-    await page.getByRole("button", { name: "Recommend this The Night Ferry" }).click();
-    const sheet = page.getByRole("dialog");
-    await sheet.getByRole("button", { name: /Change who can see it/ }).click();
-    await expect(sheet.getByRole("checkbox", { name: /Your friends/ })).toBeVisible();
-    await expect(sheet.getByRole("checkbox", { name: /College crew/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Recommend this, The Night Ferry" }).click();
+    const audience = page.getByRole("group", { name: "Who can see it" });
+    await expect(audience.getByRole("checkbox", { name: /Your friends/ })).toBeVisible();
+    await expect(audience.getByRole("checkbox", { name: /College crew/ })).toHaveCount(0);
 
     // My Recs has no groups section; group screens and group invites are 404s.
     await page.goto("/you");

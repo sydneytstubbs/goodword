@@ -123,7 +123,7 @@ test.describe("Home", () => {
     await expect(ferry).not.toContainText("the ferry scene");
     await expect(ferry.getByRole("link", { name: "See all 2 good words" })).toBeVisible();
     await expect(ferry.getByRole("link", { name: /Add a comment/ })).toBeVisible();
-    await expect(ferry.getByRole("button", { name: "Recommend this The Night Ferry" })).toBeVisible();
+    await expect(ferry.getByRole("button", { name: "Recommend this, The Night Ferry" })).toBeVisible();
     // Option C (PRD v1.9.0): Share on the poster, Add to watch list beside Recommend this, and no title name under the poster.
     await expect(ferry.getByRole("button", { name: "Share The Night Ferry" })).toBeVisible();
     await expect(ferry.getByRole("button", { name: /Add to watch list/ })).toBeVisible();
@@ -150,13 +150,14 @@ test.describe("Home", () => {
     await expect(page.getByRole("link", { name: "Home", exact: true }).filter({ visible: true }).first()).toHaveAttribute("aria-current", "page");
   });
 
-  test("Recommend this opens the confirm sheet with the title chosen, and names you on the card", async ({ browser }) => {
+  test("Recommend this opens the title's Add page, returns to Home, and names you on the card", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/home");
     const main = page.getByRole("main");
-    await main.getByRole("button", { name: "Recommend this The Night Ferry" }).click();
-    const sheet = page.getByRole("dialog");
-    await expect(sheet).toContainText("The Night Ferry");
-    await sheet.getByRole("button", { name: "Put in a good word" }).click();
+    await main.getByRole("button", { name: "Recommend this, The Night Ferry" }).click();
+    await expect(page).toHaveURL(/\/add\/tv\/\d+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Night Ferry");
+    await page.getByRole("main").getByRole("button", { name: "Add to My Recs" }).click();
+    await expect(page).toHaveURL(/\/home$/);
     const card = main.getByRole("article", { name: "You, Tess and 1 more vouched for The Night Ferry" });
     await expect(card).toBeVisible();
     await expect(card.getByRole("button", { name: "Your good word" })).toBeVisible();
@@ -170,7 +171,7 @@ test.describe("Home", () => {
     const page = await signedIn(browser, priya, "/home");
     const main = page.getByRole("main");
     await expect(main.getByText("You're all caught up")).toHaveCount(0);
-    await expect(main.getByRole("button", { name: "Put in a good word" })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: "Add a movie or show I recommend" })).toHaveCount(0);
     // Home is never blank when friends have vouched before (PRD F16.3, v1.6.0).
     await expect(main.getByRole("article", { name: /The Night Ferry/ })).toBeVisible();
     await expectNoViolations(page);

@@ -69,7 +69,7 @@ test.describe("Want to watch", () => {
     await page.getByRole("menuitem", { name: "Want to watch" }).click();
     await expect(page).toHaveURL(/view=want-to-watch/);
     await expect(page.getByRole("link", { name: /^The Night Ferry/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Recommend The Night Ferry" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Recommend this, The Night Ferry" })).toBeVisible();
     await expectNoViolations(page);
 
     // The last view is remembered.

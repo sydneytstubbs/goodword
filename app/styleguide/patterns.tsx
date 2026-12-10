@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ActivityItem } from "@/components/domain/activity-item";
 import { CommentSkeletons, NewCommentsPill } from "@/components/domain/comment";
-import { ConfirmGoodWord } from "@/components/domain/confirm-good-word";
+import { AddTitleHeading, NoteField } from "@/components/domain/confirm-good-word";
 import {
   ConversationPreviewError,
   ConversationPreviewSection,
@@ -11,6 +11,8 @@ import {
 } from "@/components/domain/conversation-preview";
 import { FilterBar } from "@/components/domain/filter-bar";
 import { JoinPromptCard } from "@/components/domain/join-prompt-card";
+import { GroupPickerFields } from "@/components/domain/visibility-line";
+import { Icon } from "@/components/icon";
 import { RecCardGrid } from "@/components/domain/rec-card";
 import type { ListCard } from "@/components/domain/types";
 import { Banner } from "@/components/ui/banner";
@@ -33,65 +35,56 @@ import { Component, Frame, Note, Section, Specimen, SpecimenGrid } from "./parts
 
 const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4";
 
-function SheetFrame({ label, title, children, footer }: { label: string; title: string; children: React.ReactNode; footer: React.ReactNode }) {
-  return (
-    <Frame label={label}>
-      <div className="flex flex-col bg-surface-raised">
-        <p className="px-5 pt-5 pb-3 text-title-m text-default">{title}</p>
-        <div className="px-5 pb-5">{children}</div>
-        <div className="border-t border-subtle px-5 py-3">{footer}</div>
-      </div>
-    </Frame>
-  );
-}
-
 function PuttingIn() {
   const [note, setNote] = useState("");
-  const [picked, setPicked] = useState(true);
-  const chosen = picked ? groupsWithCounts.slice(0, 2) : [];
+  const [friendsOn, setFriendsOn] = useState(true);
+  const [selected, setSelected] = useState<string[]>([]);
   return (
     <Component id="log-flow" title="Putting in a good word" spec="5.4">
       <SpecimenGrid>
-        <Specimen label="Confirm step: optional note, visibility line defaulting to all your groups">
-          <SheetFrame
-            label="Tap the line to toggle between 2 groups and none"
-            title={t("vouch.put")}
-            footer={
-              <Button variant="primary" size="lg" icon="add" fullWidth>
-                {t("vouch.put")}
-              </Button>
-            }
-          >
-            <ConfirmGoodWord
-              title={titles.nightFerry}
-              note={note}
-              onNoteChange={setNote}
-              groups={chosen}
-              peopleCount={picked ? 7 : 0}
-              onChangeGroups={() => setPicked((p) => !p)}
-            />
-          </SheetFrame>
+        <Specimen label="Add, one title's page: the poster-first heading, the note, who sees it in place (Friends on, groups off), and Add to My Recs">
+          <Frame label="Under breadcrumbs (My Recs › Add) in the app">
+            <div className="flex flex-col gap-6 bg-surface p-4">
+              <AddTitleHeading title={titles.nightFerry} headingLevel={4} />
+              <NoteField value={note} onValueChange={setNote} />
+              <GroupPickerFields
+                groups={groupsWithCounts.slice(0, 2)}
+                selectedIds={selected}
+                onSelectedChange={setSelected}
+                friends={{ on: friendsOn, count: 8 }}
+                onFriendsChange={setFriendsOn}
+                showLegend
+              />
+              <div className="flex items-center gap-3">
+                <Button variant="ghost" size="lg">
+                  {t("common.cancel")}
+                </Button>
+                <Button variant="primary" size="lg" icon="add" fullWidth>
+                  {t("add.submit")}
+                </Button>
+              </div>
+            </div>
+          </Frame>
         </Specimen>
-        <Specimen label="Already on every list picked: Edit note instead">
-          <SheetFrame
-            label="Already vouched"
-            title={t("vouch.put")}
-            footer={
-              <Button variant="primary" size="lg" icon="edit" fullWidth>
-                {t("vouch.editNote")}
-              </Button>
-            }
-          >
-            <ConfirmGoodWord
-              title={titles.lowTide}
-              note=""
-              onNoteChange={() => {}}
-              already
-              groups={groupsWithCounts.slice(0, 1)}
-              peopleCount={6}
-              onChangeGroups={() => {}}
-            />
-          </SheetFrame>
+        <Specimen label="Already in your Recs: the same page edits the note and who sees it">
+          <Frame label="Edit note and Change who sees it open this page">
+            <div className="flex flex-col gap-6 bg-surface p-4">
+              <AddTitleHeading title={titles.lowTide} headingLevel={4} />
+              <p className="flex items-start gap-2 text-body text-default">
+                <Icon name="vouched" size={20} className="mt-0.5 shrink-0 text-action-text" />
+                {t("add.already")}
+              </p>
+              <NoteField value={goodWords.lowTide[0]?.note ?? ""} onValueChange={() => {}} />
+              <div className="flex items-center gap-3">
+                <Button variant="ghost" size="lg">
+                  {t("common.cancel")}
+                </Button>
+                <Button variant="primary" size="lg" fullWidth>
+                  {t("add.save")}
+                </Button>
+              </div>
+            </div>
+          </Frame>
         </Specimen>
         <Specimen label="Toasts: the audience named, nobody to see it yet, taken back, and a failed write">
           <div className="flex flex-col items-start gap-3">
@@ -106,8 +99,8 @@ function PuttingIn() {
         </Specimen>
       </SpecimenGrid>
       <Note>
-        In the app, the group picker, Edit note, and Change groups replace this sheet&apos;s content rather than stacking a
-        second sheet. Picking groups uses the Group picker above.
+        In the app, Add is a page: search at /add, then this page at /add/[type]/[id]. Saving or Cancel returns you to where you opened
+        it. A native sheet waits for a native app (DS 16).
       </Note>
     </Component>
   );
@@ -169,7 +162,7 @@ function Lists() {
           <Milestone line={t("milestone.tenthLine")} body={t("milestone.tenthBody")} onDismiss={() => {}} />
         </Specimen>
         <Specimen label="First-good-word prompt, after the last card">
-          <JoinPromptCard onPut={() => {}} onDismiss={() => {}} />
+          <JoinPromptCard add={{ href: "#list-states" }} onDismiss={() => {}} />
         </Specimen>
         <Specimen label="Offline: a banner; what's loaded stays">
           <Banner icon="offline">{t("list.offline")}</Banner>

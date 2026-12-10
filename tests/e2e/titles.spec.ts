@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { admin, createUser, deleteUsers, expectNoViolations, live, openMagicLink, type TestUser } from "./helpers/accounts";
 
-// Step 3 acceptance (PRD F3, slice 3): the Add search sheet in every state,
+// Step 3 acceptance (PRD F3, slice 3): Add's search (a page since v1.10.0) in every state,
 // the TMDB search route, the title cache, and typographic fallback posters.
 // State tests mock the app's own search route with invented titles; the live
 // tests hit TMDB through it and assert only on shape, never on real titles.
@@ -12,16 +12,16 @@ const invented = [
   { id: "movie-202", type: "movie", tmdbId: 202, name: "Moth Season", genres: ["Horror"], accent: "clay" },
 ];
 
+/** Opens the Add page (PRD F4, v1.10.0) from the tab bar below 1024px, or the rail from 1024px. */
 async function openAdd(page: Page) {
-  // The tab bar's Add below 1024px; the rail's button from 1024px.
   await page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("button", { name: /^(Add|Put in a good word)$/ })
+    .getByRole("link", { name: /^(Add a movie or show I recommend|Add a rec)$/ })
     .filter({ visible: true })
     .click();
-  const sheet = page.getByRole("dialog", { name: "Put in a good word" });
-  await expect(sheet).toBeVisible();
-  return sheet;
+  await expect(page).toHaveURL(/\/add$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Add a movie or show I recommend" })).toBeVisible();
+  return page.getByRole("main");
 }
 
 test("the search route is for signed-in people only", async ({ request }) => {
@@ -58,15 +58,15 @@ test.describe("titles", () => {
       return route.fulfill({ json: { results: mode === "none" ? [] : invented } });
     });
 
-    const sheet = await openAdd(page);
-    const search = sheet.getByRole("combobox", { name: "Search for a show or movie" });
+    const add = await openAdd(page);
+    const search = add.getByRole("combobox", { name: "Search for a show or movie" });
     await expect(search).toBeFocused();
 
     await search.fill("ni");
-    await expect(sheet.getByText("Searching")).toBeAttached();
-    const results = sheet.getByRole("option");
+    await expect(add.getByText("Searching")).toBeAttached();
+    const results = add.getByRole("option");
     await expect(results).toHaveCount(2);
-    await expect(sheet.getByText("2 results")).toBeAttached();
+    await expect(add.getByText("2 results")).toBeAttached();
 
     // No posters from TMDB: typographic fallbacks, never an image.
     await expect(results.first()).toContainText("The Night Ferry");
@@ -74,35 +74,34 @@ test.describe("titles", () => {
     await expect(results.first()).toContainText("2024");
     await expect(results.first()).not.toContainText("Series");
     await expect(results.nth(1)).not.toContainText("Film");
-    await expect(sheet.locator("img")).toHaveCount(0);
+    await expect(add.locator("img")).toHaveCount(0);
     await expectNoViolations(page);
 
     mode = "none";
     await search.fill("zzz");
-    await expect(sheet.getByText("Nothing for “zzz”. Check the spelling, or try the original title.").filter({ visible: true })).toBeVisible();
+    await expect(add.getByText("Nothing for “zzz”. Check the spelling, or try the original title.").filter({ visible: true })).toBeVisible();
 
     mode = "error";
     await search.fill("nite ferry");
-    await expect(sheet.getByRole("alert")).toHaveText(/Search isn't working right now. Try again./);
+    await expect(add.getByRole("alert")).toHaveText(/Search isn't working right now. Try again./);
     mode = "results";
-    await sheet.getByRole("button", { name: "Retry" }).click();
+    await add.getByRole("button", { name: "Retry" }).click();
     await expect(results).toHaveCount(2);
 
-    // Arrows move, Esc clears, then closes.
+    // Arrows move, Esc clears, then leaves Add for where it was opened.
     await search.press("ArrowDown");
     await expect(results.nth(1)).toHaveAttribute("aria-selected", "true");
     await search.press("Escape");
     await expect(search).toHaveValue("");
     await search.press("Escape");
-    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/home$/);
   });
 
-  test("Back closes the sheet and stays on the page", async ({ browser }) => {
+  test("Back leaves Add for the page it was opened from", async ({ browser }) => {
     const page = await signedIn(browser);
     await expect(page).toHaveURL(/\/home$/);
     await openAdd(page);
     await page.goBack();
-    await expect(page.getByRole("dialog", { name: "Put in a good word" })).toBeHidden();
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByRole("heading", { name: "Start your own Recs" })).toBeVisible();
   });
@@ -110,9 +109,9 @@ test.describe("titles", () => {
   test("searching “night” returns movies and shows with posters in under a second", async ({ browser }) => {
     test.skip(!tmdb, "needs TMDB_API_READ_TOKEN");
     const page = await signedIn(browser);
-    const sheet = await openAdd(page);
+    const add = await openAdd(page);
     const response = page.waitForResponse((r) => r.url().includes("/api/titles/search"));
-    await sheet.getByRole("combobox").fill("night");
+    await add.getByRole("combobox").fill("night");
     const res = await response;
     expect(res.status()).toBe(200);
     const timing = res.request().timing();
@@ -123,39 +122,39 @@ test.describe("titles", () => {
     expect(body.results.every((r) => r.type === "movie" || r.type === "tv")).toBe(true);
     expect(new Set(body.results.map((r) => r.type))).toEqual(new Set(["movie", "tv"]));
 
-    const options = sheet.getByRole("option");
+    const options = add.getByRole("option");
     await expect(options.first()).toBeVisible();
     for (const meta of await options.locator(".text-caption").allTextContents()) expect(meta).toMatch(/^(Film|Series)/);
-    const poster = sheet.locator("img").first();
+    const poster = add.locator("img").first();
     await expect(poster).toHaveAttribute("srcset", /image\.tmdb\.org\/t\/p\/w154\/.+ 154w/);
     await expect(poster).toHaveAttribute("sizes", "48px");
     await expectNoViolations(page);
   });
 
-  test("picking a result opens the confirm step; its title page saves it to the cache with an accent", async ({ browser }) => {
+  test("picking a result opens its Add page; its title page saves it to the cache with an accent", async ({ browser }) => {
     test.skip(!tmdb, "needs TMDB_API_READ_TOKEN");
     const page = await signedIn(browser);
-    const sheet = await openAdd(page);
+    const add = await openAdd(page);
     const response = page.waitForResponse((r) => r.url().includes("/api/titles/search"));
-    await sheet.getByRole("combobox").fill("night");
+    await add.getByRole("combobox").fill("night");
     const body = (await (await response).json()) as { results: Array<{ type: string; tmdbId: number; name: string }> };
-    const first = sheet.getByRole("option").first();
+    const first = add.getByRole("option").first();
     const name = (await first.locator(".text-card-title").textContent())!;
     await first.click();
 
-    // Step 4: a result opens the confirm step in the same sheet (DS 5.4).
-    await expect(sheet.getByLabel("Anything to add? (optional)")).toBeFocused();
-    await expect(sheet.getByText(name, { exact: true }).filter({ visible: true })).toBeVisible();
-    // Friends on by default (PRD F16.2); Bea has none yet.
-    await expect(sheet.getByText("Visible to your friends, once you add some").filter({ visible: true })).toBeVisible();
-    await expect(page).toHaveURL(/\/home$/);
-
-    // Back returns to where Add was opened, with the sheet closed.
-    await page.goBack();
-    await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole("dialog", { name: "Put in a good word" })).toBeHidden();
-
+    // A result opens the title's own Add page (DS 5.4, v3.10.0), with breadcrumbs back to search.
     const { type, tmdbId } = body.results.find((r) => r.name === name)!;
+    await expect(page).toHaveURL(new RegExp(`/add/${type}/${tmdbId}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expect(page.getByRole("main").getByLabel("Anything to add? (optional)")).toBeVisible();
+    // Friends on by default (PRD F16.2); Bea has none yet.
+    await expect(page.getByText("No friends yet. They'll see it once you add some.").filter({ visible: true })).toBeVisible();
+    await expectNoViolations(page);
+
+    // Back returns to the search.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/add$/);
+
     await page.goto(`/title/${type}/${tmdbId}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
     await expect(page).toHaveTitle(`${name} · Good Word`);
@@ -166,7 +165,7 @@ test.describe("titles", () => {
     expect(data?.accent).toMatch(/^(clay|ochre|moss|plum)$/);
 
     // The search is remembered on this device.
-    await page.goBack();
+    await page.goto("/home");
     const again = await openAdd(page);
     await expect(again.getByRole("heading", { name: "Recent searches" })).toBeVisible();
     await again.getByRole("button", { name: "night" }).click();

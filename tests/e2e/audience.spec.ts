@@ -74,33 +74,25 @@ test.describe("friends as an audience", () => {
     return page;
   }
 
-  // The Add sheet keeps one dialog; its title changes as you move between steps.
+  /** On the Add page, search and pick a title; its own page opens (PRD F4, v1.10.0). */
   async function pick(page: Page, name: string) {
-    const sheet = page.getByRole("dialog");
-    await sheet.getByRole("combobox").fill("ni");
-    await sheet.getByRole("option", { name: new RegExp(name) }).click();
-    return sheet;
+    await page.getByRole("combobox").fill("ni");
+    await page.getByRole("option", { name: new RegExp(name) }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    return page.getByRole("main");
   }
 
   test("with the flag: Friends on and groups off, the toast names friends, and My Recs shows it", async ({ browser }) => {
     test.skip(!groupsOn, "goes through group screens; runs with NEXT_PUBLIC_GROUPS_ENABLED=true (PRD F16.7)");
     const page = await signedIn(browser, priya, `/list/${crew}`);
-    await page.getByRole("main").getByRole("button", { name: "Put in a good word" }).click();
-    const sheet = await pick(page, "The Night Ferry");
-    // Friends on, groups off (decision 5); friends are never counted.
-    const line = sheet.getByRole("button", { name: /^Visible to your friends\./ });
-    await expect(line).toBeVisible();
+    await page.getByRole("main").getByRole("link", { name: "Add a movie or show I recommend" }).click();
+    const form = await pick(page, "The Night Ferry");
+    // Friends on, groups off (decision 5), in place on the page: Friends first, then each group.
+    await expect(form.getByRole("checkbox", { name: /Your friends/ })).toBeChecked();
+    await expect(form.getByRole("checkbox", { name: /College crew/ })).not.toBeChecked();
     await expectNoViolations(page);
-
-    // Friends first in the picker, then each group.
-    await line.click();
-    await expect(sheet.getByRole("checkbox", { name: /Your friends/ })).toBeChecked();
-    await expect(sheet.getByRole("checkbox", { name: /College crew/ })).not.toBeChecked();
-    await expectNoViolations(page);
-    await sheet.getByRole("checkbox", { name: /College crew/ }).check();
-    await expect(sheet.getByText("Visible to your friends and College crew")).toBeVisible();
-    await sheet.getByRole("button", { name: "Done" }).click();
-    await sheet.getByRole("button", { name: "Put in a good word" }).click();
+    await form.getByRole("checkbox", { name: /College crew/ }).check();
+    await form.getByRole("button", { name: "Add to My Recs" }).click();
 
     await expect(page.getByText("Your friends and College crew can see this.").filter({ visible: true })).toBeVisible();
     await expect
@@ -119,10 +111,11 @@ test.describe("friends as an audience", () => {
     const page = await signedIn(browser, priya, `/title/tv/${base}`);
     await page.getByRole("button", { name: "Your good word" }).click();
     await page.getByRole("menuitem", { name: "Change who sees it" }).click();
-    const sheet = page.getByRole("dialog", { name: "Who can see it" });
-    await sheet.getByRole("checkbox", { name: /Your friends/ }).uncheck();
-    await expect(sheet.getByText("Visible to College crew · 2 people")).toBeVisible();
-    await sheet.getByRole("button", { name: "Done" }).click();
+    const audience = page.getByRole("group", { name: "Who can see it" });
+    await expect(audience.getByRole("checkbox", { name: /Your friends/ })).toBeFocused();
+    await audience.getByRole("checkbox", { name: /Your friends/ }).uncheck();
+    await page.getByRole("main").getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(new RegExp(`/title/tv/${base}$`));
     await expect
       .poll(async () => (await admin().from("good_words").select("friends_shared_at").eq("user_id", priya.id).single()).data?.friends_shared_at)
       .toBeNull();
@@ -130,14 +123,11 @@ test.describe("friends as an audience", () => {
 
   test("with everything off, it's on My Recs only", async ({ browser }) => {
     const page = await signedIn(browser, priya, `/list/${crew}`);
-    // The tab bar's Add on phones, the rail's button on desktop.
-    await page.getByRole("button", { name: /^(Add|Put in a good word)$/ }).filter({ visible: true }).first().click();
-    const sheet = await pick(page, "Moth Season");
-    await sheet.getByRole("button", { name: /^Visible to your friends\./ }).click();
-    await sheet.getByRole("checkbox", { name: /Your friends/ }).uncheck();
-    await expect(sheet.getByText("Only you, for now")).toBeVisible();
-    await sheet.getByRole("button", { name: "Done" }).click();
-    await sheet.getByRole("button", { name: "Put in a good word" }).click();
+    // The tab bar's Add on phones, the rail's on desktop.
+    await page.getByRole("link", { name: /^(Add a movie or show I recommend|Add a rec)$/ }).filter({ visible: true }).first().click();
+    const form = await pick(page, "Moth Season");
+    await form.getByRole("checkbox", { name: /Your friends/ }).uncheck();
+    await form.getByRole("button", { name: "Add to My Recs" }).click();
     await expect(page.getByText("In your Recs. Only you can see it for now.").filter({ visible: true })).toBeVisible();
   });
 

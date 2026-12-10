@@ -78,12 +78,17 @@ test.describe("the core loop", () => {
     return page;
   }
 
+  /** On the Add page, search and pick a title; its own page opens (PRD F4, v1.10.0). */
   async function pick(page: Page, name: string) {
-    const sheet = page.getByRole("dialog", { name: "Put in a good word" });
-    await sheet.getByRole("combobox").fill("ni");
-    await sheet.getByRole("option", { name: new RegExp(name) }).click();
-    return sheet;
+    await expect(page).toHaveURL(/\/add$/);
+    await page.getByRole("combobox").fill("ni");
+    await page.getByRole("option", { name: new RegExp(name) }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    return page.getByRole("main");
   }
+
+  /** The tab bar's Add or the rail's, whichever this viewport shows. */
+  const addLink = (page: Page) => page.getByRole("link", { name: /^(Add a movie or show I recommend|Add a rec)$/ }).filter({ visible: true }).first();
 
   test("J3: put in a good word from Add, see it on both lists, with the audience named", async ({ browser }) => {
     test.skip(!groupsOn, "goes through group screens; runs with NEXT_PUBLIC_GROUPS_ENABLED=true (PRD F16.7)");
@@ -92,23 +97,19 @@ test.describe("the core loop", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Nothing here yet" })).toBeVisible();
     await expectNoViolations(page);
 
-    await page.getByRole("main").getByRole("button", { name: "Put in a good word" }).click();
-    const sheet = await pick(page, "The Night Ferry");
-    const note = sheet.getByLabel("Anything to add? (optional)");
-    await expect(note).toBeFocused();
+    await page.getByRole("main").getByRole("link", { name: "Add a movie or show I recommend" }).click();
+    const form = await pick(page, "The Night Ferry");
+    const note = form.getByLabel("Anything to add? (optional)");
     // Defaults to Friends on, groups off (PRD F16.2); Priya picks both her groups too.
+    await expect(form.getByRole("checkbox", { name: /Your friends/ })).toBeChecked();
     await expectNoViolations(page);
     await note.fill("ep 3 is where it gets you");
-    await sheet.getByRole("button", { name: /^Visible to your friends/ }).click();
-    // The sheet's title changes to the picker's while it's open.
-    const picker = page.getByRole("dialog");
-    await picker.getByRole("checkbox", { name: /College crew/ }).check();
-    await picker.getByRole("checkbox", { name: /The girls/ }).check();
-    await picker.getByRole("button", { name: "Done" }).click();
-    await expect(sheet.getByRole("button", { name: /^Visible to your friends and 2 groups/ })).toBeVisible();
-    await sheet.getByRole("button", { name: "Put in a good word" }).click();
+    await form.getByRole("checkbox", { name: /College crew/ }).check();
+    await form.getByRole("checkbox", { name: /The girls/ }).check();
+    await form.getByRole("button", { name: "Add to My Recs" }).click();
 
-    await expect(sheet).toBeHidden();
+    // Back where Add was opened.
+    await expect(page).toHaveURL(new RegExp(`/list/${crew}$`));
     // Priya has no friends yet, so the toast names who will see it. Names follow group order, which the docs leave open.
     await expect(page.getByText(/In your Recs\. (Jonah and Tess|Tess and Jonah) will see it\./).filter({ visible: true })).toBeVisible();
     const card = page.getByRole("link", { name: "The Night Ferry, series, 2024. Vouched for by You." });
@@ -137,13 +138,14 @@ test.describe("the core loop", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Night Ferry");
     await expect(page.getByText("“ep 3 is where it gets you”").filter({ visible: true })).toBeVisible();
     await expectNoViolations(page);
-    await page.getByRole("main").getByRole("button", { name: "Put in a good word" }).click();
-    const sheet = page.getByRole("dialog", { name: "Put in a good word" });
+    await page.getByRole("main").getByRole("button", { name: "Recommend this" }).click();
+    // The title's own Add page, straight from the title (no search).
+    await expect(page).toHaveURL(new RegExp(`/add/tv/${base}$`));
+    const form = page.getByRole("main");
     // Friends on, groups off by default (PRD F16.2): Jonah adds College crew.
-    await sheet.getByRole("button", { name: /^Visible to your friends/ }).click();
-    await page.getByRole("dialog").getByRole("checkbox", { name: /College crew/ }).check();
-    await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
-    await sheet.getByRole("button", { name: "Put in a good word" }).click();
+    await form.getByRole("checkbox", { name: /College crew/ }).check();
+    await form.getByRole("button", { name: "Add to My Recs" }).click();
+    await expect(page).toHaveURL(new RegExp(`/title/tv/${base}$`));
     await expect(page.getByText("In your Recs. Priya will see it.").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Your good word" })).toHaveAttribute("aria-pressed", "true");
 
@@ -173,19 +175,25 @@ test.describe("the core loop", () => {
 
     await vouch.click();
     await page.getByRole("menuitem", { name: "Edit note" }).click();
-    const edit = page.getByRole("dialog", { name: "Edit note" });
+    // The Add page edits it, with the note focused (PRD F4, v1.10.0).
+    await expect(page).toHaveURL(new RegExp(`/add/tv/${base}#note$`));
+    const edit = page.getByRole("main");
+    await expect(edit.getByText("Your good word is already in.", { exact: false })).toBeVisible();
+    await expect(edit.getByLabel("Anything to add? (optional)")).toBeFocused();
     await edit.getByLabel("Anything to add? (optional)").fill("the ferry scene");
-    await edit.getByRole("button", { name: "Save note" }).click();
+    await edit.getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(new RegExp(`/title/tv/${base}$`));
     await expect(page.getByRole("main").getByText("“the ferry scene”").filter({ visible: true })).toBeVisible();
     await page.reload();
     await expect(page.getByRole("main").getByText("“the ferry scene”").filter({ visible: true })).toBeVisible();
 
     await vouch.click();
     await page.getByRole("menuitem", { name: "Change who sees it" }).click();
-    const picker = page.getByRole("dialog", { name: "Who can see it" });
+    await expect(page).toHaveURL(new RegExp(`/add/tv/${base}#audience$`));
+    const picker = page.getByRole("group", { name: "Who can see it" });
     await picker.getByRole("checkbox", { name: /The girls/ }).uncheck();
-    await expect(picker.getByText("Visible to your friends and College crew").filter({ visible: true })).toBeVisible();
-    await picker.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(new RegExp(`/title/tv/${base}$`));
     await page.goto(`/list/${girls}`);
     await expect(page.getByRole("heading", { level: 2, name: "Nothing here yet" })).toBeVisible();
 
@@ -193,7 +201,7 @@ test.describe("the core loop", () => {
     await vouch.click();
     await page.getByRole("menuitem", { name: "Take it back" }).click();
     await expect(page.getByText("Taken back.").filter({ visible: true })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("button", { name: "Put in a good word" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("button", { name: "Recommend this" })).toBeVisible();
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(vouch).toBeVisible();
     // The page shows it back at once; wait for the restore to land before reloading.
@@ -207,10 +215,11 @@ test.describe("the core loop", () => {
   test("with no groups or friends yet: shared with friends for later, and an Invite action", async ({ browser }) => {
     const page = await signedIn(browser, mo, "/you");
     await expect(page.getByRole("heading", { level: 2, name: "No recs yet" })).toBeVisible();
-    await page.getByRole("main").getByRole("button", { name: "Put in a good word" }).click();
-    const sheet = await pick(page, "Moth Season");
-    await expect(sheet.getByText("Visible to your friends, once you add some").filter({ visible: true })).toBeVisible();
-    await sheet.getByRole("button", { name: "Put in a good word" }).click();
+    await page.getByRole("main").getByRole("link", { name: "Add a movie or show I recommend" }).click();
+    const form = await pick(page, "Moth Season");
+    await expect(form.getByText("No friends yet. They'll see it once you add some.").filter({ visible: true })).toBeVisible();
+    await form.getByRole("button", { name: "Add to My Recs" }).click();
+    await expect(page).toHaveURL(/\/you$/);
     await expect(page.getByText("In your Recs. Invite friends to share it.").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Invite" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Moth Season, film. Vouched for by You. Shared with your friends." })).toBeVisible();
@@ -221,21 +230,21 @@ test.describe("the core loop", () => {
     const page = await signedIn(browser, priya, `/list/${crew}`);
     // Server actions post to the page with a Next-Action header.
     await page.route("**/*", (route) => (route.request().headers()["next-action"] ? route.abort() : route.fallback()));
-    await page.getByRole("button", { name: /^(Add|Put in a good word)$/ }).filter({ visible: true }).first().click();
-    const sheet = await pick(page, "Low Tide Club");
-    await sheet.getByLabel("Anything to add? (optional)").fill("so funny");
-    await sheet.getByRole("button", { name: "Put in a good word" }).click();
+    await addLink(page).click();
+    const form = await pick(page, "Low Tide Club");
+    await form.getByLabel("Anything to add? (optional)").fill("so funny");
+    await form.getByRole("button", { name: "Add to My Recs" }).click();
     await expect(page.getByText("That didn't save. Check your connection and try again.").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Low Tide Club/ })).toHaveCount(0);
 
     // The note is still there when the title is opened again, and it goes through once the network's back.
     await page.unroute("**/*");
-    await page.getByRole("button", { name: /^(Add|Put in a good word)$/ }).filter({ visible: true }).first().click();
+    await addLink(page).click();
     const again = await pick(page, "Low Tide Club");
     await expect(again.getByLabel("Anything to add? (optional)")).toHaveValue("so funny");
-    await again.getByRole("button", { name: "Put in a good word" }).click();
-    await expect(again).toBeHidden();
+    await again.getByRole("button", { name: "Add to My Recs" }).click();
+    await expect(page).toHaveURL(new RegExp(`/list/${crew}$`));
     // Friends on, groups off by default (PRD F16.2), so it's on My Recs rather than College crew's.
     await expect
       .poll(async () => (await admin().from("good_words").select("id, titles!inner(title)").eq("user_id", priya.id).eq("titles.title", "Low Tide Club")).data?.length)

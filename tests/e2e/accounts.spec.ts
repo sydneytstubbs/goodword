@@ -113,11 +113,11 @@ test.describe("signed in", () => {
     await expectNoViolations(page);
 
     await page.getByLabel("Your name").fill("");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Save name" }).click();
     await expect(page.getByText("Add a name so friends know who's vouching.").filter({ visible: true })).toBeVisible();
 
     await page.getByLabel("Your name").fill("Tess");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Save name" }).click();
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByRole("heading", { level: 2, name: "Start your own Recs" })).toBeVisible();
     await expectNoViolations(page);

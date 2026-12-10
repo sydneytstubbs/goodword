@@ -79,7 +79,9 @@ test.describe("P1 extras", () => {
   });
 
   test("share my Recs: off by default, read-only for anyone with the link, and off stops it", async ({ browser }) => {
+    // The old #share link lands on its page (PRD 6.1, v1.10.0).
     const page = await signedIn(browser, priya, "/you/settings#share");
+    await expect(page).toHaveURL(/\/you\/settings\/sharing$/);
     const toggle = page.getByRole("switch", { name: "Share my Recs" });
     await expect(toggle).toHaveAttribute("aria-checked", "false");
     await toggle.click();
@@ -122,7 +124,10 @@ test.describe("P1 extras", () => {
 
   test("the weekend prompt's button opens Add, once", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/list?add=1&ref=nudge_email");
-    await expect(page.getByRole("dialog", { name: "Put in a good word" })).toBeVisible();
+    // Add is a page (PRD F4, v1.10.0); Back from it returns to the list, without ?add=1.
+    await expect(page).toHaveURL(/\/add$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Add a movie or show I recommend" })).toBeVisible();
+    await page.goBack();
     await expect(page).not.toHaveURL(/add=1/);
     await expect(page).not.toHaveURL(/ref=/);
   });

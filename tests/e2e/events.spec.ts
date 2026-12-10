@@ -70,9 +70,10 @@ test.describe("measurement", () => {
   test("a good word: Add opened from the title, time to log, and source", async ({ browser }) => {
     const page = await signedIn(browser, priya, `/title/tv/${base}?ref=digest`);
     await expect.poll(async () => await eventsOf(priya, "title_viewed")).toContainEqual({ from: "digest" });
-    await page.getByRole("main").getByRole("button", { name: "Put in a good word" }).click();
-    const sheet = page.getByRole("dialog", { name: "Put in a good word" });
-    await sheet.getByRole("button", { name: "Put in a good word" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Recommend this" }).click();
+    await expect(page).toHaveURL(new RegExp(`/add/tv/${base}$`));
+    await page.getByRole("main").getByRole("button", { name: "Add to My Recs" }).click();
+    await expect(page).toHaveURL(new RegExp(`/title/tv/${base}$`));
     await expect(page.getByRole("button", { name: "Your good word" })).toHaveAttribute("aria-pressed", "true");
 
     await expect.poll(async () => await eventsOf(priya, "add_opened")).toContainEqual({ entry_point: "title" });
@@ -86,7 +87,7 @@ test.describe("measurement", () => {
   test("Activity and notification settings", async ({ browser }) => {
     const page = await signedIn(browser, priya, "/activity");
     await expect.poll(async () => (await eventsOf(priya, "activity_opened")).length).toBeGreaterThan(0);
-    await page.goto("/you/settings");
+    await page.goto("/you/settings/notifications");
     await page.getByRole("switch", { name: "Weekly digest" }).click();
     await expect.poll(async () => await eventsOf(priya, "notification_pref_changed")).toContainEqual({ type: "digest", enabled: false });
   });

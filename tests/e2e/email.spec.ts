@@ -57,6 +57,10 @@ test.describe("email preferences", () => {
     await page.getByRole("menuitem", { name: "Settings" }).click();
     await expect(page).toHaveURL(/\/you\/settings$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
+    // An index of rows (PRD F11, v1.10.0): Notifications says what's on and opens its page.
+    await page.getByRole("link", { name: /^Notifications\W+All on$/ }).click();
+    await expect(page).toHaveURL(/\/you\/settings\/notifications$/);
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: /Settings/ }).filter({ visible: true })).toBeVisible();
     const digest = page.getByRole("switch", { name: "Weekly digest" });
     await expect(digest).toHaveAttribute("aria-checked", "true");
     await expectNoViolations(page);
@@ -74,7 +78,7 @@ test.describe("email preferences", () => {
   });
 
   test("a failed save rolls back with Retry", async ({ browser }) => {
-    const page = await signedIn(browser, priya, "/you/settings");
+    const page = await signedIn(browser, priya, "/you/settings/notifications");
     const mentions = page.getByRole("switch", { name: "Mentions" });
     await expect(mentions).toHaveAttribute("aria-checked", "true");
     await page.context().setOffline(true);
@@ -123,9 +127,10 @@ test.describe("email preferences", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Night Ferry");
     // The parameter is kept for the session, then dropped from the address.
     await expect(page).toHaveURL(new RegExp(`/title/tv/${base}$`));
-    await page.getByRole("main").getByRole("button", { name: "Put in a good word" }).click();
-    const sheet = page.getByRole("dialog", { name: "Put in a good word" });
-    await sheet.getByRole("button", { name: "Put in a good word" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Recommend this" }).click();
+    await expect(page).toHaveURL(new RegExp(`/add/tv/${base}$`));
+    await page.getByRole("main").getByRole("button", { name: "Add to My Recs" }).click();
+    await expect(page).toHaveURL(new RegExp(`/title/tv/${base}$`));
     await expect(page.getByRole("button", { name: "Your good word" })).toHaveAttribute("aria-pressed", "true");
     await expect
       .poll(async () => (await admin().from("good_words").select("source").eq("user_id", jonah.id).maybeSingle()).data?.source)

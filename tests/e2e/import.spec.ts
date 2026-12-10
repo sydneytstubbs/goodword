@@ -126,9 +126,9 @@ test.describe("Add recs and the review deck", () => {
     );
     await page.getByRole("button", { name: "Find my titles" }).click();
     await expect(page.getByRole("heading", { name: "We couldn't find titles in that" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Search instead" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Search instead" })).toBeVisible();
     await expectNoViolations(page);
-    await page.getByRole("button", { name: "Retry" }).click();
+    await page.getByRole("button", { name: "Edit your list" }).click();
     await expect(page.getByLabel("List everything you'd recommend").filter({ visible: true })).toHaveValue("just some thoughts about the weekend");
     await page.context().close();
   });
@@ -167,7 +167,7 @@ test.describe("Add recs and the review deck", () => {
     // Resume from My Recs.
     const page = await signedIn(browser, priya, "/you");
     await expect(page.getByText("You have 3 recs left to review.").filter({ visible: true })).toBeVisible();
-    await page.getByRole("link", { name: "Finish" }).click();
+    await page.getByRole("link", { name: "Finish reviewing" }).click();
     await expect(page).toHaveURL(new RegExp(`/you/import/${importId}\\?card=1$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Night Ferry");
     await expect(page.getByText("1 of 3")).toBeVisible();
@@ -175,14 +175,14 @@ test.describe("Add recs and the review deck", () => {
     await expectNoViolations(page);
 
     // Add, then Undo from the toast.
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Add to My Recs", exact: true }).click();
     await expect(page.getByText("2 of 3")).toBeVisible();
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Night Ferry");
     await expect(page.getByText("1 of 3")).toBeVisible();
     await expect.poll(async () => (await admin().from("good_words").select("id").eq("user_id", priya.id).eq("title_id", titleIds[`tv-${titles.ferry.tmdbId}`])).data?.length).toBe(0);
 
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Add to My Recs", exact: true }).click();
     // A low-confidence card opens with its alternatives, and its note prefilled.
     await expect(page).toHaveURL(/card=2$/);
     await expect(page.getByRole("heading", { name: "Which one did you mean?" })).toBeVisible();
@@ -191,7 +191,7 @@ test.describe("Add recs and the review deck", () => {
     await expectNoViolations(page);
     await page.getByRole("radio", { name: /Film · 1999/ }).check();
     await page.getByLabel("Anything to add?").fill("eerie in the best way");
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Add to My Recs", exact: true }).click();
 
     await expect(page.getByText("3 of 3")).toBeVisible();
     await page.getByRole("button", { name: "Skip", exact: true }).click();

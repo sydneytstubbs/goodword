@@ -155,16 +155,17 @@ test.describe("choosing", () => {
     const sheet = page.getByRole("dialog", { name: "Filters" });
     await sheet.getByRole("button", { name: /^Comedy/ }).click();
     await sheet.getByRole("button", { name: "Under 2 hours" }).click();
-    await sheet.getByRole("button", { name: "1 good word" }).click();
+    await sheet.getByRole("button", { name: "Show 1 good word" }).click();
     await expect(page).toHaveURL(/\?type=movie&services=8&genres=Comedy&length=120$/);
     await expect(cards(page)).toHaveCount(1);
     await expect(cards(page).first()).toContainText("Low Tide Club");
     await expectNoViolations(page);
 
-    // What's picked in the sheet shows as a chip you can take off.
+    // What's picked in the sheet joins the row as a selected chip; tapping it takes it off (v1.10.0).
     await page.reload();
     await expect(cards(page)).toHaveCount(1);
-    await bar.getByRole("button", { name: "Remove Comedy" }).click();
+    await expect(bar.getByRole("button", { name: "Comedy", pressed: true })).toBeVisible();
+    await bar.getByRole("button", { name: "Comedy" }).click();
     await expect(page).toHaveURL(/\?type=movie&services=8&length=120$/);
 
     // Other filters replace the entry; the type filter pushed one, so Back undoes Movies and everything after.

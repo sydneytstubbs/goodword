@@ -260,7 +260,7 @@ function RecCards() {
             viewer={viewer}
             href="#rec-card"
             conversationHref="#rec-card"
-            vouchButton={<VouchButton vouched={false} round putLabel={t("home.recommend")} titleName={titles.nightFerry.name} {...handlers} />}
+            vouchButton={<VouchButton vouched={false} round titleName={titles.nightFerry.name} {...handlers} />}
             wantToWatchButton={<SpecimenWantToWatch titleName={titles.nightFerry.name} />}
             shareButton={<ShareTitleButton title={titles.nightFerry} />}
             now={NOW}
@@ -297,6 +297,7 @@ function HomeParts() {
 
 function Search() {
   const { showToast } = useToast();
+  const [recent, setRecent] = useState(["night ferry", "moth"]);
   return (
     <Component id="title-search" title="Title search" spec="4.2.4">
       <Specimen label="Live. Try “night”, “nite ferry”, “zzz” (no results), or “error”" wide>
@@ -304,7 +305,8 @@ function Search() {
           <TitleSearch
             search={fakeSearch}
             onSelect={(title) => showToast({ message: `Picked ${title.name}.` })}
-            recent={["night ferry", "moth"]}
+            recent={recent}
+            onRecentChange={setRecent}
             annotations={{ onYourList: [titles.lowTide.id], friends: { [titles.nightFerry.id]: [people.priya, people.jonah] } }}
           />
         </div>
@@ -402,7 +404,8 @@ function Invites() {
 
 function Bars() {
   const { showToast } = useToast();
-  const add = () => showToast({ message: "Add opens the log sheet (step 4)." });
+  // In the app, Add is a page (/add); here the link stays on this section.
+  const add = { href: "#app-bars" };
   return (
     <Component id="app-bars" title="App bars and navigation" spec="4.2.8">
       <SpecimenGrid>
@@ -430,12 +433,12 @@ function Bars() {
         </Specimen>
         <Specimen label="Tab bar (mobile and tablet)" wide>
           <Frame>
-            <TabBar placement="inline" current="home" onAdd={add} label="Tab bar preview" />
+            <TabBar placement="inline" current="home" add={add} label="Tab bar preview" />
           </Frame>
         </Specimen>
         <Specimen label="Tab bar, a group has new good words (dot on Home)" wide>
           <Frame>
-            <TabBar placement="inline" current="you" listDot onAdd={add} label="Tab bar with new good words preview" />
+            <TabBar placement="inline" current="you" listDot add={add} label="Tab bar with new good words preview" />
           </Frame>
         </Specimen>
         <Specimen label="Rail (1024px and up)" wide>
@@ -447,7 +450,7 @@ function Bars() {
               groups={Object.values(groups)}
               newCounts={{ [groups.girls.id]: 3 }}
               currentGroupId={groups.college.id}
-              onAdd={add}
+              add={add}
               label="Rail preview"
             />
           </Frame>

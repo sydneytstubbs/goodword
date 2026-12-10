@@ -7,10 +7,12 @@ import { CountBadge, LabelBadge, UnreadDot } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ChipButton, FilterChip, GroupChip, GroupDot, RemovableChip } from "@/components/ui/chip";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { ChipButton, FilterChip, GroupChip, GroupDot } from "@/components/ui/chip";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Menu } from "@/components/ui/menu";
+import { SettingsGroup, SettingsRow } from "@/components/ui/settings-rows";
 import { Milestone } from "@/components/ui/milestone";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Sheet } from "@/components/ui/sheet";
@@ -196,6 +198,48 @@ function Links() {
   );
 }
 
+function Wayfinding() {
+  const trail = [
+    { label: "Home", href: "#breadcrumbs" },
+    { label: "My Recs", href: "#breadcrumbs" },
+    { label: "Settings", href: "#breadcrumbs" },
+  ];
+  return (
+    <>
+      <Component id="breadcrumbs" title="Breadcrumbs" spec="4.1.23">
+        <SpecimenGrid>
+          <Specimen label="On a phone, only the page above (‹ Settings); from 768px, the whole trail from Home" wide>
+            <div className="w-full">
+              <Breadcrumbs trail={trail} current="Notifications" label="Breadcrumb preview" />
+            </div>
+          </Specimen>
+        </SpecimenGrid>
+        <Note>Hierarchy, not history: the same trail whichever way you arrived. Never on Home, My Recs, Activity, or the title page.</Note>
+      </Component>
+      <Component id="settings-rows" title="Settings rows" spec="4.1.24">
+        <SpecimenGrid>
+          <Specimen label="The profile row, then a group of rows saying what's set" wide>
+            <div className="flex w-full max-w-reading flex-col gap-6">
+              <SettingsGroup id="sg-profile">
+                <SettingsRow
+                  href="#settings-rows"
+                  label={people.priya.name}
+                  description="Photo, cover photo, and name"
+                  leading={<Avatar person={people.priya} size={56} decorative />}
+                />
+              </SettingsGroup>
+              <SettingsGroup id="sg-preferences" heading="Preferences">
+                <SettingsRow href="#settings-rows" icon="whereToWatch" label="Streaming services" value="Netflix, Hulu, and 1 more" />
+                <SettingsRow href="#settings-rows" icon="activity" label="Notifications" value="All on" />
+              </SettingsGroup>
+            </div>
+          </Specimen>
+        </SpecimenGrid>
+      </Component>
+    </>
+  );
+}
+
 function Fields() {
   const [email, setEmail] = useState("sam@example");
   const [note, setNote] = useState("ep 3 is where it gets you. the whole thing is about a ferry that only runs at night, and a captain who won't say why");
@@ -319,13 +363,9 @@ function Chips() {
           <FilterChip label="Comedy" selected />
           <FilterChip label="Comedy" selected={false} data-force="focus" />
         </Specimen>
-        <Specimen label="Chip button: opens the filters sheet; shows how many filters are on">
+        <Specimen label="Chip button: Filters, always named; shows how many filters are on">
           <ChipButton label="Filters" icon="filters" />
           <ChipButton label="Filters" icon="filters" count={2} countLabel="Filters, 2 on" />
-        </Specimen>
-        <Specimen label="Removable chip: a filter picked in the sheet; tapping it takes it off">
-          <RemovableChip label="Drama" removeLabel="Remove Drama" onRemove={() => {}} />
-          <RemovableChip label="Under 2 hours" removeLabel="Remove Under 2 hours" onRemove={() => {}} />
         </Specimen>
         <Specimen label="With counts, in one row that scrolls sideways on a phone" wide>
           <div className="flex flex-wrap gap-2">
@@ -614,6 +654,7 @@ export function Primitives() {
       <Buttons />
       <IconButtons />
       <Links />
+      <Wayfinding />
       <Fields />
       <Toggles />
       <Chips />

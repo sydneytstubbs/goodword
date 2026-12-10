@@ -80,10 +80,26 @@ test.describe("settings and help", () => {
     return page;
   }
 
-  test("Settings › Account: rename and change region", async ({ browser }) => {
+  test("Settings: an index of rows, each opening its page", async ({ browser }) => {
     const page = await signedIn(browser, tess, "/you/settings");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: /^Tess/ })).toHaveAttribute("href", "/you/settings/profile");
+    await expect(main.getByRole("link", { name: /^Streaming services\W+None yet$/ })).toHaveAttribute("href", "/you/settings/services");
+    await expect(main.getByRole("link", { name: /^Notifications\W+All on$/ })).toHaveAttribute("href", "/you/settings/notifications");
+    await expect(main.getByRole("link", { name: /^Share my Recs\W+Off$/ })).toHaveAttribute("href", "/you/settings/sharing");
+    await expect(main.getByRole("link", { name: new RegExp(`^Account\\W+${tess.email.replace(/[.+]/g, "\\$&")}$`) })).toHaveAttribute("href", "/you/settings/account");
+    await expect(main.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await expectNoViolations(page);
+
+    await page.goto("/you/settings/account");
     await expect(page.getByRole("textbox", { name: "Email" })).toHaveValue(tess.email);
+    await expectNoViolations(page);
+  });
+
+  test("Settings › Profile and Streaming services: rename and change region", async ({ browser }) => {
+    const page = await signedIn(browser, tess, "/you/settings/profile");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Profile");
     await expectNoViolations(page);
 
     const name = page.getByRole("textbox", { name: "Name" });
@@ -94,6 +110,7 @@ test.describe("settings and help", () => {
     await page.getByRole("button", { name: "Save name" }).click();
     await expect(page.getByText("Name saved.").filter({ visible: true })).toBeVisible();
 
+    await page.goto("/you/settings/services");
     await page.getByRole("combobox", { name: "Region" }).selectOption("GB");
     await expect(page.getByText("Region saved.").filter({ visible: true })).toBeVisible();
     await expect
@@ -102,7 +119,7 @@ test.describe("settings and help", () => {
   });
 
   test("download my data holds your good words and only your groups", async ({ browser }) => {
-    const page = await signedIn(browser, priya, "/you/settings");
+    const page = await signedIn(browser, priya, "/you/settings/account");
     const download = page.waitForEvent("download");
     await page.getByRole("link", { name: "Download my data" }).click();
     const file = await download;
@@ -154,7 +171,7 @@ test.describe("settings and help", () => {
   });
 
   test("delete my account: ownership passes on and the person is gone", async ({ browser }) => {
-    const page = await signedIn(browser, priya, "/you/settings");
+    const page = await signedIn(browser, priya, "/you/settings/account");
     await page.getByRole("button", { name: "Delete account" }).click();
     const dialog = page.getByRole("dialog", { name: "Delete your account?" });
     await expect(dialog).toContainText("Groups you own pass to the member who's been there longest.");
