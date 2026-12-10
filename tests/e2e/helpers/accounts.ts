@@ -24,7 +24,8 @@ export async function createUser(name: string, { onboarded = true } = {}): Promi
   if (created.error) throw created.error;
   const id = created.data.user.id;
   if (onboarded) {
-    await admin().from("profiles").update({ display_name: name, onboarded_at: new Date().toISOString() }).eq("user_id", id);
+    // An existing account: onboarded, and past the first-run tour (PRD F10, v1.11.0), which tour.spec covers.
+    await admin().from("profiles").update({ display_name: name, onboarded_at: new Date().toISOString(), milestones: ["tour"] }).eq("user_id", id);
   }
   return { id, email, name };
 }

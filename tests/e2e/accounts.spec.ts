@@ -119,6 +119,11 @@ test.describe("signed in", () => {
     await page.getByLabel("Your name").fill("Tess");
     await page.getByRole("button", { name: "Save name" }).click();
     await expect(page).toHaveURL(/\/home$/);
+    // A new account gets the first-run tour once (PRD F10, v1.11.0); skipping it shows Home.
+    const tour = page.getByRole("dialog", { name: "How Good Word works" });
+    await expect(tour).toBeVisible();
+    await tour.getByRole("button", { name: "Skip the tour" }).click();
+    await expect(tour).toBeHidden();
     await expect(page.getByRole("heading", { level: 2, name: "Start your own Recs" })).toBeVisible();
     await expectNoViolations(page);
 
