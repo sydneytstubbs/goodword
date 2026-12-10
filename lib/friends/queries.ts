@@ -114,6 +114,15 @@ export const friendCount = cache(async (userId: string): Promise<number> => {
   return error ? 0 : (count ?? 0);
 });
 
+/** Your friends by name, for the friends sheet on My Recs (PRD F16.1, v1.11.0). */
+export async function myFriends(userId: string): Promise<FriendPerson[]> {
+  const supabase = await createClient();
+  const rows = (await friendshipRows(supabase, userId)).filter((r) => r.status === "accepted");
+  const ids = rows.map((r) => otherOf(r, userId));
+  const names = await namesOf(supabase, ids);
+  return ids.map((id) => ({ id, name: names.get(id) ?? "" })).sort(byName);
+}
+
 /** Your friends' ids: Home listens for their good words (PRD F16.3, F5.6). */
 export const friendIds = cache(async (userId: string): Promise<string[]> => {
   const supabase = await createClient();

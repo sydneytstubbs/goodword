@@ -7,6 +7,7 @@ import { GroupDot } from "@/components/ui/chip";
 import { Banner } from "@/components/ui/banner";
 import { TextLink } from "@/components/ui/text-link";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { myFriends } from "@/lib/friends/queries";
 import { ownProfileImages } from "@/lib/profile-images/queries";
 import { myRecs } from "@/lib/good-words/queries";
 import { parseView, VIEW_COOKIE, type ListView } from "@/lib/good-words/views";
@@ -41,17 +42,19 @@ export default async function MyRecsPage({ searchParams }: PageProps<"/you">) {
   const { user, profile } = await requireOnboardedUser("/you");
   const params = await searchParams;
   const asked = parseView(typeof params.view === "string" ? params.view : null) ?? parseView((await cookies()).get(VIEW_COOKIE)?.value);
-  const [groups, { view, list }, unfinished, images] = await Promise.all([
+  const [groups, { view, list }, unfinished, images, friends] = await Promise.all([
     groupsEnabled ? listMyGroups(user.id) : [],
     listFor(asked ?? "recs", profile.region),
     unfinishedImport(),
     ownProfileImages(user.id),
+    // A failed read only loses the count; the header links to Friends instead.
+    myFriends(user.id).catch(() => null),
   ]);
   await recordEvent("list_viewed", { list: view === "recs" ? "mine" : "want_to_watch", filters: filterKeys(params), new_count: 0 }, user.id);
 
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-10 px-4 py-8">
-      <ProfileHeader person={{ id: user.id, name: profile.display_name }} cover={images.cover} />
+      <ProfileHeader person={{ id: user.id, name: profile.display_name }} cover={images.cover} friends={friends} />
       {unfinished && (
         <Banner
           icon="edit"

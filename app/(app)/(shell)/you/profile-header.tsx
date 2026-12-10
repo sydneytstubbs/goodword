@@ -1,6 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import NextLink from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { FriendsSheet } from "@/components/domain/friends-sheet";
 import { ProfileCover } from "@/components/domain/profile-cover";
 import { Avatar, type Person } from "@/components/ui/avatar";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -11,8 +13,10 @@ import { t } from "@/lib/messages";
 
 // The top of My Recs (DS 5.6, v3.10.0, v3.11.0): your cover photo, or the
 // plain band with Add a cover photo, then you, quietly, with a More menu for
-// Edit profile (Settings › Profile) and the account pages. The list below
-// has the page's title. Nothing but the avatar's edge sits on the picture.
+// Edit profile (Settings › Profile) and the account pages. Under your name,
+// how many friends you have, which opens them in a sheet (?friends=1); only
+// you see it (v3.11.0). The list below has the page's title. Nothing but the
+// avatar's edge sits on the picture.
 
 const LINKS = [
   { label: () => t("profile.title"), icon: "edit", href: "/you/settings/profile" },
@@ -25,12 +29,27 @@ const LINKS = [
 export function ProfileHeader({
   person,
   cover,
+  friends,
 }: {
   person: Person;
+  /** Your friends by name; null when they couldn't be read (the count becomes a link to Friends). */
+  friends: Person[] | null;
   /** Your cover photo's URL, null for none, or undefined while the database doesn't have covers. */
   cover?: string | null;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const friendsOpen = searchParams.get("friends") === "1";
+  function setFriendsOpen(open: boolean) {
+    const params = new URLSearchParams(searchParams);
+    if (open) params.set("friends", "1");
+    else params.delete("friends");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+  const countClass =
+    "-my-2 inline-flex min-h-target items-center rounded-control px-2 text-label font-semibold text-default underline-offset-4 transition duration-fast ease-standard hover:underline fc-edge";
   const banded = cover !== undefined;
   const avatar = <Avatar person={person} size={80} decorative edge={!banded} className={cn(banded && "ring-4 ring-surface")} />;
 
@@ -50,7 +69,19 @@ export function ProfileHeader({
       ) : (
         avatar
       )}
-      <p className="text-title-m text-default">{person.name}</p>
+      <div className="flex flex-col items-center gap-1">
+        <p className="text-title-m text-default">{person.name}</p>
+        {friends === null ? (
+          <NextLink href="/you/friends" className={countClass}>
+            {t("you.friendsLink")}
+          </NextLink>
+        ) : (
+          <button type="button" onClick={() => setFriendsOpen(true)} aria-haspopup="dialog" className={countClass}>
+            {friends.length === 0 ? t("friends.countNone") : t("friends.count", { count: friends.length })}
+          </button>
+        )}
+      </div>
+      {friends && <FriendsSheet open={friendsOpen} onClose={() => setFriendsOpen(false)} friends={friends} />}
       <div className={cn("absolute end-0 top-0", banded ? "me-2 mt-4" : "-me-2")}>
         <Menu
           label={t("common.moreActions")}
