@@ -11,6 +11,7 @@ import { Avatar, AvatarStack } from "../ui/avatar";
 import { TextLink } from "../ui/text-link";
 import { LabelBadge, UnreadDot } from "../ui/badge";
 import { GroupChip, FriendsChip } from "../ui/chip";
+import { GoodWordMark } from "./good-word-mark";
 import { Poster } from "./poster";
 import { cardAccessibleName, titleMeta, vouchedByCompact } from "./title-meta";
 import type { GoodWord, Group, ListCard, Person, Title } from "./types";
@@ -392,7 +393,7 @@ function homeWho(goodWords: GoodWord[], viewerId: string): string {
  * home (Home, DS 4.2.2, 5.19, v3.9.0): image-first, like a photo a friend
  * shared. Who recommended it and when; the poster (a link to the title page),
  * with Share floating on it; Add to watch list and Recommend this, side by
- * side; the note, as a line led by its author's avatar; then Comments from
+ * side; the note, marked as a good word (the monogram and "Tess's good word"); then Comments from
  * friends: the count, View all, the latest comment, and your own "Add a
  * comment…". No title data: the poster carries the name, and the rest is on
  * the title page. Never likes or counts of views. Several targets, so the
@@ -439,7 +440,6 @@ export function RecCardHome({
   const noted = goodWords.find((g) => g.person.id !== viewer.id) ?? newest;
   const comments = card.comments?.count ?? 0;
   const latest = card.latestComment;
-  const nameOf = (person: Person) => (person.id === viewer.id ? t("common.you") : person.name);
   const commentsId = useId();
   // With several good words, a link to all of them on the title page, under the note.
   const seeAll = goodWords.length > 1 && (
@@ -473,17 +473,18 @@ export function RecCardHome({
           {wantToWatchButton}
           {vouchButton}
         </div>
-        {/* The note, shown as a line of the conversation; it's still a note (DS 1.4). */}
+        {/* The note, marked as a good word so it never reads as a comment (DS 4.2.2 home, v3.11.0). */}
         {noted?.note ? (
-          <div className="flex items-start gap-3">
-            <Avatar person={noted.person} size={32} decorative />
-            <div className="flex min-w-0 flex-1 flex-col items-start pt-1">
-              <p className="text-body text-default break-words">
-                <span className="text-body-strong">{nameOf(noted.person)}</span> {noted.note}
-              </p>
+          <figure className="flex items-start gap-3">
+            <GoodWordMark />
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+              <figcaption className="text-label font-semibold text-action-text">
+                {noted.person.id === viewer.id ? t("home.yourGoodWord") : t("home.goodWordBy", { name: noted.person.name })}
+              </figcaption>
+              <blockquote className="text-body text-default break-words">“{noted.note}”</blockquote>
               {seeAll}
             </div>
-          </div>
+          </figure>
         ) : (
           seeAll
         )}

@@ -241,7 +241,7 @@ function RecCards() {
       <Specimen label="Vouched-by row, with your own good word as “You”">
         <VouchedByRow goodWords={[{ person: viewer, at: NOW }, ...goodWords.nightFerry]} viewerId={viewer.id} />
       </Specimen>
-      <Specimen label="home: who and when, the poster (the link to the title page) with Share on it, Add to watch list and Recommend this, the note led by its author's avatar, then Comments from friends with View all, the latest comment, and your Add a comment. No title data. The card isn't a link; it's an article named by its first line" wide>
+      <Specimen label="home: who and when, the poster (the link to the title page) with Share on it, Add to watch list and Recommend this, the note marked as a good word (the monogram and “Tess's good word”), then Comments from friends with View all, the latest comment, and your Add a comment. No title data. The card isn't a link; it's an article named by its first line" wide>
         <div className="w-full max-w-reading">
           <RecCardHome
             card={{

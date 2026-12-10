@@ -1055,6 +1055,8 @@
     "whoTwo": "{a} and {b}",
     "whoMore": "{a}, {b} and {count} more",
     "cardName": "{who} vouched for {title}",
+    "goodWordBy": "{name}'s good word",
+    "yourGoodWord": "Your good word",
     "seeAll": "See all {count} good words",
     "saySomething": "Say something",
     "earlier": "Show earlier good words",
