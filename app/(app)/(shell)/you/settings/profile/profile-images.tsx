@@ -8,6 +8,13 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { t } from "@/lib/messages";
 import { removeProfileImage, saveProfileImage } from "@/lib/profile-images/actions";
+import {
+  COVER_DESIGNS,
+  coverDesignLabelKey,
+  coverDesignPreviewUrl,
+  coverDesignUrl,
+  type CoverDesign,
+} from "@/lib/profile-images/cover-designs";
 import { PROFILE_IMAGES, type ProfileImage } from "@/lib/profile-images/paths";
 import type { ImageUrl } from "@/lib/profile-images/queries";
 import { createClient } from "@/lib/supabase/client";
@@ -40,6 +47,13 @@ function toneCover(token: string): Promise<Blob | null> {
   context.fillRect(0, 0, canvas.width, canvas.height);
   return new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.9));
 }
+/** A design's full-size JPEG (v1.13.0), fetched to upload as your cover. */
+function designCover(design: CoverDesign): Promise<Blob | null> {
+  return fetch(coverDesignUrl(design))
+    .then((response) => (response.ok ? response.blob() : null))
+    .catch(() => null);
+}
+
 type Problem = "tooBig" | "unreadable" | "uploadFailed";
 
 const COPY = {
@@ -55,6 +69,8 @@ export function ProfileImages({ person, avatar, cover }: { person: Person; avata
   const [picked, setPicked] = useState<ImageBitmap | null>(null);
   const [problem, setProblem] = useState<{ kind: ProfileImage; problem: Problem } | null>(null);
   const [busy, setBusy] = useState<ProfileImage | null>(null);
+  // The design being saved, so its button can say so.
+  const [design, setDesign] = useState<CoverDesign | null>(null);
 
   function choose(next: ProfileImage) {
     setKind(next);
@@ -90,6 +106,13 @@ export function ProfileImages({ person, avatar, cover }: { person: Person; avata
   async function pickTone(token: string) {
     setProblem(null);
     void upload(await toneCover(token), "cover");
+  }
+
+  async function pickDesign(design: CoverDesign) {
+    setProblem(null);
+    setDesign(design);
+    await upload(await designCover(design), "cover");
+    setDesign(null);
   }
 
   async function remove(which: ProfileImage) {
@@ -146,6 +169,39 @@ export function ProfileImages({ person, avatar, cover }: { person: Person; avata
             <div aria-hidden="true" className="aspect-3/1 w-full rounded-card bg-surface-sunken md:aspect-4/1" />
           )}
           {controls("cover", cover)}
+          <div role="group" aria-labelledby="cover-designs" className="flex w-full flex-col gap-2">
+            <p id="cover-designs" className="text-label text-muted">
+              {t("profile.coverDesigns")}
+            </p>
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              {COVER_DESIGNS.map((option) => (
+                <li key={option}>
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    aria-busy={design === option || undefined}
+                    onClick={() => void pickDesign(option)}
+                    aria-label={t("profile.coverDesign", { design: t(coverDesignLabelKey(option)) })}
+                    className="group flex w-full flex-col gap-1 rounded-card text-start transition duration-fast ease-standard disabled:opacity-40 motion-ok:active:scale-98 fc-edge"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a small static preview, already sized */}
+                    <img
+                      src={coverDesignPreviewUrl(option)}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width={480}
+                      height={160}
+                      className="aspect-3/1 w-full rounded-card border border-subtle object-cover group-hover:opacity-90"
+                    />
+                    <span aria-hidden="true" className="text-caption text-muted">
+                      {t(coverDesignLabelKey(option))}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div role="group" aria-labelledby="cover-tones" className="flex flex-col gap-2">
             <p id="cover-tones" className="text-label text-muted">
               {t("profile.coverTones")}
