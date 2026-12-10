@@ -15,7 +15,7 @@ import { useCaptureVisitSource, visitSource } from "./visit-source";
 // and `/` shortcuts and the weekend prompt's `?add=1`.
 
 /** Where Add was opened from, for measurement (PRD 11.2). */
-export type AddEntryPoint = "tab" | "rail" | "shortcut" | "title" | "search_row" | "join_prompt" | "empty_state" | "email" | "home_card" | "my_list" | "want_to_watch";
+export type AddEntryPoint = "tab" | "rail" | "shortcut" | "title" | "search_row" | "join_prompt" | "empty_state" | "email" | "home_card" | "my_list" | "want_to_watch" | "tour";
 export type AddOptions = { title?: Title; source?: GoodWordSource; entryPoint?: AddEntryPoint };
 
 type AddContextValue = {

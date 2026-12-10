@@ -618,7 +618,8 @@ All notifications follow DS 5.13: they name people or titles, deep-link to what 
 ---
 
 ### F10. Onboarding, empty states, and first run (P0)
-- **No tutorials, carousels, or taste quizzes** (DS 5.2). Teach through the invite landing, empty states, the welcome banner, and the first-good-word prompt.
+- **One short tour, no taste quizzes** (v1.11.0, Sydney's call, 2026-12-10, replacing "no tutorials or carousels"). Otherwise teach through the invite landing, empty states, the welcome banner, and the first-good-word prompt.
+- **The tour** (DS 5.2): four cards in a sheet on Home, covering adding recs (and Add recs for a list), putting in a good word, bringing friends, and Want to watch. It opens by itself once, for accounts set up on or after 2026-12-10; older accounts aren't interrupted. Skipping, closing, or finishing it adds `tour` to `profiles.milestones`, so it never opens by itself again on any device; if that save fails it may open once more. **Replay the tour** in Settings opens it at `/home?tour=1`. The last card leads to Add.
 - **New user with no invite** lands on Home's empty state (F16.3): their friend link and "Start your own list" with **Put in a good word**, plus "Got an invite link? Open it to join." Starting a group stays in the switcher.
 - **Welcome banner** on first arrival to a group's list after joining: "You're in. Here's what College crew vouches for." Dismissible; shown once per group.
 - **Milestones** per F4.
@@ -631,7 +632,7 @@ All notifications follow DS 5.13: they name people or titles, deep-link to what 
 - **Profile** (the first row, led by your photo and name): your photo, cover photo, and name (F1). `/you/settings/profile`.
 - **Preferences:** **Streaming services** ("Netflix, Hulu, and 1 more" or "None yet"): your region, then the services you have, which enable "On my services" (P1); `/you/settings/services`. **Notifications** ("All on", "Some on", or "Off"): which emails you get, per F7.7; `/you/settings/notifications`.
 - **Privacy:** **Share my Recs** ("On" or "Off"): per F9; `/you/settings/sharing`.
-- **Account:** **Account** (your email address): the address you sign in with (read-only), Download my data, and Delete account; `/you/settings/account`. **Help** opens `/you/help`.
+- **Account:** **Account** (your email address): the address you sign in with (read-only), Download my data, and Delete account; `/you/settings/account`. **Help** opens `/you/help`. **Replay the tour** (v1.11.0) opens the first-run tour on Home (F10).
 - **Sign out**, last, on its own.
 Every settings page has breadcrumbs (6.2) and saves as you go, as before.
 
@@ -1009,7 +1010,7 @@ Postgres (via Supabase). Names are indicative; keep them consistent once chosen.
 
 | Table | Key fields | Notes |
 |---|---|---|
-| `profiles` | `user_id` (auth user), `display_name`, `region` (ISO 3166-1, default `US`), `timezone`, `onboarded_at`, `deleted_at`, `milestones` (text array: `first`, `tenth`), `spoiler_hint_seen_at`, `home_viewed_at`, `avatar_path` (F1, v1.8.0), `cover_path` (F1, v1.10.0), `share_prompt_due`, `share_prompt_answered_at`, `home_enabled` | One per user. `milestones` records which milestone moments have been shown, so each shows once on any device. `spoiler_hint_seen_at` records the one-time spoiler hint (DS 5.17). `home_viewed_at` is Home's last visit (F16.3). `share_prompt_due` marks accounts from before the flip, the only ones the one-time "Share your list with friends?" prompt is for, and `share_prompt_answered_at` records the answer (F16.10). `home_enabled` was the launch flag: true for everyone since the flip, unread by the app, and dropped in a later cleanup |
+| `profiles` | `user_id` (auth user), `display_name`, `region` (ISO 3166-1, default `US`), `timezone`, `onboarded_at`, `deleted_at`, `milestones` (text array: `first`, `tenth`, and `tour` once the first-run tour is seen, v1.11.0), `spoiler_hint_seen_at`, `home_viewed_at`, `avatar_path` (F1, v1.8.0), `cover_path` (F1, v1.10.0), `share_prompt_due`, `share_prompt_answered_at`, `home_enabled` | One per user. `milestones` records which milestone moments have been shown, so each shows once on any device. `spoiler_hint_seen_at` records the one-time spoiler hint (DS 5.17). `home_viewed_at` is Home's last visit (F16.3). `share_prompt_due` marks accounts from before the flip, the only ones the one-time "Share your list with friends?" prompt is for, and `share_prompt_answered_at` records the answer (F16.10). `home_enabled` was the launch flag: true for everyone since the flip, unread by the app, and dropped in a later cleanup |
 | `groups` | `name`, `owner_id`, `color` | `color` assigned at creation |
 | `group_members` | `group_id`, `user_id`, `role` (`owner`, `member`), `joined_at`, `last_viewed_at`, `welcome_seen_at`, `join_prompt_dismissed_at`, `friend_prompt_dismissed_at` | Unique (`group_id`, `user_id`) |
 | `invites` | `kind` (`group`, `friend`), `group_id` (null for `friend`), `code` (unique), `created_by`, `revoked_at` | One active (non-revoked) invite per group, and one active friend link per person. One server function validates both kinds |
@@ -1158,7 +1159,7 @@ First-party, minimal, and privacy-respecting. Events go to the `events` table. N
 | `group_created` | `group_id` | J1 |
 | `group_joined` | `group_id`, `via` (`invite`) | H1 |
 | `sign_in_completed` | `method` (`magic_link`, `google`), `new_user` | Funnel |
-| `add_opened` | `entry_point` (`tab`, `rail`, `shortcut`, `title`, `search_row`, `join_prompt`, `empty_state`, `email`, `home_card`, `my_list`, `want_to_watch`) | H3 |
+| `add_opened` | `entry_point` (`tab`, `rail`, `shortcut`, `title`, `search_row`, `join_prompt`, `empty_state`, `email`, `home_card`, `my_list`, `want_to_watch`, `tour`) | H3 |
 | `search_performed` | `query_length`, `result_count` | H3 |
 | `good_word_created` | `title_id`, `groups_count`, `friends` (boolean), `has_note`, `source`, `ms_from_add_opened` | H2, H3, H4 |
 | `good_word_edited` | `field` (`note`, `groups`, `friends`) | |
@@ -1309,6 +1310,7 @@ Decide before the slice that needs them.
 
 - **v1.11.0 (2026-12-10):** Step 28, from Sydney's brief (2026-12-10), shipped at her request without the usual phone review.
   - **Delete from a list:** My Recs posters get **More** with **Remove from My Recs** (F5.3), and Want to watch posters a **Remove** button (F17). Taking a good word back now asks first when its conversation has comments, because those go with it (F4).
+  - **First-run tour** (F10, F11): four cards on Home, once for new accounts, replayable from Settings; recorded in `profiles.milestones` (no schema change); new `add_opened.entry_point = tour`. This reverses F10's "no tutorials" rule at Sydney's request.
   - **Cover photos** (F1): **Or use a color** in Settings › Profile, and a plain band with **Add a cover photo** when there's no cover. Crop, remove, compression, type and size checks, and friends seeing it were already in place from v1.10.0.
   - **Want to watch subhead** (F17): "Movies and shows I've saved for later.", in the same first-person voice as My Recs' subhead.
 - **v1.10.0 (2026-12-10):** Step 27, from Sydney's brief (2026-12-09), shipped at her request. **CTAs** checked against DS 4.1.1: verb-and-object labels everywhere, one primary per screen, `lg` for a page's main action, secondary for Retry. **Home's top** loses its stray gap. **My Recs** gets the subhead "Movies and shows I'd tell my friends to watch." **Filters** (F5.4): Filters is named, filters picked in the sheet join the row as selected chips, one result line with Clear all, and the sheet's button reads "Show 12 good words". **Add is a page** (F4): `/add` and `/add/[type]/[tmdbId]` replace the sheet, which also edits a good word; "Put in a good word" becomes **Add a movie or show I recommend** (or **Recommend this** on a title, **Add to My Recs** on the page); question 20 revisits a native sheet once there's an app. **Breadcrumbs** (6.2) on pages below My Recs and on Add, per NN/g's mobile guidance. **Cover photos** (F1): `profiles.cover_path`, the `covers` bucket, and `cover_path(user)` in migration `20261210120000_cover_photos.sql`; until it runs, the cover controls stay hidden. **Settings** (F11) is an index of rows with a page each: Profile, Streaming services (with region), Notifications, Share my Recs, Account (with your data), Help, and Sign out. **Share** (F16.3) sends an image of the poster with "Recommended by" and your name.

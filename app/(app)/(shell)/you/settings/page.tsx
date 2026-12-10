@@ -64,6 +64,8 @@ export default async function SettingsPage() {
       <SettingsGroup id="account" heading={t("settings.accountHeading")}>
         <SettingsRow href="/you/settings/account" icon="you" label={t("settings.accountTitle")} value={user.email} />
         <SettingsRow href="/you/help" icon="help" label={t("you.helpLink")} />
+        {/* The first-run tour, again (PRD F10, F11, v1.11.0). */}
+        <SettingsRow href="/home?tour=1" icon="replay" label={t("tour.replay")} />
       </SettingsGroup>
       <form action={signOut}>
         <Button type="submit" variant="secondary" size="lg" icon="signOut" className="w-full md:w-auto">

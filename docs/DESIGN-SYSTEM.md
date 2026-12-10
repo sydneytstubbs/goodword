@@ -452,6 +452,7 @@ Depth is quiet: most things sit flat on the page, and only temporary layers floa
 | Expand a section (5.7) | `CaretDown` | Collapse a section (5.7) | `CaretUp` |
 | Filters (5.6, v3.8.0) | `SlidersHorizontal` | Want to watch (off / on) | `BookmarkSimple` (regular / fill) |
 | Share a title (Home card, v3.9.0) | `Export` | | |
+| Replay the tour (Settings, v3.11.0) | `ArrowCounterClockwise` | | |
 | Profile photo | `Camera` | | |
 | Go to the title (5.17) | `CaretRight` | | |
 | Title details (5.7) | `Info` | | |
@@ -900,7 +901,8 @@ Most people will meet Good Word through an invite link. This is the most importa
 4. **First-good-word prompt** after the user has looked around (on first scroll end or after 20 seconds, whichever comes first), as a small inline card, not a modal: "What's something you'd tell these folks to watch?" with a button to Put in a good word.
 
 **Rules**
-- **No tutorial carousels, no multi-step onboarding, no taste quiz** in the MVP. Teach in context through empty states and the first-good-word prompt.
+- **One short tour, no taste quiz** (v3.11.0, Sydney's call, 2026-12-10; this replaces "no tutorial carousels"). Otherwise teach in context through empty states and the first-good-word prompt.
+- **The tour** opens on Home once, by itself, for an account set up since it shipped, and from Settings' **Replay the tour** (`/home?tour=1`) for anyone. A sheet (4.1.13) titled "How Good Word works" with four cards, one idea each: **Add what you'd recommend** (`Plus`), **Put in a good word** (`ChatCircle`), **Bring your friends** (`UsersThree`), **Save it for later** (`BookmarkSimple`). Each card: "1 of 4" in `label` muted, the icon at 24px in a 56px `--action-wash` circle, the heading in `display-m`, one or two sentences in `body` muted, and step dots (8px, the current one 24px wide in `--action`). Footer: **Next tip** (`primary` `lg`) and **Skip the tour** (`ghost`); on the last card **Add a movie or show I recommend** (`primary` `lg`, opens Add) and **Look around first** (`ghost`). No pictures of the app, which go stale. Each card's heading takes focus. Skip, Close, Esc, a swipe down, or Add all end it, and it's recorded as seen.
 - **Progressive disclosure:** name, notifications, and groups beyond this one are never asked for before they're needed.
 - **Invalid or expired link:** a friendly error state ("This invite link has expired. Ask Priya for a new one.") with a way to learn about Good Word.
 - **Already a member:** skip straight to the list with a toast ("You're already in College crew").
@@ -1636,6 +1638,7 @@ It is excluded from search indexing and from production navigation, and it's the
 
 - **v3.11.0 (2026-12-10):** Step 28 (PRD v1.11.0).
   - **Removing from a list:** the `poster` rec card can float one control on its top corner, beside its link, never inside it (4.2.2); My Recs uses it for **More** (the round 44px button Share uses on Home, `DotsThree`): Edit note, Change who sees it, **Remove from My Recs**. Want to watch posters get a muted Remove icon button beside Recommend it. Take it back confirms when comments would go with it (5.11).
+  - **The tour** (5.2): one short first-run tour in a sheet, four cards, shown once and replayable from Settings; replaces the "no tutorial carousels" rule at Sydney's request. New icon `ArrowCounterClockwise` (3.5).
   - **Cover photos** (5.6, 5.16): without one, every profile shows the plain `--surface-sunken` band (yours with **Add a cover photo**), so a profile always has the same shape. Settings › Profile adds **Or use a color**: four 44px swatches in the people tones (clay, ochre, moss, plum) that save a 1500 × 500 cover in that tone.
   - **Want to watch's subhead** (5.6): "Movies and shows I've saved for later.", the same `body` muted line as My Recs' subhead.
 - **v3.10.0 (2026-12-10):** Step 27 (PRD v1.10.0). **CTA audit** (4.1.1): when a button is `primary` `lg`, `secondary`, or `ghost` `sm`; links that look like buttons are links; "Continue", "Choose", and a bare count aren't labels. **Add is a page** (5.1, 5.4): search, then the title's page with the note, Who sees it in place, and **Add to My Recs**; the same page edits; the tab bar's Add and the rail's **Add a rec** are links (4.2.8); a native sheet waits for an app (16). **Breadcrumbs** (4.1.23), per NN/g: the full trail from 768px, the parent alone on phones. **Settings rows** (4.1.24) and Settings as an index of pages (5.16). **Cover photos** on My Recs and Profile (5.6, 5.16). The **filter bar** (4.1.9, 5.6): Filters always labeled, picked filters as selected chips in the row, one result line, "Show 12 good words"; the removable chip is retired. My Recs' subhead (5.6). Home's filter bar sits right under the header (5.19). **Share** sends a picture of the poster with "Recommended by" and your name (4.2.2).

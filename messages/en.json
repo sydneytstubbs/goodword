@@ -1093,6 +1093,22 @@
     "done_other": "Your friends can see {count} of your good words.",
     "didntSave": "That didn't save. Check your connection and try again."
   },
+  "tour": {
+    "title": "How Good Word works",
+    "progress": "{step} of {count}",
+    "next": "Next tip",
+    "skip": "Skip the tour",
+    "lookAround": "Look around first",
+    "replay": "Replay the tour",
+    "addTitle": "Add what you'd recommend",
+    "addBody": "Tap + to add a movie or show you'd tell a friend to watch. Got a list in your notes already? Add recs takes it all at once.",
+    "goodWordTitle": "Put in a good word",
+    "goodWordBody": "Add a note, like “ep 3 is where it gets you.” Your recommendation and your note are your good word, and it's what your friends see on Home.",
+    "friendsTitle": "Bring your friends",
+    "friendsBody": "Send your friend link from Friends. Once they join, you'll see each other's good words on Home and can talk about them.",
+    "wantToWatchTitle": "Save it for later",
+    "wantToWatchBody": "See something you want to watch? Add to watch list keeps it in Want to watch. Only you can see it."
+  },
   "wantToWatch": {
     "add": "Add to my want to watch",
     "on": "On your want to watch",

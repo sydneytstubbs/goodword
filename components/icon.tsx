@@ -40,6 +40,7 @@ import {
   X,
   ArrowSquareOut,
   Export,
+  ArrowCounterClockwise,
 } from "@phosphor-icons/react/dist/ssr";
 
 export const icons = {
@@ -58,6 +59,7 @@ export const icons = {
   share: ShareNetwork,
   // Share a title from a Home card through the system share sheet (DS 4.2.2 home, v3.9.0)
   shareOut: Export,
+  replay: ArrowCounterClockwise,
   copyLink: LinkSimple,
   settings: GearSix,
   group: UsersThree,
