@@ -622,7 +622,9 @@
     "loading": "Loading where to watch",
     "errorTitle": "Where to watch didn't load",
     "errorBody": "Good Word is having a moment. Try again in a minute.",
-    "justWatchLogo": "JustWatch"
+    "justWatchLogo": "JustWatch",
+    "seeMore": "See more streaming services",
+    "seeFewer": "See fewer streaming services"
   },
   "filters": {
     "typeLabel": "Movies or shows",

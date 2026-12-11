@@ -78,6 +78,8 @@ export const providers: WatchProviders = {
   stream: [
     { id: 8, name: "Netflix", logo: null },
     { id: 15, name: "Hulu", logo: null },
+    // A smaller service: behind See more streaming services (DS 5.7, v3.16.0).
+    { id: 300, name: "Pluto TV", logo: null },
   ],
   rent: [{ id: 2, name: "Apple TV Store", logo: null }],
   buy: [
