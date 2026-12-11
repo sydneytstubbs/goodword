@@ -13,6 +13,7 @@ export const SHARE_IMAGE_SIZE = { width: 780, height: 1170 };
 // words are set at 34px to land near 12pt in the recipient's conversation.
 const TAG_TEXT = 34;
 const POSTER_TIMEOUT_MS = 5000;
+const DRAWABLE = new Set(["image/jpeg", "image/png"]);
 // The tag stays small: a long name is cut with an ellipsis, so it never runs off the picture.
 const NAME_MAX = 24;
 const shortName = (name: string) => {
@@ -27,9 +28,11 @@ const shortName = (name: string) => {
  */
 async function posterData(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(POSTER_TIMEOUT_MS) });
-    const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || !type.startsWith("image/")) return null;
+    // Ask for a JPEG or PNG: the renderer can't draw WebP or AVIF, and a poster
+    // it can't draw fails the whole picture (DS 4.2.2 home, v3.14.0).
+    const res = await fetch(url, { signal: AbortSignal.timeout(POSTER_TIMEOUT_MS), headers: { Accept: "image/jpeg,image/png" } });
+    const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    if (!res.ok || !DRAWABLE.has(type)) return null;
     const bytes = Buffer.from(await res.arrayBuffer());
     return `data:${type};base64,${bytes.toString("base64")}`;
   } catch {
@@ -37,12 +40,7 @@ async function posterData(url: string): Promise<string | null> {
   }
 }
 
-export async function shareImage({
-  posterUrl,
-  titleName,
-  recommendedBy,
-  name,
-}: {
+type ShareImageProps = {
   /** The poster at 780px wide, or none for a title without one. */
   posterUrl?: string;
   titleName: string;
@@ -50,8 +48,32 @@ export async function shareImage({
   recommendedBy: string;
   /** The sharer's display name. */
   name: string;
-}): Promise<ImageResponse> {
-  const [poster, fonts] = await Promise.all([posterUrl ? posterData(posterUrl) : null, instrumentSerif()]);
+};
+
+type Fonts = Awaited<ReturnType<typeof instrumentSerif>>;
+
+/**
+ * The share picture as a finished PNG. It's drawn in full before anything is
+ * sent: an ImageResponse streams, so a poster that fails to draw would break
+ * the picture after a 200 had already gone out, and the phone would say it
+ * didn't load. When the poster can't be drawn, the typographic stand-in takes
+ * its place (DS 4.2.2 home, v3.14.0).
+ */
+export async function shareImage(props: ShareImageProps): Promise<Response> {
+  const [poster, fonts] = await Promise.all([props.posterUrl ? posterData(props.posterUrl) : null, instrumentSerif()]);
+  let png: ArrayBuffer;
+  try {
+    png = await drawShareImage(props, poster, fonts).arrayBuffer();
+  } catch (error) {
+    if (!poster) throw error;
+    console.error("share-image: the poster couldn't be drawn; using the stand-in", error);
+    png = await drawShareImage(props, null, fonts).arrayBuffer();
+  }
+  // Yours alone (it has your name), so only your browser keeps it.
+  return new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=3600" } });
+}
+
+function drawShareImage({ titleName, recommendedBy, name }: ShareImageProps, poster: string | null, fonts: Fonts): ImageResponse {
   const serif = { fontFamily: "Instrument Serif" };
   return new ImageResponse(
     (
@@ -102,11 +124,6 @@ export async function shareImage({
         </div>
       </div>
     ),
-    {
-      ...SHARE_IMAGE_SIZE,
-      fonts,
-      // Yours alone (it has your name), so only your browser keeps it.
-      headers: { "Cache-Control": "private, max-age=3600" },
-    },
+    { ...SHARE_IMAGE_SIZE, fonts },
   );
 }
