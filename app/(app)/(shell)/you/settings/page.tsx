@@ -11,6 +11,7 @@ import { signOut } from "./actions";
 import { myServiceIds, notificationPrefs, regionProviders, shareLink } from "./data";
 import { LegacySettingsHash } from "./legacy-hash";
 import type { Prefs } from "./notifications";
+import { conversationsEnabled } from "@/lib/flags";
 
 export const metadata: Metadata = { title: "Settings · Good Word" };
 
@@ -25,8 +26,12 @@ function servicesValue(picked: number[], names: Map<number, string>): string {
 }
 
 function notificationsValue(prefs: Prefs): string {
-  const on = Object.values(prefs).filter(Boolean).length;
-  return on === 0 ? t("settings.notificationsOff") : on === Object.keys(prefs).length ? t("settings.notificationsAll") : t("settings.notificationsSome");
+  // The mention email switch is hidden while conversations are (PRD v1.14.0).
+  const shown = Object.entries(prefs)
+    .filter(([pref]) => conversationsEnabled || pref !== "mention_email")
+    .map(([, on]) => on);
+  const on = shown.filter(Boolean).length;
+  return on === 0 ? t("settings.notificationsOff") : on === shown.length ? t("settings.notificationsAll") : t("settings.notificationsSome");
 }
 
 // Settings (PRD F11, DS 5.16, v1.10.0): an index, like a phone's. Your

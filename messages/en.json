@@ -1150,6 +1150,7 @@
     "goodWordBody": "Add a note, like “ep 3 is where it gets you.” Your recommendation and your note are your good word, and it's what your friends see on Home.",
     "friendsTitle": "Bring your friends",
     "friendsBody": "Send your friend link from Friends. Once they join, you'll see each other's good words on Home and can talk about them.",
+    "friendsBodyQuiet": "Send your friend link from Friends. Once they join, you'll see each other's good words on Home.",
     "wantToWatchTitle": "Save it for later",
     "wantToWatchBody": "See something you want to watch? Add to watch list keeps it in Want to watch. Only you can see it."
   },

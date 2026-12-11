@@ -9,6 +9,7 @@ import { safeRegion, listProviders } from "@/lib/titles/providers";
 import { recordToTitle, titleKey, type TitleRecord } from "@/lib/tmdb/normalize";
 import { mergeServiceVariants } from "./filters";
 import { cardsFromCardRows, type CardRow } from "./list";
+import { conversationsEnabled } from "@/lib/flags";
 
 // Good word reads (PRD F4, F5, F6). Everything here runs as the signed-in
 // user, under row-level security: someone else's good word shows only if it's
@@ -134,7 +135,8 @@ export async function homeList(viewerId: string, region: string): Promise<HomeDa
   const [{ data: talk }, { data: mineRows }, { data: wordRows }] =
     titleRowIds.length > 0
       ? await Promise.all([
-          supabase.rpc("home_conversations", { p_titles: titleRowIds }),
+          // Comments only while conversations are on (PRD v1.14.0).
+          conversationsEnabled ? supabase.rpc("home_conversations", { p_titles: titleRowIds }) : { data: [] },
           supabase
             .from("good_words")
             .select("title_id, note, source, created_at, friends_shared_at, good_word_groups(group_id, shared_at)")

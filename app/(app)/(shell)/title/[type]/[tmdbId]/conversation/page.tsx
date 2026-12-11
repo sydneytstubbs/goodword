@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { conversationHref } from "@/lib/conversations/paths";
+import { conversationsEnabled } from "@/lib/flags";
 import { cachedTitleId, conversationPreviews, defaultGroupId, loadConversation, wordConversation, wordMentionPeople } from "@/lib/conversations/queries";
 import type { ConversationPage } from "@/lib/conversations/types";
 import type { Title, TitleType } from "@/components/domain/types";
@@ -30,6 +31,7 @@ function one(value: string | string[] | undefined): string | undefined {
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/title/[type]/[tmdbId]/conversation">): Promise<Metadata> {
+  if (!conversationsEnabled) return { title: "Good Word" };
   const parsed = parseTitleParams(await params);
   const query = await searchParams;
   const groupId = one(query.group);
@@ -48,6 +50,8 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/tit
 }
 
 export default async function ConversationPage({ params, searchParams }: PageProps<"/title/[type]/[tmdbId]/conversation">) {
+  // Conversations are hidden for now (PRD v1.14.0, F16.5): every link is a 404.
+  if (!conversationsEnabled) notFound();
   const raw = await params;
   const query = await searchParams;
   const groupParam = one(query.group);

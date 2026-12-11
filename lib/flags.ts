@@ -9,3 +9,12 @@
  * conversations stay in the database and come back when it's on.
  */
 export const groupsEnabled = process.env.NEXT_PUBLIC_GROUPS_ENABLED === "true";
+
+/**
+ * Conversations: off by default (PRD v1.14.0, F16.5). With it off, every way
+ * into comments is hidden (Home's Comments from friends, comment counts, the
+ * title page's Comment and Conversations, comment and mention Activity) and
+ * conversation routes are 404s; mention emails and the digest's comment
+ * summary stop. Nothing is deleted: comments come back when it's on.
+ */
+export const conversationsEnabled = process.env.NEXT_PUBLIC_CONVERSATIONS_ENABLED === "true";

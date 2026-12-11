@@ -92,8 +92,11 @@ export function collapseActivity(records: ActivityRecord[]): ActivityEntry[] {
  * Group joins lead to group details, a 404 with the groups flag off (PRD
  * F16.7), so they're left out of the list and the bell's count.
  */
-export function shownActivity(records: ActivityRecord[], groups: boolean): ActivityRecord[] {
-  return groups ? records : records.filter((r) => r.type !== "group_join");
+const CONVERSATION_TYPES: ReadonlySet<ActivityType> = new Set(["mention", "comment", "conversation_started"]);
+
+/** What Activity shows: group items only with groups on, comment items only with conversations on (PRD F16.7, v1.14.0). */
+export function shownActivity(records: ActivityRecord[], groups: boolean, conversations = true): ActivityRecord[] {
+  return records.filter((r) => (groups || r.type !== "group_join") && (conversations || !CONVERSATION_TYPES.has(r.type)));
 }
 
 export function unreadCount(entries: ActivityEntry[]): number {

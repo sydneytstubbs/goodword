@@ -21,7 +21,7 @@ import {
 } from "@/lib/good-words/actions";
 import type { Overlay } from "@/lib/good-words/list";
 import { audienceNames } from "@/lib/format";
-import { groupsEnabled } from "@/lib/flags";
+import { conversationsEnabled, groupsEnabled } from "@/lib/flags";
 import { t } from "@/lib/messages";
 
 // The viewer's good words, written optimistically (DS 5.10, PRD F4): a change
@@ -345,7 +345,8 @@ export function GoodWordsProvider({
           // What's on screen wins: it includes changes still on their way.
           const mine = known ?? preview.mine;
           if (!mine) return;
-          if (preview.comments === 0) takeBackNow(title, mine);
+          // With conversations hidden (PRD v1.14.0) there are no comments to warn about.
+          if (preview.comments === 0 || !conversationsEnabled) takeBackNow(title, mine);
           else setConfirming({ title, mine, comments: preview.comments });
         });
       attempt();

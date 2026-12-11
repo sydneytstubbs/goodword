@@ -6,6 +6,7 @@ import { mentionEmail } from "@/emails/mention";
 import { weekendPromptEmail } from "@/emails/weekend-prompt";
 import type { EmailLinks, DigestContent, JoinBatch, MentionBatch } from "@/emails/types";
 import { recordEvent } from "@/lib/events/server";
+import { conversationsEnabled } from "@/lib/flags";
 import { unsubscribeToken, type EmailPref } from "./secrets";
 import type { Sender } from "./send";
 
@@ -31,6 +32,8 @@ export type JobOptions = {
   /** Resend allows 2 requests a second; stay under it. */
   pauseMs?: number;
   maxPerRun?: number;
+  /** Mention emails and the digest's comment summary; off while conversations are hidden (PRD v1.14.0). */
+  conversations?: boolean;
   /** Record email_sent events (off in unit tests, which have no request). */
   record?: boolean;
 };
@@ -40,7 +43,7 @@ export type JobResult = { digests: number; mentions: number; joins: number; week
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function runEmailJob(options: JobOptions): Promise<JobResult> {
-  const { admin, send, origin, only, digestNow = false, mentionWindowMinutes = 10, pauseMs = 550, maxPerRun = 60, record = true } = options;
+  const { admin, send, origin, only, digestNow = false, mentionWindowMinutes = 10, pauseMs = 550, maxPerRun = 60, record = true, conversations = conversationsEnabled } = options;
   const result: JobResult = { digests: 0, mentions: 0, joins: 0, weekend: 0, skipped: 0, failed: 0 };
   let sent = 0;
   const p_only = only && only.length > 0 ? only : null;
@@ -82,7 +85,7 @@ export async function runEmailJob(options: JobOptions): Promise<JobResult> {
     const claimed = await log(row.user_id, "digest", ref);
     if (claimed.error) continue; // Another run has it.
     const { unsubscribe, oneClick } = links(row.user_id, "digest");
-    const email = digestEmail(row.content, unsubscribe);
+    const email = digestEmail(conversations ? row.content : { ...row.content, groups: [] }, unsubscribe);
     const ok = await deliver({ ...email, to: row.email, oneClickUnsubscribe: oneClick, idempotencyKey: `digest:${row.user_id}:${ref}` }, row.user_id, "digest");
     if (ok) result.digests++;
     else await admin.from("notification_log").delete().match({ user_id: row.user_id, type: "digest", payload_ref: ref });
@@ -90,7 +93,10 @@ export async function runEmailJob(options: JobOptions): Promise<JobResult> {
   if (digestNow) return result;
 
   // 2. Mentions.
-  const mentions = await admin.rpc("email_mentions_due", { p_window: `${mentionWindowMinutes} minutes`, p_only });
+  // None while conversations are hidden (PRD v1.14.0).
+  const mentions = conversations
+    ? await admin.rpc("email_mentions_due", { p_window: `${mentionWindowMinutes} minutes`, p_only })
+    : { data: [], error: null };
   if (mentions.error) throw new Error(`email_mentions_due: ${mentions.error.message}`);
   for (const row of (mentions.data ?? []) as Array<MentionBatch & { user_id: string; email: string; item_ids: string[] }>) {
     if (sent >= maxPerRun) break;

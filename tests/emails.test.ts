@@ -314,7 +314,7 @@ describe("the email job", () => {
   it("claims, sends, and logs a mention batch", async () => {
     const { admin, calls, logged } = fakeAdmin({ mentions: [mentionRow] });
     const sent: OutgoingEmail[] = [];
-    const result = await runEmailJob({ admin, origin: ORIGIN, pauseMs: 0, record: false, send: async (e) => (sent.push(e), { ok: true }) });
+    const result = await runEmailJob({ conversations: true, admin, origin: ORIGIN, pauseMs: 0, record: false, send: async (e) => (sent.push(e), { ok: true }) });
     expect(result.mentions).toBe(1);
     expect(calls).toContain("claim_email_items");
     expect(calls).not.toContain("release_email_items");
@@ -327,16 +327,25 @@ describe("the email job", () => {
   it("releases the claim when sending fails, so the next run retries", async () => {
     const { admin, calls, logged } = fakeAdmin({ mentions: [mentionRow] });
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const result = await runEmailJob({ admin, origin: ORIGIN, pauseMs: 0, record: false, send: async () => ({ ok: false, error: "down" }) });
+    const result = await runEmailJob({ conversations: true, admin, origin: ORIGIN, pauseMs: 0, record: false, send: async () => ({ ok: false, error: "down" }) });
     expect(result.failed).toBe(1);
     expect(calls).toContain("release_email_items");
     expect(logged).toEqual([]);
   });
 
+  it("sends no mention emails while conversations are hidden (PRD v1.14.0)", async () => {
+    const { admin, calls } = fakeAdmin({ mentions: [mentionRow] });
+    const send = vi.fn();
+    const result = await runEmailJob({ conversations: false, admin, origin: ORIGIN, pauseMs: 0, record: false, send });
+    expect(result.mentions).toBe(0);
+    expect(calls).not.toContain("email_mentions_due");
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("skips what another run already claimed", async () => {
     const { admin } = fakeAdmin({ mentions: [mentionRow] }, false);
     const send = vi.fn();
-    await runEmailJob({ admin, origin: ORIGIN, pauseMs: 0, record: false, send });
+    await runEmailJob({ conversations: true, admin, origin: ORIGIN, pauseMs: 0, record: false, send });
     expect(send).not.toHaveBeenCalled();
   });
 

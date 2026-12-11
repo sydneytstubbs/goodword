@@ -3,7 +3,7 @@
 import NextLink from "next/link";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { groupsEnabled } from "@/lib/flags";
+import { conversationsEnabled, groupsEnabled } from "@/lib/flags";
 import { fullTime, nameList, relativeTime, runtime } from "@/lib/format";
 import { t, tRich } from "@/lib/messages";
 import { Icon, type IconName } from "../icon";
@@ -78,6 +78,8 @@ export function RecCardGrid({
   className?: string;
 }) {
   const note = latestNote(goodWords);
+  // Comment counts only while conversations are on (PRD v1.14.0, F16.5).
+  if (!conversationsEnabled) commentCount = 0;
   const link = (
     <NextLink
       href={href}
@@ -509,45 +511,48 @@ export function RecCardHome({
         {wantToWatchButton}
         {vouchButton}
       </div>
-      <section aria-labelledby={comments > 0 ? commentsId : undefined} className="flex flex-col gap-3 border-t border-subtle px-4 pt-4 pb-5">
-        {comments > 0 && (
-          <>
-            <div className="flex items-center justify-between gap-3">
-              {/* "Comments from friends (2)": one baseline; the count never wraps away from its words (v3.14.0). */}
-              <h3 id={commentsId} className="flex min-w-0 items-baseline gap-1 text-label font-semibold text-default">
-                <span>{t("home.commentsHeading")}</span>
-                <span className="whitespace-nowrap font-normal text-muted tabular-nums">{t("home.commentsCount", { count: comments })}</span>
-                {card.comments?.unseen && <UnreadDot size={6} label={t("title.unseenComments")} className="self-center" />}
-              </h3>
-              <TextLink href={conversationHref} variant="standalone" aria-label={t("home.viewAllLabel", { count: comments, title: title.name })}>
-                {t("home.viewAll")}
-              </TextLink>
-            </div>
-            {latest && (
-              <NextLink
-                href={conversationHref}
-                className="-mx-2 flex min-h-target items-center gap-3 rounded-control px-2 py-1 transition duration-fast ease-standard hover:bg-surface-hover"
-              >
-                {latest.authorId && <Avatar person={{ id: latest.authorId, name: latest.authorName }} size={32} decorative />}
-                <span className="min-w-0 flex-1 truncate text-body text-default">
-                  <span className="text-body-strong">{latest.authorName}</span>{" "}
-                  <span className={cn(latest.text === null && "text-muted italic")}>{latest.text === null ? t("spoiler.preview") : latest.text}</span>
-                </span>
-              </NextLink>
-            )}
-          </>
-        )}
-        <div className="flex items-center gap-3">
-          <Avatar person={viewer} size={32} decorative />
-          <NextLink
-            href={composeHref ?? conversationHref}
-            className="flex min-h-target min-w-0 flex-1 items-center rounded-pill bg-surface-sunken px-5 text-body text-muted transition duration-fast ease-standard hover:bg-surface-hover active:bg-surface-pressed"
-          >
-            {t("conversation.addComment")}
-            <span className="sr-only">, {title.name}</span>
-          </NextLink>
-        </div>
-      </section>
+      {/* Comments from friends, only while conversations are on (PRD v1.14.0, F16.5). */}
+      {conversationsEnabled && (
+        <section aria-labelledby={comments > 0 ? commentsId : undefined} className="flex flex-col gap-3 border-t border-subtle px-4 pt-4 pb-5">
+          {comments > 0 && (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                {/* "Comments from friends (2)": one baseline; the count never wraps away from its words (v3.14.0). */}
+                <h3 id={commentsId} className="flex min-w-0 items-baseline gap-1 text-label font-semibold text-default">
+                  <span>{t("home.commentsHeading")}</span>
+                  <span className="whitespace-nowrap font-normal text-muted tabular-nums">{t("home.commentsCount", { count: comments })}</span>
+                  {card.comments?.unseen && <UnreadDot size={6} label={t("title.unseenComments")} className="self-center" />}
+                </h3>
+                <TextLink href={conversationHref} variant="standalone" aria-label={t("home.viewAllLabel", { count: comments, title: title.name })}>
+                  {t("home.viewAll")}
+                </TextLink>
+              </div>
+              {latest && (
+                <NextLink
+                  href={conversationHref}
+                  className="-mx-2 flex min-h-target items-center gap-3 rounded-control px-2 py-1 transition duration-fast ease-standard hover:bg-surface-hover"
+                >
+                  {latest.authorId && <Avatar person={{ id: latest.authorId, name: latest.authorName }} size={32} decorative />}
+                  <span className="min-w-0 flex-1 truncate text-body text-default">
+                    <span className="text-body-strong">{latest.authorName}</span>{" "}
+                    <span className={cn(latest.text === null && "text-muted italic")}>{latest.text === null ? t("spoiler.preview") : latest.text}</span>
+                  </span>
+                </NextLink>
+              )}
+            </>
+          )}
+          <div className="flex items-center gap-3">
+            <Avatar person={viewer} size={32} decorative />
+            <NextLink
+              href={composeHref ?? conversationHref}
+              className="flex min-h-target min-w-0 flex-1 items-center rounded-pill bg-surface-sunken px-5 text-body text-muted transition duration-fast ease-standard hover:bg-surface-hover active:bg-surface-pressed"
+            >
+              {t("conversation.addComment")}
+              <span className="sr-only">, {title.name}</span>
+            </NextLink>
+          </div>
+        </section>
+      )}
       <div aria-hidden="true" className="h-2 bg-surface-sunken" />
     </article>
   );
