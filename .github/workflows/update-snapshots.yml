@@ -1,0 +1,34 @@
+name: Update snapshots
+
+# Temporary: regenerates the visual snapshots on the same runner and pinned
+# Chromium as CI, and commits them to this branch. Lives only on claude/update-snapshots.
+on:
+  push:
+    branches: [claude/update-snapshots]
+
+permissions:
+  contents: write
+
+jobs:
+  snapshots:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test tests/e2e/styleguide.spec.ts tests/e2e/marketing.spec.ts --update-snapshots=all
+        env:
+          CI: "true"
+      - name: Commit the snapshots to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/e2e/*-snapshots/
+          git commit -m "Regenerated visual snapshots (CI runner, pinned Chromium)" || echo "No snapshot changes"
+          git push
