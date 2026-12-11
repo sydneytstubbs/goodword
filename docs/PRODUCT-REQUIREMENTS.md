@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.15.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-11
+**Version** 1.15.1 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-11
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -1361,6 +1361,7 @@ Decide before the slice that needs them.
 
 ## 16. Changelog
 
+- **v1.15.1 (2026-12-11):** From Sydney's review. Copy says "recommend" wherever it said "vouch" (app, email, marketing, share text, manifest); the good word menu's "Take it back" reads "Remove from My Recs". No behavior change. Older entries and requirement text that say "vouch" describe the same action.
 - **v1.15.0 (2026-12-11):** From Sydney's review. **View modes** (F5.4, F8, F9, F16.3): Grid, Cards, and Single wherever titles scroll (My Recs, Want to watch, a person's view, the public shared list, Home), kept in the URL. **A person's view** (F8) shows their photo over their cover, like My Recs. **Add** (F4, F15): the way into Add recs reads "Add several movies or shows at once", with "Upload screenshots from Letterboxd or your notes, paste a list, or just say what comes to mind with your keyboard's mic. We'll find every title, so you don't have to add them one by one." Covers still need migration `20261210120000_cover_photos.sql` (v1.10.0); until it runs, nobody can add a cover, and profiles show the plain band.
 - **v1.14.2 (2026-12-11):** From Sydney's review. The title page's Recommend this and Add to watch list look and sit as they do on a Home card (F16.4). Where to watch (F6) lists the major streaming services first, with "See more streaming services" opening the rest.
 - **v1.14.1 (2026-12-11):** From Sydney's review the same day. **Why it matters** is renamed **Cultural context** (F16.12; same facts, same rules). **Want to watch** posters get the More menu My Recs has (F17): Recommend this and Remove from Want to watch, in place of the buttons under each poster. On **Home** (F16.3), the names on a card open each person's profile (`/people/[userId]`, or `/you` for yours).

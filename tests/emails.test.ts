@@ -92,10 +92,10 @@ describe("weekly digest", () => {
 
   it("covers what Home shows: who vouched, notes, the group only when that's how it came, imports as one line", () => {
     const { html, text } = digestEmail(digest(), LINKS);
-    expect(html).toContain("Priya and Jonah vouched for this");
+    expect(html).toContain("Priya and Jonah recommended this");
     expect(html).toContain("ep 3 is where it gets you");
-    expect(text).toContain("Moth Season\nTess vouched for this\nIn College crew");
-    expect(text).not.toContain("The Night Ferry\nPriya and Jonah vouched for this\nIn ");
+    expect(text).toContain("Moth Season\nTess recommended this\nIn College crew");
+    expect(text).not.toContain("The Night Ferry\nPriya and Jonah recommended this\nIn ");
     expect(html).toContain("Luis added 40 titles to their Recs");
     expect(html).toContain("In College crew: 12 new comments on 3 titles");
     expect(html).toContain("7 comments");

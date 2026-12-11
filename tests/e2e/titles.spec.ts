@@ -158,7 +158,7 @@ test.describe("titles", () => {
     await page.goto(`/title/${type}/${tmdbId}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
     await expect(page).toHaveTitle(`${name} · Good Word`);
-    await expect(page.getByText("Nobody you know has vouched for this yet.").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Nobody you know has recommended this yet.").filter({ visible: true })).toBeVisible();
     await expectNoViolations(page);
     const { data } = await admin().from("titles").select("title, accent").eq("media_type", type).eq("tmdb_id", tmdbId).single();
     expect(data?.title).toBe(name);

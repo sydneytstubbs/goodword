@@ -71,7 +71,7 @@ test.describe("step 22", () => {
     const page = await signedIn(browser, priya, "/home");
     const main = page.getByRole("main");
     // Nothing is new, and the earlier card shows without a tap.
-    const ferry = main.getByRole("article", { name: "Jonah vouched for The Night Ferry" });
+    const ferry = main.getByRole("article", { name: "Jonah recommended The Night Ferry" });
     await expect(ferry).toBeVisible();
     await expect(ferry.getByRole("link", { name: "The Night Ferry" }).first()).toHaveAttribute("href", `/title/tv/${titles.ferry.tmdbId}`);
     // The note reads as the first comment; no type, year, or where to watch.
@@ -119,7 +119,7 @@ test.describe("step 22", () => {
     const main = page.getByRole("main");
     // No switcher, no group chip; the group-only good word still reaches her.
     await expect(page.getByRole("button", { name: /Switch list/ })).toHaveCount(0);
-    const heist = main.getByRole("article", { name: "Jonah vouched for Grandma's Heist" });
+    const heist = main.getByRole("article", { name: "Jonah recommended Grandma's Heist" });
     await expect(heist).toBeVisible();
     await expect(heist).not.toContainText("College crew");
     // No Groups section in the rail.

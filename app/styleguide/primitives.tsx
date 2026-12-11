@@ -616,7 +616,7 @@ function StatusComponents() {
               <div className="p-8">
                 <EmptyState
                   headingLevel={4}
-                  title="Nobody's vouched for a Netflix movie yet."
+                  title="Nobody's recommended a Netflix movie yet."
                   body="Filters: Movies, Netflix."
                   action={<Button>Clear filters</Button>}
                 />

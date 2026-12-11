@@ -39,7 +39,7 @@
     "compactOverflow": "{names} +{count}",
     "title": "{name}'s Recs",
     "shared": "In groups you share: {groups}",
-    "emptyTitle": "{name} hasn't vouched for anything here yet",
+    "emptyTitle": "{name} hasn't recommended anything here yet",
     "emptyBody": "When they put in a good word in a group you share, it'll show up here.",
     "notSharedTitle": "Nothing to show",
     "notShared": "You're not in any groups with this person.",
@@ -76,7 +76,7 @@
     "seasons_other": "{count} seasons",
     "accessibleName": "{title}, {type}, {year}.",
     "accessibleNameNoYear": "{title}, {type}.",
-    "vouchedFor": "Vouched for by {names}.",
+    "vouchedFor": "Recommended by {names}.",
     "comments_one": "{count} comment",
     "comments_other": "{count} comments",
     "unseenComments": "New comments",
@@ -132,7 +132,7 @@
     "errorBody": "Good Word is having a moment. Try again in a minute.",
     "notFoundTitle": "We couldn't find that title",
     "notFoundBody": "The link may be broken, or the title was removed. Try searching for it with Add.",
-    "noGoodWordsFriends": "Nobody you know has vouched for this yet."
+    "noGoodWordsFriends": "Nobody you know has recommended this yet."
   },
   "vouch": {
     "put": "Add a movie or show I recommend",
@@ -142,7 +142,7 @@
     "yours": "Your good word",
     "editNote": "Edit note",
     "changeGroups": "Change groups",
-    "takeBack": "Take it back",
+    "takeBack": "Remove from My Recs",
     "takenBack": "Taken back.",
     "didntSave": "That didn't save. Check your connection and try again.",
     "menuLabel": "Your good word options",
@@ -184,7 +184,7 @@
     "error": "Search isn't working right now. Try again.",
     "offline": "You're offline. Search needs a connection, so try again when you're back.",
     "onYourList": "In your Recs",
-    "friendsVouched": "{names} vouched for this",
+    "friendsVouched": "{names} recommended this",
     "loading": "Searching"
   },
   "groups": {
@@ -265,7 +265,7 @@
     "share": "Share",
     "copied": "Link copied. Send it to someone whose taste you trust.",
     "copyFailed": "Couldn't copy the link. Select it and copy it yourself.",
-    "shareText": "Join {group} on Good Word, where we share the shows and movies we'd vouch for.",
+    "shareText": "Join {group} on Good Word, where we share the shows and movies we'd recommend.",
     "reset": "Link reset. The old link no longer works.",
     "expired": "This invite link has expired. Ask {name} for a new one."
   },
@@ -394,7 +394,7 @@
   "marketing": {
     "meta": {
       "title": "Good Word: show and movie recs from your friends",
-      "description": "A private list of shows and movies your friends vouch for. No algorithm, no strangers."
+      "description": "A private list of shows and movies your friends recommend. No algorithm, no strangers."
     },
     "nav": {
       "label": "Sections",
@@ -410,11 +410,11 @@
     "hero": {
       "eyebrow": "Coming soon",
       "headline": "Take your friends' <em>word</em> for it.",
-      "subhead": "A private list of shows and movies your friends vouch for. No algorithm. No strangers. Just your people.",
+      "subhead": "A private list of shows and movies your friends recommend. No algorithm. No strangers. Just your people.",
       "cta": "See how it works",
-      "phoneAlt": "Home, showing the shows and movies your friends vouched for, with their notes.",
+      "phoneAlt": "Home, showing the shows and movies your friends recommended, with their notes.",
       "quote": "ep 3 is where it gets you. trust me.",
-      "quoteContext": "vouched for {title}"
+      "quoteContext": "recommended {title}"
     },
     "problem": {
       "eyebrow": "The problem",
@@ -434,10 +434,10 @@
       "step1Alt": "Putting in a good word for The Night Ferry, with the note “ep 3 is where it gets you”, visible to your friends and College crew.",
       "step2Title": "Your friends see it on Home.",
       "step2Body": "They see it the next time they open the app. Share it with a group too, if you like.",
-      "step2Alt": "A card on a friend's Home: Priya and Jonah vouched for The Night Ferry, with Priya's note.",
+      "step2Alt": "A card on a friend's Home: Priya and Jonah recommended The Night Ferry, with Priya's note.",
       "step3Title": "Pick from people you trust.",
       "step3Body": "Filter by mood, length, and where it's streaming, and every pick still has a friend's name on it.",
-      "step3Alt": "A list filtered to comedy, under 2 hours, on Netflix, showing three picks and who vouched for each.",
+      "step3Alt": "A list filtered to comedy, under 2 hours, on Netflix, showing three picks and who recommended each.",
       "filterComedy": "Comedy",
       "filterLength": "Under 2 hours",
       "filterService": "Netflix",
@@ -465,9 +465,9 @@
       "lead1": "Every pick has a name on it.",
       "rest1": "If it's on Home, a friend put it there.",
       "lead2": "We don't watch you watch.",
-      "rest2": "Nothing is logged unless you choose to vouch for it.",
+      "rest2": "Nothing is logged unless you choose to recommend it.",
       "lead3": "No algorithm picks.",
-      "rest3": "If none of your friends have vouched for a short horror movie yet, we'll just tell you."
+      "rest3": "If none of your friends have recommended a short horror movie yet, we'll just tell you."
     },
     "isnt": {
       "label": "What Good Word isn't",
@@ -541,7 +541,7 @@
       "body": "This is the name on every good word you put in.",
       "nameLabel": "Your name",
       "submit": "Save name",
-      "nameRequired": "Add a name so friends know who's vouching.",
+      "nameRequired": "Add a name so friends know who's recommending.",
       "saveFailed": "That didn't save. Check your connection and try again."
     }
   },
@@ -552,7 +552,7 @@
     "groupEmptyTitle": "Nothing here yet",
     "groupEmptyBody": "Be the first to put in a good word.",
     "inviteFriends": "Invite friends",
-    "welcome": "You're in. Here's what {group} vouches for.",
+    "welcome": "You're in. Here's what {group} recommends.",
     "notInGroupTitle": "You're not in this group",
     "notInGroupBody": "If someone sent you an invite link, open it to join.",
     "goToGroups": "Go to Home",
@@ -593,7 +593,7 @@
     "invited": "{name} invited you to {group}.",
     "members_one": "{count} person is already sharing what they'd watch.",
     "members_other": "{count} people are already sharing what they'd watch.",
-    "about": "Good Word is a private list of the shows and movies your friends vouch for. Only members can see it.",
+    "about": "Good Word is a private list of the shows and movies your friends recommend. Only members can see it.",
     "join": "Join {group}",
     "learnMore": "What's Good Word?",
     "invalid": "This invite link doesn't work. Ask whoever sent it for a new one.",
@@ -644,10 +644,10 @@
     "clearFilters": "Clear filters",
     "sortLabel": "Sort: {sort}",
     "newest": "Newest",
-    "vouched": "Most vouched",
-    "noResults": "Nobody's vouched for {subject} yet.",
-    "noResultsAny": "Nobody's vouched for anything like that yet.",
-    "noResultsMine": "You haven't vouched for anything like that.",
+    "vouched": "Most recommended",
+    "noResults": "Nobody's recommended {subject} yet.",
+    "noResultsAny": "Nobody's recommended anything like that yet.",
+    "noResultsMine": "You haven't recommended anything like that.",
     "noResultsBody": "Clear filters to see the whole list.",
     "unknownLength": "Titles without a known length are left out while a length filter is on.",
     "anythingOn": "anything on {services}",
@@ -763,7 +763,7 @@
       "subject_other": "This week on Good Word: {count} new good words",
       "heading": "This week on Good Word",
       "preheader": "From {names}.",
-      "vouched": "{names} vouched for this",
+      "vouched": "{names} recommended this",
       "comments_one": "1 new comment",
       "comments_other": "{count} new comments",
       "titles_one": "1 title",
@@ -811,7 +811,7 @@
     "faqHeading": "Questions",
     "faq": {
       "whatQ": "What's a good word?",
-      "whatA": "It's a show or movie you'd vouch for, with an optional note. It goes on the list of each group you pick, with your name on it.",
+      "whatA": "It's a show or movie you'd recommend, with an optional note. It goes on the list of each group you pick, with your name on it.",
       "whoQ": "Who can see my good words?",
       "whoA": "Only members of the groups you share them with. The visibility line tells you who before you put one in. Nothing on Good Word is public.",
       "groupsQ": "How do groups and invites work?",
@@ -1042,7 +1042,7 @@
     "adding": "Adding {name} as a friend",
     "linkHeading": "Your friend link",
     "linkLabel": "Friend link",
-    "shareText": "Be friends with me on Good Word, where we share the shows and movies we'd vouch for.",
+    "shareText": "Be friends with me on Good Word, where we share the shows and movies we'd recommend.",
     "linkMenu": "More actions for your friend link",
     "resetLink": "Reset link",
     "resetTitle": "Reset your friend link?",
@@ -1087,7 +1087,7 @@
     "offline": "You're offline. Friend requests need a connection, so try again when you're back.",
     "failed": "That didn't save. Check your connection and try again.",
     "landingTitle": "{name} wants to be friends on Good Word",
-    "landingBody": "Friends see the shows and movies each other vouch for.",
+    "landingBody": "Friends see the shows and movies each other recommend.",
     "landingAction": "Add {name} as a friend",
     "landingPageTitle": "Be friends · Good Word",
     "promptTitle": "Add the people here you're not friends with yet.",
@@ -1098,7 +1098,7 @@
     "title": "Home",
     "whoTwo": "{a} and {b}",
     "whoMore": "{a}, {b} and {count} more",
-    "cardName": "{who} vouched for {title}",
+    "cardName": "{who} recommended {title}",
     "goodWordBy": "{name}'s good word",
     "yourGoodWord": "Your good word",
     "seeAll": "See all {count} good words",
@@ -1164,7 +1164,7 @@
     "removed": "Took {title} off your want to watch.",
     "didntSave": "That didn't save. Check your connection and try again.",
     "emptyTitle": "Your couch is wide open",
-    "emptyBody": "Save anything your friends vouch for, and it'll wait here for a night when the remote's all yours.",
+    "emptyBody": "Save anything your friends recommend, and it'll wait here for a night when the remote's all yours.",
     "goHome": "Find something on Home",
     "noResults": "Nothing on your want to watch like that.",
     "count_one": "{count} title",

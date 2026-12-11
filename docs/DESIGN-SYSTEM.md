@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.17.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-11
+**Version** 3.17.1 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-11
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -99,7 +99,7 @@ Use these words exactly, in UI and in code comments. Consistency of language is 
 |---|---|---|
 | **good word** | A recommendation someone vouched for | post, item, entry, review, rating, like |
 | **put in a good word** | The act of recommending | submit, add item, rate, log (in UI copy) |
-| **vouch / vouched for** | Having put in a good word | liked, favorited, starred |
+| **recommend / recommended** | Having put in a good word. UI copy says "recommend", never "vouch" (v3.17.1); "vouch" lives on only in code names | liked, favorited, starred, vouch |
 | **list** | A collection of good words: a group's list, a person's list, or yours | shelf, feed, timeline, board, library |
 | **My Recs** | Your own good words as a collection, and the tab that holds them (v3.8.0); a person's are "Priya's Recs" | My list, My shelf, favorites |
 | **Want to watch** | Titles you've saved for later, private to you (PRD F17). "Add to my want to watch", "On your want to watch". On a Home card the toggle reads "Add to watch list" and "On my watch list" (Sydney's mockup, v3.9.0); the view is still Want to watch | watchlist (one word), queue, saved, bookmarks |
@@ -743,7 +743,7 @@ One component, four variants. Home uses the same component (`variant="home"`), n
   4. **Actions:** two `round` `md` buttons (4.1.1) side by side, 8px apart, each half the row: **Add to watch list** (4.2.17; `secondary` with `Plus`, then `primary` with `Check` reading "On my watch list") and **Recommend this** (the vouch button, 4.2.3: `secondary` with `Plus`; once vouched, `wash` with `Check` reading "Your good word", filling the row since Add to watch list hides). Below `sm` (384px) their icons step aside so both labels fit.
   5. **Comments from friends:** after a hairline, "Comments from friends (12)" (`label` at 600, the count in parentheses in `--text-muted` on the same baseline, never wrapping apart from the words (v3.14.0), with a 6px `--action` dot for unseen comments) and **View all** (tertiary link) at the right, then the latest comment led by its author's avatar (32): name in `body-strong`, text on one line with ellipsis, or "a spoiler comment" in italic. Then your avatar (32) beside **Add a comment…**: a 44px `--surface-sunken` pill in `body`, `--text-muted`, which opens the conversation with the composer focused. With no comments, only Add a comment shows, never "0".
   - **Never on the card:** hearts, likes, view counts, double-tap, where to watch, type or year, or a share that carries a friend's words.
-  - **Accessibility:** each card is an `<article>` named by its first line ("Jonah and Tess vouched for The Night Ferry"). Because it has several targets, the card itself isn't a link; the poster is. View all is named "View all 12 comments on The Night Ferry"; the comments heading is a level 3 heading naming its section.
+  - **Accessibility:** each card is an `<article>` named by its first line ("Jonah and Tess recommended The Night Ferry"). Because it has several targets, the card itself isn't a link; the poster is. View all is named "View all 12 comments on The Night Ferry"; the comments heading is a level 3 heading naming its section.
 - **Friends chip** (My Recs cards and your own good word on title detail, PRD F16.2): the group chip's style with the `UserPlus` icon in place of the people-tone dot, labeled "Friends", before any group chips. The accessible name says "Shared with your friends."
 - **Vouched-by row:** avatar stack (24px) plus names in `caption` ("Priya, Jonah +1"). Always visible. Your own good word is listed as "You".
 - **Behavior:** the whole card is one link to the detail screen. In `row`, the vouch button is a separate target, and the rest of the row is the link. No nested interactive elements inside the card link. Desktop hover raises the poster to `--shadow-md`; nothing moves.
@@ -756,7 +756,7 @@ One component, four variants. Home uses the same component (`variant="home"`), n
   - Vouched: `--action-wash` fill, `--action-text` label and `Check` icon, "Your good word". `aria-pressed="true"`.
 - **Behavior:**
   - Tapping when not vouched opens the confirm sheet (5.4) so the user can add a note and see who will see it.
-  - Tapping when vouched opens a small menu: Edit note, Change groups, Take it back. "Take it back" removes immediately with an Undo toast, unless the conversation under the good word has comments: then a dialog asks first (5.11, v3.11.0).
+  - Tapping when vouched opens a small menu: Edit note, Change groups, Remove from My Recs (v3.17.1; was "Take it back"). "Remove from My Recs" removes immediately with an Undo toast, unless the conversation under the good word has comments: then a dialog asks first (5.11, v3.11.0).
   - Updates are optimistic. On failure, the state reverts and a toast offers Retry.
   - Success cross-fades the icon from `Plus` to `Check` (3.7.2).
 - **Sizes:** `lg` on the detail screen, `md` in rows.
@@ -1664,6 +1664,7 @@ It is excluded from search indexing and from production navigation, and it's the
 
 ## 17. Changelog
 
+- **v3.17.1 (2026-12-11):** Sydney's review. **Recommend, not vouch** (1.4): every piece of UI copy, email, and marketing line that said "vouch" or "vouched for" now says "recommend" or "recommended" ("Most recommended", "Jonah recommended The Night Ferry", "Nobody you know has recommended this yet."). Code names keep "vouch". The good word menu's "Take it back" reads "Remove from My Recs" (4.2.3).
 - **v3.17.0 (2026-12-11):** Sydney's review. **View mode toggle** (4.1.25): Grid, Cards, and Single on My Recs, Want to watch, a person's view, the public shared list, and Home, in the URL as `?layout=`. New icons `SquaresFour`, `Columns`, `Square` (3.5). **A person's view** (5.6) leads like My Recs: their cover (or the plain band) with their photo overlapping its bottom edge by half, then their name. **Add** (5.4): "Have a list already? Add recs" becomes a card link: "Add several movies or shows at once" with a line on what it takes (screenshots from Letterboxd or your notes, a pasted list, or dictation).
 - **v3.16.0 (2026-12-11):** Sydney's review. The title page (`detail`, 4.2.2; 5.7) uses the Home card's buttons: Add to watch list and Recommend this side by side as `round` `md` buttons, so Recommend this is `secondary` there too, not the `primary` `block` pill. Where to watch (5.7) shows the major services first, with **See more streaming services** for the rest.
 - **v3.15.0 (2026-12-11):** Sydney's review. The `home` card's note is styled like an Instagram caption: the author's name in `body-strong` and the note in `body`, one run of text, no quotation marks (4.2.2); names on the card link to profiles. **Why it matters** is **Cultural context** (5.7, 4.2.19). Want to watch's posters get the More button (`DotsThree`) with **Recommend this** and **Remove from Want to watch** (4.2.2 poster), replacing the ghost button and icon button under each poster; My Recs and Want to watch share the one More button.

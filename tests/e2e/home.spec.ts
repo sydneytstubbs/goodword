@@ -116,7 +116,7 @@ test.describe("Home", () => {
     const main = page.getByRole("main");
 
     // One card naming both, with Tess's newer note.
-    const ferry = main.getByRole("article", { name: "Tess and Jonah vouched for The Night Ferry" });
+    const ferry = main.getByRole("article", { name: "Tess and Jonah recommended The Night Ferry" });
     await expect(ferry).toBeVisible();
     // The newest note reads as the first comment (PRD v1.6.0).
     await expect(ferry).toContainText("Tess ep 3 is where it gets you");
@@ -129,7 +129,7 @@ test.describe("Home", () => {
     await expect(ferry.getByRole("button", { name: /Add to watch list/ })).toBeVisible();
 
     // Reached only through College crew: the group's chip, with the groups flag on (F16.7).
-    const lowTide = main.getByRole("article", { name: "Jonah vouched for Low Tide Club" });
+    const lowTide = main.getByRole("article", { name: "Jonah recommended Low Tide Club" });
     if (groupsOn) await expect(lowTide).toContainText("College crew");
     else await expect(lowTide).not.toContainText("College crew");
     await expect(ferry).not.toContainText("College crew");
@@ -140,7 +140,7 @@ test.describe("Home", () => {
 
     // Then the earlier cards, without a tap and with no caught-up marker (PRD v1.6.3).
     await expect(main.getByText("You're all caught up")).toHaveCount(0);
-    await expect(main.getByRole("article", { name: "Tess vouched for Grandma's Heist" })).toBeVisible();
+    await expect(main.getByRole("article", { name: "Tess recommended Grandma's Heist" })).toBeVisible();
     // Fewer than 24 earlier cards: no button, and Home says it's ended.
     await expect(main.getByRole("button", { name: "Show earlier good words" })).toHaveCount(0);
     await expect(main.getByText("That's everything from your friends")).toBeVisible();
@@ -158,7 +158,7 @@ test.describe("Home", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Night Ferry");
     await page.getByRole("main").getByRole("button", { name: "Add to My Recs" }).click();
     await expect(page).toHaveURL(/\/home$/);
-    const card = main.getByRole("article", { name: "You, Tess and 1 more vouched for The Night Ferry" });
+    const card = main.getByRole("article", { name: "You, Tess and 1 more recommended The Night Ferry" });
     await expect(card).toBeVisible();
     await expect(card.getByRole("button", { name: "Your good word" })).toBeVisible();
     await expect
