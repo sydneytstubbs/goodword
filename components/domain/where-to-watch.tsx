@@ -2,6 +2,7 @@ import Image from "next/image";
 import { t } from "@/lib/messages";
 import { logoSrc } from "@/lib/tmdb/images";
 import type { Provider, WatchProviders } from "@/lib/tmdb/normalize";
+import { splitProviders } from "@/lib/titles/major-services";
 import { Icon } from "../icon";
 import { Skeleton, SkeletonRegion } from "../ui/skeleton";
 
@@ -53,6 +54,23 @@ function ProviderLink({ provider, href }: { provider: Provider; href: string | n
   );
 }
 
+/** Stream, Rent, and Buy, each with its providers; groups with none are left out. */
+function ProviderGroups({ providers, headingLevel }: { providers: WatchProviders; headingLevel: 3 | 4 | 5 }) {
+  const Heading = `h${headingLevel}` as const;
+  return KINDS.filter((kind) => providers[kind].length > 0).map((kind) => (
+    <div key={kind} className="flex flex-col gap-1">
+      <Heading className="text-label font-semibold text-muted">{t(`whereToWatch.${kind}`)}</Heading>
+      <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+        {providers[kind].map((provider) => (
+          <li key={provider.id}>
+            <ProviderLink provider={provider} href={providers.link} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
+}
+
 export function WhereToWatchList({
   providers,
   headingLevel = 3,
@@ -61,25 +79,30 @@ export function WhereToWatchList({
   /** One below the "Where to watch" heading. */
   headingLevel?: 3 | 4 | 5;
 }) {
-  const Heading = `h${headingLevel}` as const;
-  const kinds = KINDS.filter((kind) => providers[kind].length > 0);
+  const any = KINDS.some((kind) => providers[kind].length > 0);
+  // The major services first; the rest behind See more streaming services (DS 5.7, v3.16.0).
+  const { major, more, hasMore } = splitProviders(providers);
   return (
     <div className="flex flex-col gap-4">
-      {kinds.length === 0 ? (
+      {!any ? (
         <p className="text-body text-muted">{t("whereToWatch.none")}</p>
       ) : (
-        kinds.map((kind) => (
-          <div key={kind} className="flex flex-col gap-1">
-            <Heading className="text-label font-semibold text-muted">{t(`whereToWatch.${kind}`)}</Heading>
-            <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-              {providers[kind].map((provider) => (
-                <li key={provider.id}>
-                  <ProviderLink provider={provider} href={providers.link} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
+        <>
+          <ProviderGroups providers={major} headingLevel={headingLevel} />
+          {hasMore && (
+            <details className="group flex flex-col">
+              <summary className="-mx-2 flex min-h-target cursor-pointer list-none items-center gap-2 rounded-control px-2 text-label font-semibold text-action-text transition duration-fast ease-standard hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">{t("whereToWatch.seeMore")}</span>
+                <span className="hidden group-open:inline">{t("whereToWatch.seeFewer")}</span>
+                <Icon name="expand" size={16} className="shrink-0 group-open:hidden" />
+                <Icon name="collapse" size={16} className="hidden shrink-0 group-open:block" />
+              </summary>
+              <div className="flex flex-col gap-4 pt-2">
+                <ProviderGroups providers={more} headingLevel={headingLevel} />
+              </div>
+            </details>
+          )}
+        </>
       )}
       <p className="flex flex-wrap items-center gap-x-2 text-caption text-muted">
         {t("whereToWatch.attributionBefore")}

@@ -4,7 +4,7 @@ import type { TitleType } from "@/components/domain/types";
 import type { GroupSummary } from "@/lib/groups/queries";
 import { createClient } from "@/lib/supabase/server";
 import { recordToTitle, type TitleRecord } from "@/lib/tmdb/normalize";
-import { groupsEnabled } from "@/lib/flags";
+import { conversationsEnabled, groupsEnabled } from "@/lib/flags";
 import { collapseActivity, shownActivity, unreadCount, type ActivityRecord, type ActivityType } from "./activity";
 import { decodeBody } from "./body";
 import type { CommentCount, ConversationComment, ConversationKey, ConversationPage, ConversationPreview, WordConversation } from "./types";
@@ -203,7 +203,8 @@ export async function newerComments(key: ConversationKey, from: string, viewerId
  */
 export async function commentCounts(groupIds: string[]): Promise<Map<string, CommentCount>> {
   const counts = new Map<string, CommentCount>();
-  if (groupIds.length === 0) return counts;
+  // No counts while conversations are hidden (PRD v1.14.0).
+  if (!conversationsEnabled || groupIds.length === 0) return counts;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("comment_counts", { p_groups: groupIds });
   if (error) {
@@ -278,7 +279,7 @@ export async function activityRecords(options: { unreadOnly?: boolean } = {}): P
 /** The bell's count: unread Activity entries, after collapsing (F14). Zero if it can't be read. */
 export async function unreadActivityCount(): Promise<number> {
   try {
-    return unreadCount(collapseActivity(shownActivity(await activityRecords({ unreadOnly: true }), groupsEnabled)));
+    return unreadCount(collapseActivity(shownActivity(await activityRecords({ unreadOnly: true }), groupsEnabled, conversationsEnabled)));
   } catch (error) {
     console.error("activity count failed", (error as Error).message);
     return 0;

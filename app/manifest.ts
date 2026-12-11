@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Good Word",
     short_name: "Good Word",
-    description: "A shared list of the shows and movies your friends would vouch for.",
+    description: "A shared list of the shows and movies your friends would recommend.",
     start_url: "/home",
     scope: "/",
     display: "standalone",

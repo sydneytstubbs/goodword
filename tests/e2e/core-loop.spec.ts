@@ -159,9 +159,9 @@ test.describe("the core loop", () => {
     const page = await signedIn(browser, priya, "/home");
     await page.goto("/list/all");
     await page.waitForURL((u) => u.pathname === "/home");
-    const cards = page.getByRole("article", { name: /vouched for The Night Ferry$/ });
+    const cards = page.getByRole("article", { name: /recommended The Night Ferry$/ });
     await expect(cards).toHaveCount(1);
-    await expect(cards).toHaveAccessibleName("Jonah and You vouched for The Night Ferry");
+    await expect(cards).toHaveAccessibleName("Jonah and You recommended The Night Ferry");
     await expectNoViolations(page);
 
     const tessPage = await signedIn(browser, tess, `/title/tv/${base}`);
@@ -199,7 +199,7 @@ test.describe("the core loop", () => {
 
     await page.goto(`/title/tv/${base}`);
     await vouch.click();
-    await page.getByRole("menuitem", { name: "Take it back" }).click();
+    await page.getByRole("menuitem", { name: "Remove from My Recs" }).click();
     await expect(page.getByText("Taken back.").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("main").getByRole("button", { name: "Recommend this" })).toBeVisible();
     await page.getByRole("button", { name: "Undo" }).click();

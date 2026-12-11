@@ -58,7 +58,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
 
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 py-8">
-      <PersonList name={name} cover={cover} groups={groupsEnabled ? shared.map(({ id, name }) => ({ id, name })) : []} friend={friend} list={list} />
+      <PersonList personId={userId} name={name} cover={cover} groups={groupsEnabled ? shared.map(({ id, name }) => ({ id, name })) : []} friend={friend} list={list} />
     </main>
   );
 }

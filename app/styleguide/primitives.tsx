@@ -15,6 +15,8 @@ import { Menu } from "@/components/ui/menu";
 import { SettingsGroup, SettingsRow } from "@/components/ui/settings-rows";
 import { Milestone } from "@/components/ui/milestone";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { ViewModeToggle } from "@/components/domain/view-mode-toggle";
+import type { LayoutMode } from "@/lib/layout-mode";
 import { Sheet } from "@/components/ui/sheet";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -286,6 +288,7 @@ function Toggles() {
   const [digest, setDigest] = useState(true);
   const [mentions, setMentions] = useState(false);
   const [view, setView] = useState<"all" | "movies" | "shows">("all");
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>("grid");
   const [list, setList] = useState<"recs" | "want">("recs");
   return (
     <>
@@ -334,6 +337,13 @@ function Toggles() {
               ]}
               className="w-full max-w-80"
             />
+          </Specimen>
+        </SpecimenGrid>
+      </Component>
+      <Component id="view-mode" title="View mode toggle" spec="4.1.25">
+        <SpecimenGrid>
+          <Specimen label="Grid, Cards, Single: icon-only, a tooltip on hover or focus; arrow keys move">
+            <ViewModeToggle value={layoutMode} onValueChange={setLayoutMode} />
           </Specimen>
         </SpecimenGrid>
       </Component>
@@ -606,7 +616,7 @@ function StatusComponents() {
               <div className="p-8">
                 <EmptyState
                   headingLevel={4}
-                  title="Nobody's vouched for a Netflix movie yet."
+                  title="Nobody's recommended a Netflix movie yet."
                   body="Filters: Movies, Netflix."
                   action={<Button>Clear filters</Button>}
                 />

@@ -3,7 +3,7 @@
 import NextLink from "next/link";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { groupsEnabled } from "@/lib/flags";
+import { conversationsEnabled, groupsEnabled } from "@/lib/flags";
 import { fullTime, nameList, relativeTime, runtime } from "@/lib/format";
 import { t, tRich } from "@/lib/messages";
 import { Icon, type IconName } from "../icon";
@@ -78,6 +78,8 @@ export function RecCardGrid({
   className?: string;
 }) {
   const note = latestNote(goodWords);
+  // Comment counts only while conversations are on (PRD v1.14.0, F16.5).
+  if (!conversationsEnabled) commentCount = 0;
   const link = (
     <NextLink
       href={href}
@@ -301,7 +303,7 @@ export function RecCardDetail({
   originalTitle?: string;
   /** Top billed cast, in its own collapsed section; hidden when empty (PRD F16.12). */
   cast?: CastMember[];
-  /** Why it matters and Behind the scenes, each in its own collapsed section when it has facts (F16.12). */
+  /** Cultural context and Behind the scenes, each in its own collapsed section when it has facts (F16.12). */
   facts?: ShownFacts | null;
   /** Back, floating on the poster's top-left corner. */
   back?: ReactNode;
@@ -329,8 +331,11 @@ export function RecCardDetail({
               </p>
             )}
           </div>
-          {vouchButton}
-          {wantToWatchButton}
+          {/* Add to watch list, then Recommend this, as on a Home card; one fills the row once you've recommended it (v3.16.0). */}
+          <div className="flex gap-2 *:min-w-0 *:flex-1">
+            {wantToWatchButton}
+            {vouchButton}
+          </div>
           {overview}
         </div>
         {people}
@@ -414,6 +419,38 @@ function homeWho(goodWords: GoodWord[], viewerId: string): string {
   return t("home.whoMore", { a: names[0], b: names[1], count: names.length - 2 });
 }
 
+/** Where a name on a Home card goes: their profile, or yours (DS 4.2.2 home, v3.15.0). */
+const profileHref = (person: Person, viewerId: string) => (person.id === viewerId ? "/you" : `/people/${person.id}`);
+
+/** A name that opens that person's profile. Inline, so the row's text still reads as one line. */
+function NameLink({ person, viewerId, children }: { person: Person; viewerId: string; children: ReactNode }) {
+  return (
+    <NextLink href={profileHref(person, viewerId)} className="rounded-control text-body-strong text-default hover:underline">
+      {children}
+    </NextLink>
+  );
+}
+
+/** homeWho, with each name a link to that person's profile (v3.15.0). */
+function HomeWhoLinks({ goodWords, viewerId }: { goodWords: GoodWord[]; viewerId: string }) {
+  const people = goodWords.map((g) => g.person);
+  const name = (i: number) => (
+    <NameLink key={people[i].id} person={people[i]} viewerId={viewerId}>
+      {people[i].id === viewerId ? t("common.you") : people[i].name}
+    </NameLink>
+  );
+  if (people.length === 1) return name(0);
+  // Split the message around its names so the words between them stay translatable.
+  const A = "\u0000a\u0000";
+  const B = "\u0000b\u0000";
+  const text = people.length === 2 ? t("home.whoTwo", { a: A, b: B }) : t("home.whoMore", { a: A, b: B, count: people.length - 2 });
+  return (
+    <span className="text-body text-default">
+      {text.split(/(\u0000[ab]\u0000)/).map((part, i) => (part === A ? name(0) : part === B ? name(1) : <span key={`t${i}`}>{part}</span>))}
+    </span>
+  );
+}
+
 /**
  * home (Home, DS 4.2.2, 5.19, v3.9.0): image-first, like a photo a friend
  * shared. Who recommended it and when; the poster (a link to the title page),
@@ -477,7 +514,7 @@ export function RecCardHome({
     <article aria-label={t("home.cardName", { who, title: title.name })} className="-mx-4 flex flex-col bg-surface">
       <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
         <AvatarStack people={goodWords.map((g) => g.person)} size={32} ring="surface" />
-        <span className="text-body-strong text-default">{who}</span>
+        <HomeWhoLinks goodWords={goodWords} viewerId={viewer.id} />
         {newest && (
           <time dateTime={newest.at.toISOString()} title={fullTime(newest.at)} className="text-caption text-muted">
             {relativeTime(newest.at, now)}
@@ -492,62 +529,67 @@ export function RecCardHome({
         {card.isNew && <LabelBadge className="pointer-events-none absolute top-4 start-4" />}
         {shareButton && <div className="absolute top-3 end-3">{shareButton}</div>}
       </div>
-      {/* The note, the poster's caption: a serif pull quote, so it never reads as a comment (DS 4.2.2 home, v3.14.0). */}
+      {/* The note, as an Instagram caption: the author's name, then their words, one run of text (DS 4.2.2 home, v3.15.0). */}
       {noted?.note ? (
-        <figure className="flex flex-col items-start gap-2 px-4 pt-4">
-          <blockquote className="text-quote text-default break-words">“{noted.note}”</blockquote>
-          <figcaption className="text-label font-semibold text-action-text">
-            {noted.person.id === viewer.id ? t("home.yourGoodWord") : t("home.goodWordBy", { name: noted.person.name })}
-          </figcaption>
+        <div className="flex flex-col items-start gap-2 px-4 pt-3">
+          <p className="text-body text-default break-words">
+            <NameLink person={noted.person} viewerId={viewer.id}>
+              {noted.person.name}
+            </NameLink>{" "}
+            {noted.note}
+          </p>
           {seeAll}
-        </figure>
+        </div>
       ) : (
-        seeAll && <div className="flex px-4 pt-4">{seeAll}</div>
+        seeAll && <div className="flex px-4 pt-3">{seeAll}</div>
       )}
       {/* Add to watch list, then Recommend this; one fills the row once you've recommended it. */}
       <div className="flex gap-2 px-4 pt-4 pb-5 *:min-w-0 *:flex-1">
         {wantToWatchButton}
         {vouchButton}
       </div>
-      <section aria-labelledby={comments > 0 ? commentsId : undefined} className="flex flex-col gap-3 border-t border-subtle px-4 pt-4 pb-5">
-        {comments > 0 && (
-          <>
-            <div className="flex items-center justify-between gap-3">
-              {/* "Comments from friends (2)": one baseline; the count never wraps away from its words (v3.14.0). */}
-              <h3 id={commentsId} className="flex min-w-0 items-baseline gap-1 text-label font-semibold text-default">
-                <span>{t("home.commentsHeading")}</span>
-                <span className="whitespace-nowrap font-normal text-muted tabular-nums">{t("home.commentsCount", { count: comments })}</span>
-                {card.comments?.unseen && <UnreadDot size={6} label={t("title.unseenComments")} className="self-center" />}
-              </h3>
-              <TextLink href={conversationHref} variant="standalone" aria-label={t("home.viewAllLabel", { count: comments, title: title.name })}>
-                {t("home.viewAll")}
-              </TextLink>
-            </div>
-            {latest && (
-              <NextLink
-                href={conversationHref}
-                className="-mx-2 flex min-h-target items-center gap-3 rounded-control px-2 py-1 transition duration-fast ease-standard hover:bg-surface-hover"
-              >
-                {latest.authorId && <Avatar person={{ id: latest.authorId, name: latest.authorName }} size={32} decorative />}
-                <span className="min-w-0 flex-1 truncate text-body text-default">
-                  <span className="text-body-strong">{latest.authorName}</span>{" "}
-                  <span className={cn(latest.text === null && "text-muted italic")}>{latest.text === null ? t("spoiler.preview") : latest.text}</span>
-                </span>
-              </NextLink>
-            )}
-          </>
-        )}
-        <div className="flex items-center gap-3">
-          <Avatar person={viewer} size={32} decorative />
-          <NextLink
-            href={composeHref ?? conversationHref}
-            className="flex min-h-target min-w-0 flex-1 items-center rounded-pill bg-surface-sunken px-5 text-body text-muted transition duration-fast ease-standard hover:bg-surface-hover active:bg-surface-pressed"
-          >
-            {t("conversation.addComment")}
-            <span className="sr-only">, {title.name}</span>
-          </NextLink>
-        </div>
-      </section>
+      {/* Comments from friends, only while conversations are on (PRD v1.14.0, F16.5). */}
+      {conversationsEnabled && (
+        <section aria-labelledby={comments > 0 ? commentsId : undefined} className="flex flex-col gap-3 border-t border-subtle px-4 pt-4 pb-5">
+          {comments > 0 && (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                {/* "Comments from friends (2)": one baseline; the count never wraps away from its words (v3.14.0). */}
+                <h3 id={commentsId} className="flex min-w-0 items-baseline gap-1 text-label font-semibold text-default">
+                  <span>{t("home.commentsHeading")}</span>
+                  <span className="whitespace-nowrap font-normal text-muted tabular-nums">{t("home.commentsCount", { count: comments })}</span>
+                  {card.comments?.unseen && <UnreadDot size={6} label={t("title.unseenComments")} className="self-center" />}
+                </h3>
+                <TextLink href={conversationHref} variant="standalone" aria-label={t("home.viewAllLabel", { count: comments, title: title.name })}>
+                  {t("home.viewAll")}
+                </TextLink>
+              </div>
+              {latest && (
+                <NextLink
+                  href={conversationHref}
+                  className="-mx-2 flex min-h-target items-center gap-3 rounded-control px-2 py-1 transition duration-fast ease-standard hover:bg-surface-hover"
+                >
+                  {latest.authorId && <Avatar person={{ id: latest.authorId, name: latest.authorName }} size={32} decorative />}
+                  <span className="min-w-0 flex-1 truncate text-body text-default">
+                    <span className="text-body-strong">{latest.authorName}</span>{" "}
+                    <span className={cn(latest.text === null && "text-muted italic")}>{latest.text === null ? t("spoiler.preview") : latest.text}</span>
+                  </span>
+                </NextLink>
+              )}
+            </>
+          )}
+          <div className="flex items-center gap-3">
+            <Avatar person={viewer} size={32} decorative />
+            <NextLink
+              href={composeHref ?? conversationHref}
+              className="flex min-h-target min-w-0 flex-1 items-center rounded-pill bg-surface-sunken px-5 text-body text-muted transition duration-fast ease-standard hover:bg-surface-hover active:bg-surface-pressed"
+            >
+              {t("conversation.addComment")}
+              <span className="sr-only">, {title.name}</span>
+            </NextLink>
+          </div>
+        </section>
+      )}
       <div aria-hidden="true" className="h-2 bg-surface-sunken" />
     </article>
   );

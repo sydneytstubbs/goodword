@@ -44,6 +44,9 @@ import {
   FilmSlate,
   Lightbulb,
   UsersFour,
+  SquaresFour,
+  Columns,
+  Square,
 } from "@phosphor-icons/react/dist/ssr";
 
 export const icons = {
@@ -99,6 +102,10 @@ export const icons = {
   wantToWatch: BookmarkSimple,
   // Profile photo (PRD F2.4)
   photo: Camera,
+  // View modes: Grid, Cards, Single (DS 4.1.25)
+  layoutGrid: SquaresFour,
+  layoutCards: Columns,
+  layoutSingle: Square,
 } as const;
 
 export type IconName = keyof typeof icons;

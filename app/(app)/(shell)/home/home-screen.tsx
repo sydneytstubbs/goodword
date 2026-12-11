@@ -4,7 +4,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FilterBar, type FilterChange } from "@/components/domain/filter-bar";
 import { FriendLinkCard } from "@/components/domain/friend-link-card";
-import { ImportRollupLine, RecCardHome } from "@/components/domain/rec-card";
+import { ImportRollupLine, RecCardGrid, RecCardHome } from "@/components/domain/rec-card";
+import { cn } from "@/lib/cn";
+import { LAYOUT_LIST_CLASS, type LayoutMode } from "@/lib/layout-mode";
 import type { Group, ListCard, MyGoodWord, Service } from "@/components/domain/types";
 import { ShareTitleButton } from "@/components/domain/share-title-button";
 import { VouchButton } from "@/components/domain/vouch-button";
@@ -210,6 +212,8 @@ export function HomeScreen({
     [searchParams, myServices, viewer.id],
   );
   const filtered = isFiltered(filters);
+  // Single is Home's own cards; Grid and Cards show the grid rec card (DS 4.1.25).
+  const mode: LayoutMode = filters.layout ?? "single";
 
   const cards = applyOverlays(serverCards, overlays, { kind: "home" }, viewer);
   const { cards: shown, unknownLength } = filterList(cards, filters);
@@ -256,8 +260,20 @@ export function HomeScreen({
   const renderItems = (items: Item[], first = false) =>
     items.map((item, i) =>
       item.kind === "rollup" ? (
-        <li key={`rollup-${item.rollup.importId}`}>
+        <li key={`rollup-${item.rollup.importId}`} className={mode === "single" ? undefined : "col-span-full"}>
           <ImportRollupLine person={item.rollup.person} count={item.rollup.count} at={new Date(item.rollup.at)} />
+        </li>
+      ) : mode !== "single" ? (
+        <li key={item.card.title.id}>
+          <RecCardGrid
+            title={item.card.title}
+            goodWords={item.card.goodWords}
+            viewerId={viewer.id}
+            href={`/title/${item.card.title.type}/${item.card.title.tmdbId}`}
+            variant={mode === "grid" ? "poster" : "card"}
+            isNew={item.card.isNew}
+            eager={first && i < 4}
+          />
         </li>
       ) : (
         <li key={item.card.title.id}>
@@ -313,6 +329,7 @@ export function HomeScreen({
   }
 
   const nothingNew = fresh.length === 0 && freshLines.length === 0;
+  const listClass = mode === "single" ? "flex flex-col" : cn(LAYOUT_LIST_CLASS[mode], "pt-4 pb-8");
 
   return (
     <>
@@ -323,6 +340,7 @@ export function HomeScreen({
         filters={filters}
         stuck
         sortable={false}
+        defaultLayout="single"
         resultLabel={t("list.goodWords", { count: shown.length })}
         onChange={onChange}
         options={{
@@ -347,14 +365,14 @@ export function HomeScreen({
         <div className="flex flex-col">
           {!nothingNew && (
             <section aria-label={t("home.newCards")}>
-              <ul className="flex flex-col">{renderItems(interleave(fresh, freshLines), true)}</ul>
+              <ul className={listClass}>{renderItems(interleave(fresh, freshLines), true)}</ul>
             </section>
           )}
           {/* No marker here since PRD v1.6.3; this sentinel still records reaching the end of what's new. */}
           <div ref={caughtUpRef} className="h-px" />
           {earlierShown.length + earlierLines.length > 0 && (
             <section aria-label={t("home.earlierCards")} className="flex flex-col gap-8">
-              <ul className="flex flex-col">
+              <ul className={listClass}>
                 {renderItems(interleave(earlierShown, earlierLines), nothingNew)}
               </ul>
               {hasMore && (

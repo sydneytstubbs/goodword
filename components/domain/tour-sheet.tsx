@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { conversationsEnabled } from "@/lib/flags";
 import { t } from "@/lib/messages";
 import { Icon, type IconName } from "../icon";
 import { Button } from "../ui/button";
@@ -78,7 +79,10 @@ export function TourSheet({ open, onDone, addHref, onAdd }: TourSheetProps) {
         <h3 ref={heading} id="tour-step" tabIndex={-1} data-autofocus className="text-display-m text-default">
           {t(`tour.${key}Title`)}
         </h3>
-        <p className="text-body text-muted">{t(`tour.${key}Body`)}</p>
+        <p className="text-body text-muted">
+          {/* Without conversations, Bring your friends doesn't promise you can talk about good words (PRD v1.14.0). */}
+          {key === "friends" && !conversationsEnabled ? t("tour.friendsBodyQuiet") : t(`tour.${key}Body`)}
+        </p>
         <ol aria-hidden="true" className="flex gap-2 pt-2">
           {STEPS.map((s, i) => (
             <li key={s.key} className={`h-2 rounded-pill transition-all duration-fast ease-standard ${i === step ? "w-6 bg-action" : "w-2 bg-strong"}`} />

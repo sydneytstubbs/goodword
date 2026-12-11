@@ -1,6 +1,7 @@
 "use client";
 
 import { ProfileCover } from "@/components/domain/profile-cover";
+import { Avatar } from "@/components/ui/avatar";
 import type { List } from "@/components/domain/types";
 import { Icon } from "@/components/icon";
 import { GroupDot, type Group } from "@/components/ui/chip";
@@ -14,12 +15,14 @@ import { ListCards } from "../../list/list-cards";
 // their good words you can see, with the usual filters. The empty scope keeps
 // your own pending good words out of their Recs.
 export function PersonList({
+  personId,
   name,
   cover,
   groups,
   friend = false,
   list,
 }: {
+  personId: string;
   name: string;
   cover?: string | null;
   groups: Group[];
@@ -28,10 +31,16 @@ export function PersonList({
 }) {
   return (
     <>
-      <header className="flex flex-col gap-2">
-        <ProfileCover src={cover ?? null} className="mb-2" />
+      {/* Like My Recs (DS 5.6, v3.17.0): their cover, or the plain band, with their photo over its bottom edge. */}
+      <header className="flex flex-col items-center gap-2 text-center">
+        <div className="relative mb-10 w-full">
+          <ProfileCover src={cover ?? null} />
+          <div className="absolute inset-x-0 bottom-0 flex translate-y-1/2 justify-center">
+            <Avatar person={{ id: personId, name }} size={80} decorative className="ring-4 ring-surface" />
+          </div>
+        </div>
         <h1 className="text-title-l text-default break-words">{t("people.title", { name })}</h1>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted">
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-caption text-muted">
           {friend && (
             <span className="inline-flex items-center gap-1">
               <Icon name="friends" size={16} />

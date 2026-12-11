@@ -15,6 +15,7 @@ import {
   type LiveCommentRow,
 } from "./queries";
 import type { ConversationComment, ConversationKey } from "./types";
+import { conversationsEnabled } from "@/lib/flags";
 
 // Conversation writes and the reads screens make after load (PRD F13, F14,
 // F16.5). Each calls a database function that checks who can see the
@@ -48,6 +49,8 @@ export async function postComment(input: {
   body: CommentSegment[];
   spoiler: boolean;
 }): Promise<CommentWriteResult> {
+  // Conversations are hidden for now (PRD v1.14.0): nothing new goes in.
+  if (!conversationsEnabled) return { ok: false, error: "failed" };
   if (!valid(input.id) || !validKey(input.conversation)) return { ok: false, error: "failed" };
   const body = cleanBody(input.body);
   if (!body) return { ok: false, error: "tooLong" };

@@ -1,7 +1,7 @@
 import { t } from "@/lib/messages";
 import type { Fact } from "@/lib/title-facts/verify";
 
-// Why it matters and Behind the scenes (PRD F16.12, DESIGN-SYSTEM.md 4.2.21):
+// Cultural context and Behind the scenes (PRD F16.12, DESIGN-SYSTEM.md 4.2.21):
 // up to three short facts retold from the title's Wikipedia article, then the
 // credit its license asks for. Context, never a pitch (principle 1).
 

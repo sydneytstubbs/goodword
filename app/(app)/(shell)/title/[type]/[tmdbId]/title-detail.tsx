@@ -40,7 +40,7 @@ export function TitleDetail({
   originalTitle?: string;
   /** Top billed cast (PRD F16.12). */
   cast?: CastMember[];
-  /** Why it matters and Behind the scenes (F16.12). */
+  /** Cultural context and Behind the scenes (F16.12). */
   facts?: ShownFacts | null;
   /** Beside a conversation on desktop, the conversation has the page's h1. */
   headingLevel?: 1 | 2;
@@ -74,7 +74,9 @@ export function TitleDetail({
       vouchButton={
         <VouchButton
           vouched={mine !== null}
-          block
+          // The Home card's buttons, side by side (DS 4.2.2 detail, v3.16.0).
+          round
+          titleName={title.name}
           onPut={() => openAdd({ title, entryPoint: "title" })}
           onEditNote={() => editGoodWord(title, "note")}
           onChangeGroups={() => editGoodWord(title, "audience")}
@@ -82,7 +84,7 @@ export function TitleDetail({
           withFriends={friends !== null}
         />
       }
-      wantToWatchButton={mine === null && <WantToWatchButton title={title} look="block" />}
+      wantToWatchButton={mine === null && <WantToWatchButton title={title} look="card" />}
       overview={overview}
       people={
         <TitleGoodWords

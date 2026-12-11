@@ -2,6 +2,7 @@
 // parsing, the filter logic, and the chip counts are unit tested, and the
 // browser filters a loaded list instantly, even offline.
 import type { Person, Service, ListCard, TitleType } from "@/components/domain/types";
+import { parseLayout, type LayoutMode } from "@/lib/layout-mode";
 
 export type TypeFilter = "all" | TitleType;
 export type Sort = "newest" | "vouched";
@@ -27,6 +28,8 @@ export type Filters = {
   people: string[];
   /** Leave out titles the viewer has recommended themselves (v1.9.0). */
   hideMine: boolean;
+  /** The view mode (DS 4.1.25), null for the surface's default. Not a filter: it narrows nothing. */
+  layout: LayoutMode | null;
   /** The viewer's services in their region, from Settings. Not part of the URL. */
   myServices: number[];
   /** The viewer, for hideMine. Not part of the URL. */
@@ -43,6 +46,7 @@ export const DEFAULT_FILTERS: Filters = {
   mine: false,
   people: [],
   hideMine: false,
+  layout: null,
   myServices: [],
   viewerId: "",
 };
@@ -77,6 +81,7 @@ export function parseFilters(params: Params): Filters {
     mine: params.get("mine") === "1",
     people: unique(list(params.get("people")).filter((v) => UUID.test(v))),
     hideMine: params.get("hide") === "mine",
+    layout: parseLayout(params.get("layout")),
     myServices: [],
     viewerId: "",
   };
@@ -94,6 +99,7 @@ export function filtersToQuery(filters: Filters): string {
   if (filters.mine) params.set("mine", "1");
   if (filters.people.length) params.set("people", filters.people.join(","));
   if (filters.hideMine) params.set("hide", "mine");
+  if (filters.layout) params.set("layout", filters.layout);
   const query = params.toString().replace(/%2C/g, ",");
   return query ? `?${query}` : "";
 }
@@ -127,7 +133,7 @@ export function activeCount(filters: Filters): number {
 }
 
 export function clearFilters(filters: Filters): Filters {
-  return { ...DEFAULT_FILTERS, sort: filters.sort, myServices: filters.myServices, viewerId: filters.viewerId };
+  return { ...DEFAULT_FILTERS, sort: filters.sort, layout: filters.layout, myServices: filters.myServices, viewerId: filters.viewerId };
 }
 
 export function toggle<T>(values: T[], value: T): T[] {

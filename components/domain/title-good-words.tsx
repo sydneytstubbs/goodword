@@ -4,6 +4,7 @@ import NextLink from "next/link";
 import { useId, useState } from "react";
 import { plainText } from "@/lib/conversations/body";
 import { wordConversationHref } from "@/lib/conversations/paths";
+import { conversationsEnabled } from "@/lib/flags";
 import type { WordConversationPreview } from "@/lib/conversations/types";
 import { fullTime, nameList, relativeTime } from "@/lib/format";
 import { t } from "@/lib/messages";
@@ -53,8 +54,9 @@ function WordSummary({ title, goodWord: g }: { title: Title; goodWord: TitlePage
 
 /** The way into a good word's conversation, with how many comments it has. */
 function ConversationLink({ title, goodWord: g, label }: { title: Title; goodWord: TitlePageGoodWord; label: string }) {
-  // Only a saved good word shared with friends has a conversation under it (F16.5).
-  if (!g.conversation || g.goodWordId === "pending") return null;
+  // Only a saved good word shared with friends has a conversation under it (F16.5),
+  // and only while conversations are on (PRD v1.14.0).
+  if (!conversationsEnabled || !g.conversation || g.goodWordId === "pending") return null;
   const count = g.conversation.count;
   return (
     <TextLink href={wordConversationHref(title, g.goodWordId, count === 0 ? { compose: true } : {})} variant="standalone" className="gap-2 self-start">
@@ -260,7 +262,7 @@ export function TitleGoodWords({
   const own = goodWords.find((g) => g.person.id === viewer.id) ?? null;
   const others = goodWords.filter((g) => g.person.id !== viewer.id);
   // Conversations with comments, the most recently active first.
-  const talking = goodWords
+  const talking = (conversationsEnabled ? goodWords : [])
     .flatMap((g) => (g.conversation && g.conversation.count > 0 ? [{ g, conversation: g.conversation }] : []))
     .sort((a, b) => (b.conversation.recent.at(-1)?.at.getTime() ?? 0) - (a.conversation.recent.at(-1)?.at.getTime() ?? 0));
 

@@ -180,9 +180,9 @@ test.describe("choosing", () => {
 
   test("no results names what was excluded, and Clear filters brings the list back", async ({ browser }) => {
     const page = await signedIn(browser, tess, `/list/${crew}?type=tv&services=8&length=30`);
-    await expect(page.getByRole("heading", { name: "Nobody's vouched for anything like that yet." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nobody's recommended anything like that yet." })).toBeVisible();
     await page.goto(`/list/${crew}?type=movie&services=15`);
-    await expect(page.getByRole("heading", { name: "Nobody's vouched for a Hulu movie yet." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nobody's recommended a Hulu movie yet." })).toBeVisible();
     await page.getByRole("button", { name: "Clear filters" }).click();
     await expect(cards(page)).toHaveCount(4);
   });
@@ -190,7 +190,7 @@ test.describe("choosing", () => {
   test("sort by most vouched", async ({ browser }) => {
     const page = await signedIn(browser, tess, `/list/${crew}?sort=vouched`);
     await expect(cards(page).first()).toContainText("Low Tide Club");
-    await expect(page.getByRole("button", { name: "Sort: Most vouched" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sort: Most recommended" })).toBeVisible();
   });
 
   test("paging: 24 at a time, more on scroll, then the end of the list", async ({ browser }) => {

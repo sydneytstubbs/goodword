@@ -132,10 +132,10 @@ function WantToWatchToggles() {
             <SpecimenWantToWatch titleName={titles.lowTide.name} initial />
           </div>
         </Specimen>
-        <Specimen label="Title page: the outline pill under Put in a good word">
-          <div className="flex w-full max-w-title-page flex-col gap-3">
-            <VouchButton vouched={false} block onPut={() => {}} onEditNote={() => {}} onChangeGroups={() => {}} onTakeBack={() => {}} />
-            <SpecimenWantToWatch titleName={titles.moth.name} look="block" />
+        <Specimen label="Title page (v3.16.0): the Home card's buttons, side by side">
+          <div className="flex w-full max-w-title-page gap-2 *:min-w-0 *:flex-1">
+            <SpecimenWantToWatch titleName={titles.moth.name} />
+            <VouchButton vouched={false} round titleName={titles.moth.name} onPut={() => {}} onEditNote={() => {}} onChangeGroups={() => {}} onTakeBack={() => {}} />
           </div>
         </Specimen>
       </SpecimenGrid>
@@ -177,7 +177,7 @@ function RecCards() {
           <RecCardRow title={titles.moth} goodWords={[]} href="#rec-card" viewerId={viewer.id} trailing={<VouchButton vouched={false} titleName={titles.moth.name} {...handlers} />} />
         </div>
       </Specimen>
-      <Specimen label="detail, the title page: Back on the poster, how many people you know recommend it, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch, Cast, Why it matters, Behind the scenes, and Details, collapsed" wide>
+      <Specimen label="detail, the title page: Back on the poster, how many people you know recommend it, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch, Cast, Cultural context, Behind the scenes, and Details, collapsed" wide>
         <Frame>
           {/* No padding: the hero poster runs to the frame's edges, as on the page. */}
           <div className="pb-5 md:pb-8">
@@ -189,7 +189,7 @@ function RecCards() {
               facts={facts}
               knownCount={2}
               back={<TitleBack href="#rec-card" />}
-              vouchButton={<VouchButton vouched block withFriends {...handlers} />}
+              vouchButton={<VouchButton vouched round withFriends {...handlers} />}
               people={
                 <TitleGoodWords
                   title={titles.nightFerry}
@@ -240,7 +240,7 @@ function RecCards() {
             <CastRow cast={cast} />
           </div>
         </Specimen>
-        <Specimen label="Why it matters, open: facts retold from Wikipedia, then the credit">
+        <Specimen label="Cultural context, open: facts retold from Wikipedia, then the credit">
           <TitleFactList facts={facts.matters} wikipediaUrl={facts.wikipediaUrl} />
         </Specimen>
       </SpecimenGrid>
@@ -257,7 +257,7 @@ function RecCards() {
       <Specimen label="Vouched-by row, with your own good word as “You”">
         <VouchedByRow goodWords={[{ person: viewer, at: NOW }, ...goodWords.nightFerry]} viewerId={viewer.id} />
       </Specimen>
-      <Specimen label="home: who and when, the poster (the link to the title page) with Share on it, Add to watch list and Recommend this, the note marked as a good word (the monogram and “Tess's good word”), then Comments from friends with View all, the latest comment, and your Add a comment. No title data. The card isn't a link; it's an article named by its first line" wide>
+      <Specimen label="home: who and when, the poster (the link to the title page) with Share on it, the note as its caption (a serif pull quote and “Tess's good word”), Add to watch list and Recommend this, then, while conversations are on, Comments from friends with View all, the latest comment, and your Add a comment. No title data. The card isn't a link; it's an article named by its first line" wide>
         <div className="w-full max-w-reading">
           <RecCardHome
             card={{

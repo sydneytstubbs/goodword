@@ -4,12 +4,11 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FilterBar, type FilterChange } from "@/components/domain/filter-bar";
 import { PosterMenu } from "@/components/domain/poster-menu";
+import { WantToWatchMenu } from "@/components/domain/want-to-watch-menu";
 import { RecCardGrid } from "@/components/domain/rec-card";
 import type { Group, Service, ListCard } from "@/components/domain/types";
 import { groupsEnabled } from "@/lib/flags";
 import { Button } from "@/components/ui/button";
-import { ButtonLink } from "@/components/ui/button-link";
-import { IconButton } from "@/components/ui/icon-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Milestone } from "@/components/ui/milestone";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
@@ -32,6 +31,7 @@ import { t } from "@/lib/messages";
 import { useAdd } from "../add-provider";
 import { useGoodWords } from "../good-words";
 import { useWantToWatch } from "../want-to-watch";
+import { LAYOUT_LIST_CLASS, type LayoutMode } from "@/lib/layout-mode";
 
 // A list's cards (PRD F5, DS 4.2.2, 5.6): the filter bar, then a grid of 2,
 // 3, then 4 columns (DS 8.1), with the viewer's pending changes applied. A
@@ -40,9 +40,6 @@ import { useWantToWatch } from "../want-to-watch";
 // loaded, so filtering is instant and works offline. Cards show 24 at a
 // time, with infinite scroll, a Load more fallback, and an end footer.
 
-const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4";
-// Posters only (My Recs, Want to watch): they sit close, like a photo grid (DS 5.6).
-const POSTER_GRID = "grid grid-cols-2 gap-x-2 gap-y-4 md:grid-cols-3 lg:grid-cols-4";
 
 /** Which list: a group's, yours, or your private Want to watch (PRD F17). */
 export type ListCardsScope = ListScope | { kind: "wantToWatch" };
@@ -121,17 +118,19 @@ export function ListCards({
   empty: ReactNode;
   /** Below the cards: the first-good-word prompt. */
   after?: ReactNode;
-  /** posters: the poster grid of My Recs and Want to watch. */
+  /** The default view mode (DS 4.1.25): posters is Grid (My Recs and Want to watch), cards is Cards. */
   layout?: "cards" | "posters";
 }) {
-  const posters = layout === "posters";
+  // Grid, Cards, or Single (DS 4.1.25): the URL's choice, else this list's default.
   const wantToWatch = scope.kind === "wantToWatch";
   const { overlays, viewer, groups, myServices, friends, takeBack } = useGoodWords();
   const { has, set: setWantToWatch } = useWantToWatch();
-  const { addLink, editGoodWord } = useAdd();
+  const { openAdd, editGoodWord } = useAdd();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const filters = useMemo(() => ({ ...parseFilters(searchParams), myServices, viewerId: viewer.id }), [searchParams, myServices, viewer.id]);
+  const defaultLayout: LayoutMode = layout === "posters" ? "grid" : "cards";
+  const mode = filters.layout ?? defaultLayout;
   const query = filtersToQuery(filters);
   const key = `${pathname}${query}`;
 
@@ -190,7 +189,7 @@ export function ListCards({
       />
     ) : (
       <section aria-label={resultLabel} className="flex flex-col gap-10">
-        <ul className={posters ? POSTER_GRID : GRID}>
+        <ul className={LAYOUT_LIST_CLASS[mode]}>
           {visible.map((card, i) => (
             <li key={card.title.id} className={onServer.has(card.title.id) ? undefined : "motion-ok:animate-card-in"}>
               <RecCardGrid
@@ -198,7 +197,7 @@ export function ListCards({
                 goodWords={card.goodWords}
                 viewerId={viewer.id}
                 href={`/title/${card.title.type}/${card.title.tmdbId}${scope.kind === "group" ? `?group=${scope.groupId}` : ""}`}
-                variant={posters ? "poster" : "card"}
+                variant={mode === "grid" ? "poster" : "card"}
                 isNew={card.isNew}
                 commentCount={card.comments?.count}
                 unseenComments={card.comments?.unseen}
@@ -207,7 +206,14 @@ export function ListCards({
                 friends={scope.kind === "mine" && card.friends}
                 // Your good word's options, and Remove from My Recs (PRD F5.3, v1.11.0).
                 overlay={
-                  scope.kind === "mine" && (
+                  // Want to watch: Recommend this, or Remove (PRD F17, v1.14.1).
+                  wantToWatch ? (
+                    <WantToWatchMenu
+                      titleName={card.title.name}
+                      onRecommend={() => openAdd({ title: card.title, entryPoint: "want_to_watch" })}
+                      onRemove={() => setWantToWatch(card.title, false)}
+                    />
+                  ) : scope.kind === "mine" ? (
                     <PosterMenu
                       titleName={card.title.name}
                       items={[
@@ -220,26 +226,9 @@ export function ListCards({
                         { label: t("vouch.removeFromRecs"), icon: "remove", onSelect: () => takeBack(card.title), destructive: true },
                       ]}
                     />
-                  )
+                  ) : undefined
                 }
               />
-              {wantToWatch && (
-                <div className="mt-1 flex items-center justify-between">
-                  {/* Watched it? Make it a good word; putting it in takes it off (F17). */}
-                  <ButtonLink {...addLink({ title: card.title, entryPoint: "want_to_watch" })} variant="ghost" size="sm" icon="add" className="-ms-1">
-                    {t("vouch.recommend")}
-                    <span className="sr-only">, {card.title.name}</span>
-                  </ButtonLink>
-                  {/* Off the list at once, with Undo in the toast (F17, v1.11.0). */}
-                  <IconButton
-                    icon="remove"
-                    tone="muted"
-                    label={t("wantToWatch.removeLabel", { title: card.title.name })}
-                    onClick={() => setWantToWatch(card.title, false)}
-                    className="-me-2"
-                  />
-                </div>
-              )}
             </li>
           ))}
         </ul>
@@ -264,6 +253,7 @@ export function ListCards({
         filters={filters}
         stuck={stuck}
         sortable={!wantToWatch}
+        defaultLayout={defaultLayout}
         resultLabel={resultLabel}
         onChange={onChange}
         options={{
@@ -338,7 +328,7 @@ export function ListMilestone({ className }: { className?: string }) {
 export function ListSkeleton() {
   return (
     <SkeletonRegion label={t("list.loading")}>
-      <div className={GRID}>
+      <div className={LAYOUT_LIST_CLASS.cards}>
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div key={i} className="flex flex-col gap-2.5">
             <Skeleton className="aspect-2/3 w-full rounded-poster" />
