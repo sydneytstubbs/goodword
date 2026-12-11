@@ -67,6 +67,8 @@ Steps 14 to 19 shipped behind the `home_enabled` flag (PRD F16.10). Step 20 turn
 
 Groups are behind `NEXT_PUBLIC_GROUPS_ENABLED` (`lib/flags.ts`), off unless set to `true` (PRD F16.7). With it off, hide group entry points; never delete group code or data.
 
+Conversations (comments) are behind `NEXT_PUBLIC_CONVERSATIONS_ENABLED` (`lib/flags.ts`), off unless set to `true` (PRD v1.14.0, F16.5). Same rule: hide every way in, never delete conversation code or data.
+
 ---
 
 ## How to work
@@ -99,7 +101,7 @@ Groups are behind `NEXT_PUBLIC_GROUPS_ENABLED` (`lib/flags.ts`), off unless set 
 Next.js 16 has breaking changes from older versions; see `AGENTS.md` and `node_modules/next/dist/docs/` before writing Next.js code.
 
 **Environment variables** (never commit values; keep `.env.example` current):
-`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `TMDB_API_READ_TOKEN`, `APP_URL`, `EMAIL_API_KEY` (Resend, from step 1), `ANTHROPIC_API_KEY` (Add recs, from step 11), and `NEXT_PUBLIC_GROUPS_ENABLED` (the groups flag, step 22; empty means off). For database migrations and auth settings: `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF`. If one is missing, tell Sydney which one and where to get it; don't work around it.
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `TMDB_API_READ_TOKEN`, `APP_URL`, `EMAIL_API_KEY` (Resend, from step 1), `ANTHROPIC_API_KEY` (Add recs, from step 11), `NEXT_PUBLIC_GROUPS_ENABLED` (the groups flag, step 22; empty means off), and `NEXT_PUBLIC_CONVERSATIONS_ENABLED` (the conversations flag, PRD v1.14.0; empty means off). For database migrations and auth settings: `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF`. If one is missing, tell Sydney which one and where to get it; don't work around it.
 
 ---
 

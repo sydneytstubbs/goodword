@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.14.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-11
+**Version** 3.14.1 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-11
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -1654,6 +1654,7 @@ It is excluded from search indexing and from production navigation, and it's the
 
 ## 17. Changelog
 
+- **v3.14.1 (2026-12-11):** Conversations are hidden behind a flag (PRD v1.14.0, F16.5). With it off, the `home` card (4.2.2) ends with its actions (no Comments from friends, no Add a comment), `grid` cards drop the comment count, the title page drops Comment and Conversations (5.7), Activity shows only friend (and, with groups on, group) items, and the onboarding tour's Bring your friends tip no longer promises you can talk about good words. The specs for these pieces stay as written for when it's on.
 - **v3.14.0 (2026-12-11):** Sydney's phone review of Home and conversations. The `home` card (4.2.2) puts the note right under the poster as its caption, a `quote` pull quote with "Tess's good word" under it, above Add to watch list and Recommend this; the good word mark leaves the card. Comments from friends shows its count in parentheses, "Comments from friends (2)", on one baseline. The composer (4.2.11) explains the Spoiler toggle with a helper line under its row. Share draws the whole picture before sending it, and falls back to the typographic stand-in when the poster can't be drawn, so a poster the renderer can't read never breaks the picture.
 - **v3.13.0 (2026-12-10):** Step 30 (PRD v1.13.0). Settings › Profile's cover section adds **Or pick a design** (5.16) between the cover's buttons and Or use a color: a group labeled in `label` `--text-muted`, then a grid of previews (2 columns, 3 from 768px), each a button with the 3:1 picture (`--radius-card`, `--border-subtle`) and its name under it (`caption`, `--text-muted`), labeled "Use Golden hour" for screen readers. The whole grid is disabled while a cover saves. The designs are user content, like a cover photo, so the no-gradient and no-illustration rule (3) still applies only to UI.
 - **v3.12.0 (2026-12-10):** Step 29 (PRD v1.12.0, F16.12). The title page's More about this title gains **Cast** (the cast row, 4.2.18) and **Why it matters** and **Behind the scenes** (title facts, 4.2.19), between Where to watch and Details. New icons `UsersFour`, `Lightbulb`, and `FilmSlate` (3.5). Numbered 4.2.18 and 4.2.19 because 4.2.17 was already taken.
