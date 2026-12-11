@@ -300,7 +300,7 @@ export function Composer({
       />
       <div className="flex items-center gap-1">
         <IconButton icon="mention" label={t("composer.mention")} tone="muted" onClick={mentionButton} tooltipSide="top" />
-        <SpoilerToggle on={spoiler} onToggle={() => setSpoiler((s) => !s)} />
+        <SpoilerToggle on={spoiler} onToggle={() => setSpoiler((s) => !s)} describedBy={`${listId}-spoiler-help`} />
         {text.length >= COUNTER_AT && (
           <span aria-hidden="true" className={cn("ms-auto text-caption tabular-nums", remaining === 0 ? "text-danger" : "text-muted")}>
             {t("field.charactersLeft", { count: remaining })}
@@ -327,6 +327,10 @@ export function Composer({
           </span>
         </button>
       </div>
+      {/* What Spoiler does, under the row; the toggle's description (DS 4.2.11, v3.14.0). */}
+      <p id={`${listId}-spoiler-help`} className="text-caption text-muted">
+        {spoiler ? t("composer.spoilerHelpOn") : t("composer.spoilerHelp")}
+      </p>
     </div>
   );
 }
