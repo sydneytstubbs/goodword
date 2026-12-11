@@ -302,3 +302,14 @@ describe("no-results copy (DS 6.6)", () => {
     expect(article("Netflix movie")).toBe("a");
   });
 });
+
+describe("view mode in the URL (DS 4.1.25)", () => {
+  it("reads and writes ?layout=, and isn't a filter", () => {
+    const parsed = parseFilters(new URLSearchParams("layout=grid&type=movie"));
+    expect(parsed.layout).toBe("grid");
+    expect(filtersToQuery(parsed)).toBe("?type=movie&layout=grid");
+    expect(parseFilters(new URLSearchParams("layout=wide")).layout).toBeNull();
+    expect(isFiltered({ ...parseFilters(new URLSearchParams("layout=single")) })).toBe(false);
+    expect(clearFilters(parsed).layout).toBe("grid");
+  });
+});

@@ -986,11 +986,12 @@
     "limited": "You've added a lot today. Try again tomorrow, or search for titles one at a time.",
     "tooMuch": "That's a lot at once. Try a shorter list, or fewer screenshots.",
     "truncated": "We found more than 100 titles. Here are the first 100.",
-    "fromAdd": "Have a list already? Add recs",
+    "fromAdd": "Add several movies or shows at once",
     "openButton": "Add recs",
     "resume_one": "You have {count} rec left to review.",
     "resume_other": "You have {count} recs left to review.",
-    "finish": "Finish reviewing"
+    "finish": "Finish reviewing",
+    "fromAddBody": "Upload screenshots from Letterboxd or your notes, paste a list, or just say what comes to mind with your keyboard's mic. We'll find every title, so you don't have to add them one by one."
   },
   "importDeck": {
     "title": "Check your recs",
@@ -1219,5 +1220,11 @@
     "uploadFailed": "That didn't upload. Check your connection and try again.",
     "saved": "Photo updated.",
     "removed": "Photo removed."
+  },
+  "layout": {
+    "label": "Layout",
+    "grid": "Grid",
+    "cards": "Cards",
+    "single": "Single"
   }
 }

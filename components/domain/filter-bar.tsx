@@ -11,6 +11,8 @@ import { Menu } from "../ui/menu";
 import { Sheet } from "../ui/sheet";
 import { TextLink } from "../ui/text-link";
 import type { Group, Person, Service } from "./types";
+import { ViewModeToggle } from "./view-mode-toggle";
+import type { LayoutMode } from "@/lib/layout-mode";
 
 // The list's filter bar (DS 5.6, PRD F5.4, v1.10.0). One quiet row that
 // scrolls sideways on phones: Filters (named, with how many are on), then
@@ -58,6 +60,7 @@ export function FilterBar({
   onChange,
   stuck = false,
   sortable = true,
+  defaultLayout,
 }: {
   filters: Filters;
   options: FilterOptions;
@@ -68,6 +71,8 @@ export function FilterBar({
   stuck?: boolean;
   /** Home and Want to watch have no sort: they're always newest first (DS 5.19). */
   sortable?: boolean;
+  /** Shows the view mode toggle (DS 4.1.25), with this surface's default. */
+  defaultLayout?: LayoutMode;
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const filtered = isFiltered(filters);
@@ -139,6 +144,13 @@ export function FilterBar({
           ))}
         </div>
         {sortable && <SortMenu sort={filters.sort} onSort={(sort) => set({ sort })} />}
+        {/* Grid, Cards, or Single, outside the part that scrolls (DS 4.1.25). The default stays out of the URL. */}
+        {defaultLayout && (
+          <ViewModeToggle
+            value={filters.layout ?? defaultLayout}
+            onValueChange={(layout) => set({ layout: layout === defaultLayout ? null : layout })}
+          />
+        )}
       </div>
       {/* The count is a live region, so it's always here; it shows only with filters on. */}
       <div className={cn("flex items-center justify-between gap-3", !filtered && "sr-only")}>
