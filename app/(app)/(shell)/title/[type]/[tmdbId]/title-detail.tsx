@@ -40,7 +40,7 @@ export function TitleDetail({
   originalTitle?: string;
   /** Top billed cast (PRD F16.12). */
   cast?: CastMember[];
-  /** Why it matters and Behind the scenes (F16.12). */
+  /** Cultural context and Behind the scenes (F16.12). */
   facts?: ShownFacts | null;
   /** Beside a conversation on desktop, the conversation has the page's h1. */
   headingLevel?: 1 | 2;

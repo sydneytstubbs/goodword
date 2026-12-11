@@ -177,7 +177,7 @@ function RecCards() {
           <RecCardRow title={titles.moth} goodWords={[]} href="#rec-card" viewerId={viewer.id} trailing={<VouchButton vouched={false} titleName={titles.moth.name} {...handlers} />} />
         </div>
       </Specimen>
-      <Specimen label="detail, the title page: Back on the poster, how many people you know recommend it, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch, Cast, Why it matters, Behind the scenes, and Details, collapsed" wide>
+      <Specimen label="detail, the title page: Back on the poster, how many people you know recommend it, then From your friends: the good words you can see, yours first, each with Comment, then a row for each conversation with comments (a spoiler never previews); then Where to watch, Cast, Cultural context, Behind the scenes, and Details, collapsed" wide>
         <Frame>
           {/* No padding: the hero poster runs to the frame's edges, as on the page. */}
           <div className="pb-5 md:pb-8">
@@ -240,7 +240,7 @@ function RecCards() {
             <CastRow cast={cast} />
           </div>
         </Specimen>
-        <Specimen label="Why it matters, open: facts retold from Wikipedia, then the credit">
+        <Specimen label="Cultural context, open: facts retold from Wikipedia, then the credit">
           <TitleFactList facts={facts.matters} wikipediaUrl={facts.wikipediaUrl} />
         </Specimen>
       </SpecimenGrid>

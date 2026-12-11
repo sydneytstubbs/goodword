@@ -96,7 +96,7 @@ export const cast: CastMember[] = [
   { id: 5, name: "Luis Ferreira", character: null, profile_path: null },
 ];
 
-/** Why it matters and Behind the scenes (F16.12), invented, about The Night Ferry. */
+/** Cultural context and Behind the scenes (F16.12), invented, about The Night Ferry. */
 export const facts: ShownFacts = {
   matters: [
     {

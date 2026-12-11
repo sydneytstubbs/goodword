@@ -82,7 +82,7 @@
     "unseenComments": "New comments",
     "whereToWatch": "Where to watch",
     "cast": "Cast",
-    "whyItMatters": "Why it matters",
+    "whyItMatters": "Cultural context",
     "behindTheScenes": "Behind the scenes",
     "genres": "Genres",
     "goodWords": "Good words",
@@ -1169,7 +1169,8 @@
     "addShort": "Add to watch list",
     "onShort": "On my watch list",
     "remove": "Remove",
-    "removeLabel": "Remove {title} from Want to watch"
+    "removeLabel": "Remove {title} from Want to watch",
+    "removeFromList": "Remove from Want to watch"
   },
   "profile": {
     "title": "Edit profile",
