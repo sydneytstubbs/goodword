@@ -314,6 +314,8 @@
     "placeholder": "Say something to {group}…",
     "mention": "Mention someone",
     "spoiler": "Spoiler",
+    "spoilerHelp": "Tap Spoiler if your comment gives away part of the story.",
+    "spoilerHelpOn": "Marked as a spoiler. It stays covered until someone taps to reveal it.",
     "send": "Send",
     "sendEmpty": "Write something to send",
     "suggestions_one": "{count} person",
@@ -1115,6 +1117,7 @@
     "errorBody": "Good Word is having a moment. Try again in a minute.",
     "tagline": "Recommendations from people you like and trust",
     "commentsHeading": "Comments from friends",
+    "commentsCount": "({count})",
     "viewAll": "View all",
     "viewAllLabel_one": "View {count} comment on {title}",
     "viewAllLabel_other": "View all {count} comments on {title}"

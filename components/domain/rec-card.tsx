@@ -11,7 +11,6 @@ import { Avatar, AvatarStack } from "../ui/avatar";
 import { TextLink } from "../ui/text-link";
 import { LabelBadge, UnreadDot } from "../ui/badge";
 import { GroupChip, FriendsChip } from "../ui/chip";
-import { GoodWordMark } from "./good-word-mark";
 import type { CastMember } from "@/lib/tmdb/normalize";
 import type { ShownFacts } from "@/lib/title-facts/verify";
 import { CastRow } from "./cast-row";
@@ -418,10 +417,10 @@ function homeWho(goodWords: GoodWord[], viewerId: string): string {
 /**
  * home (Home, DS 4.2.2, 5.19, v3.9.0): image-first, like a photo a friend
  * shared. Who recommended it and when; the poster (a link to the title page),
- * with Share floating on it; Add to watch list and Recommend this, side by
- * side; the note, marked as a good word (the monogram and "Tess's good word"); then Comments from
- * friends: the count, View all, the latest comment, and your own "Add a
- * comment…". No title data: the poster carries the name, and the rest is on
+ * with Share floating on it; the note right under it as its caption, a serif
+ * pull quote with "Tess's good word" (v3.14.0); Add to watch list and
+ * Recommend this, side by side; then Comments from friends: the count, View
+ * all, the latest comment, and your own "Add a comment…". No title data: the poster carries the name, and the rest is on
  * the title page. Never likes or counts of views. Several targets, so the
  * card itself isn't a link.
  */
@@ -493,40 +492,32 @@ export function RecCardHome({
         {card.isNew && <LabelBadge className="pointer-events-none absolute top-4 start-4" />}
         {shareButton && <div className="absolute top-3 end-3">{shareButton}</div>}
       </div>
-      <div className="flex flex-col gap-4 px-4 pt-4 pb-5">
-        {/* Add to watch list, then Recommend this; one fills the row once you've recommended it. */}
-        <div className="flex gap-2 *:min-w-0 *:flex-1">
-          {wantToWatchButton}
-          {vouchButton}
-        </div>
-        {/* The note, marked as a good word so it never reads as a comment (DS 4.2.2 home, v3.11.0). */}
-        {noted?.note ? (
-          <figure className="flex items-start gap-3">
-            <GoodWordMark />
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-              <figcaption className="text-label font-semibold text-action-text">
-                {noted.person.id === viewer.id ? t("home.yourGoodWord") : t("home.goodWordBy", { name: noted.person.name })}
-              </figcaption>
-              <blockquote className="text-body text-default break-words">“{noted.note}”</blockquote>
-              {seeAll}
-            </div>
-          </figure>
-        ) : (
-          seeAll
-        )}
+      {/* The note, the poster's caption: a serif pull quote, so it never reads as a comment (DS 4.2.2 home, v3.14.0). */}
+      {noted?.note ? (
+        <figure className="flex flex-col items-start gap-2 px-4 pt-4">
+          <blockquote className="text-quote text-default break-words">“{noted.note}”</blockquote>
+          <figcaption className="text-label font-semibold text-action-text">
+            {noted.person.id === viewer.id ? t("home.yourGoodWord") : t("home.goodWordBy", { name: noted.person.name })}
+          </figcaption>
+          {seeAll}
+        </figure>
+      ) : (
+        seeAll && <div className="flex px-4 pt-4">{seeAll}</div>
+      )}
+      {/* Add to watch list, then Recommend this; one fills the row once you've recommended it. */}
+      <div className="flex gap-2 px-4 pt-4 pb-5 *:min-w-0 *:flex-1">
+        {wantToWatchButton}
+        {vouchButton}
       </div>
       <section aria-labelledby={comments > 0 ? commentsId : undefined} className="flex flex-col gap-3 border-t border-subtle px-4 pt-4 pb-5">
         {comments > 0 && (
           <>
             <div className="flex items-center justify-between gap-3">
-              <h3 id={commentsId} className="flex items-center gap-1 text-label font-semibold text-default">
-                {t("home.commentsHeading")}
-                <span className="font-normal text-muted tabular-nums">
-                  <span aria-hidden="true">· </span>
-                  <span className="sr-only">, </span>
-                  {comments}
-                </span>
-                {card.comments?.unseen && <UnreadDot size={6} label={t("title.unseenComments")} />}
+              {/* "Comments from friends (2)": one baseline; the count never wraps away from its words (v3.14.0). */}
+              <h3 id={commentsId} className="flex min-w-0 items-baseline gap-1 text-label font-semibold text-default">
+                <span>{t("home.commentsHeading")}</span>
+                <span className="whitespace-nowrap font-normal text-muted tabular-nums">{t("home.commentsCount", { count: comments })}</span>
+                {card.comments?.unseen && <UnreadDot size={6} label={t("title.unseenComments")} className="self-center" />}
               </h3>
               <TextLink href={conversationHref} variant="standalone" aria-label={t("home.viewAllLabel", { count: comments, title: title.name })}>
                 {t("home.viewAll")}

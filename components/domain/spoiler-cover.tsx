@@ -62,11 +62,13 @@ export function SpoilerCover({
 }
 
 /** The Spoiler toggle (4.2.11), in the composer and when editing a comment. */
-export function SpoilerToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+/** `describedBy`: the helper line under the composer's row (DS 4.2.11, v3.14.0). */
+export function SpoilerToggle({ on, onToggle, describedBy }: { on: boolean; onToggle: () => void; describedBy?: string }) {
   return (
     <button
       type="button"
       aria-pressed={on}
+      aria-describedby={describedBy}
       onClick={onToggle}
       className={cn(
         "inline-flex min-h-target items-center gap-1 rounded-control px-2 text-label transition duration-fast ease-standard hover:bg-surface-hover",
