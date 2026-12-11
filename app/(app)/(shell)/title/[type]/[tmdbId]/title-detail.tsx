@@ -74,7 +74,9 @@ export function TitleDetail({
       vouchButton={
         <VouchButton
           vouched={mine !== null}
-          block
+          // The Home card's buttons, side by side (DS 4.2.2 detail, v3.16.0).
+          round
+          titleName={title.name}
           onPut={() => openAdd({ title, entryPoint: "title" })}
           onEditNote={() => editGoodWord(title, "note")}
           onChangeGroups={() => editGoodWord(title, "audience")}
@@ -82,7 +84,7 @@ export function TitleDetail({
           withFriends={friends !== null}
         />
       }
-      wantToWatchButton={mine === null && <WantToWatchButton title={title} look="block" />}
+      wantToWatchButton={mine === null && <WantToWatchButton title={title} look="card" />}
       overview={overview}
       people={
         <TitleGoodWords

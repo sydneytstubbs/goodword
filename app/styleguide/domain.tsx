@@ -132,10 +132,10 @@ function WantToWatchToggles() {
             <SpecimenWantToWatch titleName={titles.lowTide.name} initial />
           </div>
         </Specimen>
-        <Specimen label="Title page: the outline pill under Put in a good word">
-          <div className="flex w-full max-w-title-page flex-col gap-3">
-            <VouchButton vouched={false} block onPut={() => {}} onEditNote={() => {}} onChangeGroups={() => {}} onTakeBack={() => {}} />
-            <SpecimenWantToWatch titleName={titles.moth.name} look="block" />
+        <Specimen label="Title page (v3.16.0): the Home card's buttons, side by side">
+          <div className="flex w-full max-w-title-page gap-2 *:min-w-0 *:flex-1">
+            <SpecimenWantToWatch titleName={titles.moth.name} />
+            <VouchButton vouched={false} round titleName={titles.moth.name} onPut={() => {}} onEditNote={() => {}} onChangeGroups={() => {}} onTakeBack={() => {}} />
           </div>
         </Specimen>
       </SpecimenGrid>
@@ -189,7 +189,7 @@ function RecCards() {
               facts={facts}
               knownCount={2}
               back={<TitleBack href="#rec-card" />}
-              vouchButton={<VouchButton vouched block withFriends {...handlers} />}
+              vouchButton={<VouchButton vouched round withFriends {...handlers} />}
               people={
                 <TitleGoodWords
                   title={titles.nightFerry}

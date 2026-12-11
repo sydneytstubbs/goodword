@@ -331,8 +331,11 @@ export function RecCardDetail({
               </p>
             )}
           </div>
-          {vouchButton}
-          {wantToWatchButton}
+          {/* Add to watch list, then Recommend this, as on a Home card; one fills the row once you've recommended it (v3.16.0). */}
+          <div className="flex gap-2 *:min-w-0 *:flex-1">
+            {wantToWatchButton}
+            {vouchButton}
+          </div>
           {overview}
         </div>
         {people}
