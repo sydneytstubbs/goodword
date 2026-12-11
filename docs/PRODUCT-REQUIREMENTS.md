@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.14.1 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-11
+**Version** 1.14.2 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-11
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -1361,6 +1361,7 @@ Decide before the slice that needs them.
 
 ## 16. Changelog
 
+- **v1.14.2 (2026-12-11):** From Sydney's review. The title page's Recommend this and Add to watch list look and sit as they do on a Home card (F16.4). Where to watch (F6) lists the major streaming services first, with "See more streaming services" opening the rest.
 - **v1.14.1 (2026-12-11):** From Sydney's review the same day. **Why it matters** is renamed **Cultural context** (F16.12; same facts, same rules). **Want to watch** posters get the More menu My Recs has (F17): Recommend this and Remove from Want to watch, in place of the buttons under each poster. On **Home** (F16.3), the names on a card open each person's profile (`/people/[userId]`, or `/you` for yours).
 - **v1.14.0 (2026-12-11):** Conversations hidden for everyone, at Sydney's request: a comment's audience (everyone who can see that one good word) was confusing when several friends recommend the same title, and she wants to keep the app simple while that's decided. A new flag, `NEXT_PUBLIC_CONVERSATIONS_ENABLED` (off unless `true`), hides every way in, stops mention emails and the digest's comment summary, and keeps all data (F16.5). The rules in F13, F16.5, and F16.6 are unchanged for when it comes back.
 - **v1.13.0 (2026-12-10):** Step 30, from Sydney's ask the same day ("give a background to your profile like a banner on Facebook, with stock options that are cool and fun"), released to production at her request. The banner is the cover photo from v1.10.0, so Settings › Profile gains **Or pick a design** (F1) above Or use a color: twelve original designs, some from film (Film strip, Marquee, Velvet curtain, Neon noir), some just fun (Synthwave, Groovy, Terrazzo, Halftone). Calls made without stopping to ask: the art is drawn from code in `scripts/cover-designs.py` instead of stock photos, so there's no license or credit to carry; it's user content like a photo, so DS 3's no-gradient rule for UI doesn't apply to it; picking a design copies its JPEG into your folder, so there's no migration and no new column. Needs the cover migration from v1.10.0 (`20261210120000_cover_photos.sql`), like every cover.
