@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { TitleSearch, type SearchAnnotations } from "@/components/domain/title-search";
 import type { MyGoodWord, Person, Title } from "@/components/domain/types";
-import { ButtonLink } from "@/components/ui/button-link";
+import NextLink from "next/link";
+import { Icon } from "@/components/icon";
 import { addHref } from "@/lib/add/paths";
 import { useRecentSearches } from "@/lib/add/storage";
 import { t } from "@/lib/messages";
@@ -52,9 +53,18 @@ export function AddSearch() {
         onRecentChange={setRecent}
         autoFocus
       />
-      <ButtonLink href="/you/import" variant="ghost" icon="screenshots" className="self-start">
-        {t("importRecs.fromAdd")}
-      </ButtonLink>
+      {/* Add recs, for a whole list at once (PRD F15, DS 5.4, v3.17.0): what it takes, said plainly. */}
+      <NextLink
+        href="/you/import"
+        className="flex items-start gap-3 rounded-card border border-subtle bg-surface-raised p-4 transition duration-fast ease-standard hover:bg-surface-hover active:bg-surface-pressed"
+      >
+        <Icon name="screenshots" size={24} className="mt-0.5 shrink-0 text-action-text" />
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="text-body-strong text-default">{t("importRecs.fromAdd")}</span>
+          <span className="text-caption text-muted">{t("importRecs.fromAddBody")}</span>
+        </span>
+        <Icon name="forward" size={20} className="mt-0.5 shrink-0 text-muted" />
+      </NextLink>
     </div>
   );
 }
