@@ -1,7 +1,7 @@
-import { Button } from "@/components/ui/button";
 import { backfillStatus, BACKFILL_BATCH } from "@/lib/title-facts/backfill";
 import { t } from "@/lib/messages";
 import { backfillTitleFacts } from "./actions";
+import { BackfillButton } from "./backfill-button";
 
 // The one-time backfill for cast and title facts (PRD F16.12, open question
 // 22): how many titles on lists still need them, and a button that does the
@@ -22,9 +22,7 @@ export async function TitleFactsBackfill() {
       )}
       {status && status.waiting > 0 && (
         <form action={backfillTitleFacts}>
-          <Button type="submit" variant="secondary">
-            {t("metrics.titleFactsRun", { count: Math.min(BACKFILL_BATCH, status.waiting) })}
-          </Button>
+          <BackfillButton count={Math.min(BACKFILL_BATCH, status.waiting)} />
         </form>
       )}
     </section>

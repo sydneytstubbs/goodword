@@ -953,7 +953,8 @@
     "titleFactsStatus": "{onLists} titles on lists. {withFacts} have facts. {waiting} still to fill in.",
     "titleFactsFailed": "Couldn't count titles. Reload to try again.",
     "titleFactsRun_one": "Fill in the next title",
-    "titleFactsRun_other": "Fill in the next {count} titles"
+    "titleFactsRun_other": "Fill in the next {count} titles",
+    "titleFactsRunning": "Filling in titles. This takes a minute or two, and the counts update when it's done."
   },
   "importRecs": {
     "title": "Add recs",
