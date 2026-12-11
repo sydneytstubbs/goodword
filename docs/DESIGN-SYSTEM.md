@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.16.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-11
+**Version** 3.17.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-11
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -456,6 +456,8 @@ Depth is quiet: most things sit flat on the page, and only temporary layers floa
 | Profile photo | `Camera` | | |
 | Go to the title (5.17) | `CaretRight` | | |
 | Cast (5.7, v3.12.0) | `UsersFour` | Cultural context (5.7, v3.12.0) | `Lightbulb` |
+| Grid view (4.1.25, v3.17.0) | `SquaresFour` | Cards view (4.1.25, v3.17.0) | `Columns` |
+| Single view (4.1.25, v3.17.0) | `Square` | | |
 | Behind the scenes (5.7, v3.12.0) | `FilmSlate` | | |
 | Title details (5.7) | `Info` | | |
 
@@ -697,6 +699,14 @@ Each component documents: **purpose**, **anatomy**, **variants and sizes**, **st
 - **Anatomy:** the current view's name in `display-m` with a 24px `CaretDown` in `--text-muted`, 44px tall, `--surface-hover` on hover. It's the page's `<h1>`. The menu (4.1.12) lists every view, with `Check` on the current one.
 - **Behavior:** picking a view changes it at once and pushes the URL (`?view=`), keeping the shared filters; the last view is remembered on the device.
 - **Accessibility:** a menu button named "Showing My Recs. Switch view"; arrow keys move, Enter picks, Esc closes and returns focus. No rotation on the caret.
+
+#### 4.1.25 View mode toggle (v3.17.0)
+- **Purpose:** how a scrolling set of titles is laid out, the way photo apps offer it: **Grid** (posters only, dense), **Cards** (two across, each with its title, who recommended it, and the note), and **Single** (one card at a time, full column width).
+- **Anatomy:** three 36px icon buttons in a `--surface-sunken` track, `--radius-control`, the picked one on `--surface-raised` with `--shadow-sm` (the segmented control, 4.1.8, icon-only): `SquaresFour` Grid, `Columns` Cards, `Square` Single, each in `--text-muted`, `--text-default` when picked, with a tooltip naming it. It sits at the end of the filter bar's chip row (4.1.9), outside the part that scrolls; on the public shared list it sits beside the heading.
+- **Where:** My Recs and Want to watch (default Grid), a person's view (default Cards), the public shared list (default Cards), and Home (default Single, the `home` card; Grid and Cards use the `grid` rec card, whose poster opens the title page).
+- **Layouts:** Grid is 3 posters across on phones (4 from 768px, 5 from 1024px), 4px apart (`--space-1`); Cards is today's `grid` card layout; Single is one `grid` card per row, at most `--width-reading` wide and centered (Home's Single is its `home` cards).
+- **Behavior:** picking a mode applies at once and replaces the URL (`?layout=grid`, `cards`, or `single`; the default is left out), keeping filters; `?view=` stays the title menu's (4.1.22). It isn't a filter, so it doesn't count toward Filters or Clear all.
+- **Accessibility:** a radio group named "Layout", each radio named by its mode ("Grid"), arrow keys move (4.1.8). 44px hit areas around the 36px buttons.
 
 ### 4.2 Domain components
 
@@ -1654,6 +1664,7 @@ It is excluded from search indexing and from production navigation, and it's the
 
 ## 17. Changelog
 
+- **v3.17.0 (2026-12-11):** Sydney's review. **View mode toggle** (4.1.25): Grid, Cards, and Single on My Recs, Want to watch, a person's view, the public shared list, and Home, in the URL as `?layout=`. New icons `SquaresFour`, `Columns`, `Square` (3.5). **A person's view** (5.6) leads like My Recs: their cover (or the plain band) with their photo overlapping its bottom edge by half, then their name. **Add** (5.4): "Have a list already? Add recs" becomes a card link: "Add several movies or shows at once" with a line on what it takes (screenshots from Letterboxd or your notes, a pasted list, or dictation).
 - **v3.16.0 (2026-12-11):** Sydney's review. The title page (`detail`, 4.2.2; 5.7) uses the Home card's buttons: Add to watch list and Recommend this side by side as `round` `md` buttons, so Recommend this is `secondary` there too, not the `primary` `block` pill. Where to watch (5.7) shows the major services first, with **See more streaming services** for the rest.
 - **v3.15.0 (2026-12-11):** Sydney's review. The `home` card's note is styled like an Instagram caption: the author's name in `body-strong` and the note in `body`, one run of text, no quotation marks (4.2.2); names on the card link to profiles. **Why it matters** is **Cultural context** (5.7, 4.2.19). Want to watch's posters get the More button (`DotsThree`) with **Recommend this** and **Remove from Want to watch** (4.2.2 poster), replacing the ghost button and icon button under each poster; My Recs and Want to watch share the one More button.
 - **v3.14.1 (2026-12-11):** Conversations are hidden behind a flag (PRD v1.14.0, F16.5). With it off, the `home` card (4.2.2) ends with its actions (no Comments from friends, no Add a comment), `grid` cards drop the comment count, the title page drops Comment and Conversations (5.7), Activity shows only friend (and, with groups on, group) items, and the onboarding tour's Bring your friends tip no longer promises you can talk about good words. The specs for these pieces stay as written for when it's on.
