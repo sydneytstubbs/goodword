@@ -38,6 +38,9 @@ import { WantToWatchButton } from "../want-to-watch";
 import { ListBar } from "../list/list-bar";
 import { ListMilestone, NoResults } from "../list/list-cards";
 import { LiveList } from "../list/live-list";
+import { searchHome } from "@/lib/home/search";
+import type { Person } from "@/components/domain/types";
+import { FriendResults, HomeSearchField } from "@/components/domain/home-search";
 
 // Home (PRD F16.3, DS 5.19): what your friends are vouching for, one card
 // per title, newest first. Cards new since your last visit come first, then
@@ -185,6 +188,7 @@ export function HomeScreen({
   rollups,
   mine: serverMine,
   friendIds,
+  friends,
   link,
   hasPeople,
 }: {
@@ -195,6 +199,8 @@ export function HomeScreen({
   /** Your own good words on these titles, by title id. */
   mine: Record<string, MyGoodWord>;
   friendIds: string[];
+  /** Your friends by name, for search (v1.16.0). */
+  friends: Person[];
   /** Your friend link, for the empty states. */
   link: string | null;
   /** You have a friend or a group. */
@@ -216,11 +222,16 @@ export function HomeScreen({
   const mode: LayoutMode = filters.layout ?? "single";
 
   const cards = applyOverlays(serverCards, overlays, { kind: "home" }, viewer);
-  const { cards: shown, unknownLength } = filterList(cards, filters);
-  const fresh = shown.filter((c) => c.isNew);
-  const earlier = shown.filter((c) => !c.isNew);
-  // Roll-ups are about people, not titles: filters leave them out.
-  const lines = filtered ? [] : rollups;
+  // Search (v1.16.0): typed here, kept in the URL as ?q= without a history entry per letter.
+  const [query, setQuery] = useState(filters.query);
+  const searching = query.trim().length > 0;
+  const found = searching ? searchHome(cards, friends, query) : null;
+  const { cards: shown, unknownLength } = filterList(found ? found.cards : cards, filters);
+  // While searching, every match shows at once, with no new and earlier split.
+  const fresh = searching ? shown : shown.filter((c) => c.isNew);
+  const earlier = searching ? [] : shown.filter((c) => !c.isNew);
+  // Roll-ups are about people, not titles: filters and search leave them out.
+  const lines = filtered || searching ? [] : rollups;
 
   const [pages, setPages] = useState(restoredPages);
   useEffect(() => {
@@ -252,9 +263,13 @@ export function HomeScreen({
   const groupOf = new Map(myGroups.map((g) => [g.id, g]));
 
   const onChange: FilterChange = (next, history) => {
-    const url = `${pathname}${filtersToQuery(next)}`;
+    const url = `${pathname}${filtersToQuery({ ...next, query })}`;
     if (history === "push") window.history.pushState(null, "", url);
     else window.history.replaceState(null, "", url);
+  };
+  const changeQuery = (value: string) => {
+    setQuery(value);
+    window.history.replaceState(null, "", `${pathname}${filtersToQuery({ ...filters, query: value })}`);
   };
 
   const renderItems = (items: Item[], first = false) =>
@@ -335,13 +350,14 @@ export function HomeScreen({
     <>
       {bar}
       <ListMilestone className="mt-2 mb-4" />
+      <HomeSearchField value={query} onChange={changeQuery} />
       {/* The hairline under the bar always shows on Home: the cards run edge to edge right under it (v3.9.0). */}
       <FilterBar
         filters={filters}
         stuck
         sortable={false}
         defaultLayout="single"
-        resultLabel={t("list.goodWords", { count: shown.length })}
+        resultLabel={searching ? t("homeSearch.results", { count: shown.length + (found?.people.length ?? 0) }) : t("list.goodWords", { count: shown.length })}
         onChange={onChange}
         options={{
           services: serviceCounts(cards, services, filters),
@@ -351,7 +367,18 @@ export function HomeScreen({
           canHideMine: hasViewerCards(cards, viewer.id),
         }}
       />
-      {shown.length === 0 && filtered ? (
+      {found && found.people.length > 0 && (
+        <div className="pt-4">
+          <FriendResults people={found.people} />
+        </div>
+      )}
+      {searching && shown.length === 0 ? (
+        found && found.people.length > 0 ? null : (
+          <div className="pt-6">
+            <EmptyState headingLevel={2} title={t("homeSearch.noneTitle", { query: query.trim() })} body={t("homeSearch.noneBody")} />
+          </div>
+        )
+      ) : shown.length === 0 && filtered ? (
         <div className="pt-6">
           <NoResults
             filters={filters}
@@ -363,8 +390,11 @@ export function HomeScreen({
       ) : (
         // Flush under the filter bar: the cards start right at its hairline.
         <div className="flex flex-col">
+          {searching && found && found.people.length > 0 && (
+            <h2 className="pb-2 text-caption font-semibold text-muted">{t("homeSearch.titles")}</h2>
+          )}
           {!nothingNew && (
-            <section aria-label={t("home.newCards")}>
+            <section aria-label={searching ? t("homeSearch.titles") : t("home.newCards")}>
               <ul className={listClass}>{renderItems(interleave(fresh, freshLines), true)}</ul>
             </section>
           )}
@@ -384,7 +414,7 @@ export function HomeScreen({
               )}
             </section>
           )}
-          {!hasMore && <p className="pt-2 text-center text-caption text-muted">{t("home.end")}</p>}
+          {!hasMore && !searching && <p className="pt-2 text-center text-caption text-muted">{t("home.end")}</p>}
         </div>
       )}
       <p aria-live="polite" className="sr-only">

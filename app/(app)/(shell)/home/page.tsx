@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { recordEvent } from "@/lib/events/server";
 import { filterKeys, newCount } from "@/lib/events/list";
-import { friendIds, myFriendLinkCode } from "@/lib/friends/queries";
+import { friendIds, myFriendLinkCode, myFriends } from "@/lib/friends/queries";
 import { homeList } from "@/lib/good-words/queries";
 import { listMyGroups } from "@/lib/groups/queries";
 import { siteOrigin } from "@/lib/origin";
@@ -17,7 +17,12 @@ export const metadata: Metadata = { title: "Home · Good Word" };
 export default async function HomePage({ searchParams }: PageProps<"/home">) {
   const { user, profile } = await requireOnboardedUser("/home");
   const groups = await listMyGroups(user.id);
-  const [home, friends, tour] = await Promise.all([homeList(user.id, profile.region), friendIds(user.id), tourDue(user.id, profile.onboarded_at)]);
+  const [home, friends, people, tour] = await Promise.all([
+    homeList(user.id, profile.region),
+    friendIds(user.id),
+    myFriends(user.id),
+    tourDue(user.id, profile.onboarded_at),
+  ]);
   const empty = home.list.cards.length === 0 && home.rollups.length === 0;
   // The empty states offer your friend link.
   const link = empty ? `${await siteOrigin()}/join/${await myFriendLinkCode()}` : null;
@@ -32,6 +37,7 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
         rollups={home.rollups}
         mine={home.mine}
         friendIds={friends}
+        friends={people}
         link={link}
         hasPeople={groups.length > 0 || friends.length > 0}
       />

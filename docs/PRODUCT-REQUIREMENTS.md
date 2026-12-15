@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.15.1 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-11
+**Version** 1.16.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-11
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -862,6 +862,10 @@ Home answers one question the moment the app opens: what are my friends watching
 - Given 3 cards are new since Priya's last visit, then they come first, then up to 24 earlier cards; more appear only when she taps "Show earlier good words".
 - Given nothing is new since Priya's last visit and her friends have vouched before, then Home shows her friends' earlier good words, never an empty screen.
 - Given Jonah shared a good word only with College crew, when Priya (his friend, not in College crew) opens Home, then it isn't there; and for Tess (in College crew, not his friend) it's there with the College crew chip.
+- Given Priya types "night" in Home's search and Jonah recommended The Night Ferry, then she sees its card naming Jonah; given only Bea (not her friend, reached through a group) recommended Low Tide Club, then "low tide" finds nothing (v1.16.0).
+- Given Priya types "jo", then Jonah's name shows above any titles and opens his profile (v1.16.0).
+
+**Search (v1.16.0).** A search field at the top of Home answers "has a friend recommended this?" It searches as you type, in what Home has loaded: titles at least one friend has recommended (good words from groups alone don't count), matched on the start of each word, ignoring case, accents, and punctuation; and your friends by name. Friends come first, each linking to their profile (F8), then the matching titles as Home cards in the current view mode, all at once, with no new and earlier split and no import roll-up lines. Filters still narrow the titles. The search is in the URL as `?q=` (replaced as you type, never a history entry per letter), and clearing filters keeps it. Nothing matching: "None of your friends have recommended “{query}”", "Check the spelling, or try a friend's name." It never searches people who aren't your friends, and the search text is never recorded.
 
 #### F16.4 Title page (`/title/[type]/[tmdbId]`)
 Every title has one page at one URL, whoever opens it. What appears on it depends on who's looking. This replaces F6's content order. People come here for their friends' take, so the conversation comes before the title's data (v1.6.0). Its layout follows Sydney's "Good Word: UI update handoff" (2026-12-09), mapped onto the app as it is (v1.6.2).
@@ -1361,6 +1365,7 @@ Decide before the slice that needs them.
 
 ## 16. Changelog
 
+- **v1.16.0 (2026-12-15):** From Sydney. **Search on Home** (F16.3): a search field at the top of Home finds titles your friends have recommended and friends by name; friends link to their profile. In the URL as `?q=`. No new data or migration: it searches what Home already loads.
 - **v1.15.1 (2026-12-11):** From Sydney's review. Copy says "recommend" wherever it said "vouch" (app, email, marketing, share text, manifest); the good word menu's "Take it back" reads "Remove from My Recs". No behavior change. Older entries and requirement text that say "vouch" describe the same action.
 - **v1.15.0 (2026-12-11):** From Sydney's review. **View modes** (F5.4, F8, F9, F16.3): Grid, Cards, and Single wherever titles scroll (My Recs, Want to watch, a person's view, the public shared list, Home), kept in the URL. **A person's view** (F8) shows their photo over their cover, like My Recs. **Add** (F4, F15): the way into Add recs reads "Add several movies or shows at once", with "Upload screenshots from Letterboxd or your notes, paste a list, or just say what comes to mind with your keyboard's mic. We'll find every title, so you don't have to add them one by one." Covers still need migration `20261210120000_cover_photos.sql` (v1.10.0); until it runs, nobody can add a cover, and profiles show the plain band.
 - **v1.14.2 (2026-12-11):** From Sydney's review. The title page's Recommend this and Add to watch list look and sit as they do on a Home card (F16.4). Where to watch (F6) lists the major streaming services first, with "See more streaming services" opening the rest.

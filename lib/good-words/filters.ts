@@ -30,6 +30,8 @@ export type Filters = {
   hideMine: boolean;
   /** The view mode (DS 4.1.25), null for the surface's default. Not a filter: it narrows nothing. */
   layout: LayoutMode | null;
+  /** Home's search (F16.3, v1.16.0), "" for none. Searched apart from the filters, so not counted as one. */
+  query: string;
   /** The viewer's services in their region, from Settings. Not part of the URL. */
   myServices: number[];
   /** The viewer, for hideMine. Not part of the URL. */
@@ -47,9 +49,13 @@ export const DEFAULT_FILTERS: Filters = {
   people: [],
   hideMine: false,
   layout: null,
+  query: "",
   myServices: [],
   viewerId: "",
 };
+
+/** The longest search kept in the URL. */
+export const QUERY_MAX = 80;
 
 export const PAGE_SIZE = 24;
 
@@ -82,6 +88,7 @@ export function parseFilters(params: Params): Filters {
     people: unique(list(params.get("people")).filter((v) => UUID.test(v))),
     hideMine: params.get("hide") === "mine",
     layout: parseLayout(params.get("layout")),
+    query: (params.get("q") ?? "").slice(0, QUERY_MAX),
     myServices: [],
     viewerId: "",
   };
@@ -100,6 +107,7 @@ export function filtersToQuery(filters: Filters): string {
   if (filters.people.length) params.set("people", filters.people.join(","));
   if (filters.hideMine) params.set("hide", "mine");
   if (filters.layout) params.set("layout", filters.layout);
+  if (filters.query.trim()) params.set("q", filters.query);
   const query = params.toString().replace(/%2C/g, ",");
   return query ? `?${query}` : "";
 }
@@ -133,7 +141,7 @@ export function activeCount(filters: Filters): number {
 }
 
 export function clearFilters(filters: Filters): Filters {
-  return { ...DEFAULT_FILTERS, sort: filters.sort, layout: filters.layout, myServices: filters.myServices, viewerId: filters.viewerId };
+  return { ...DEFAULT_FILTERS, sort: filters.sort, layout: filters.layout, query: filters.query, myServices: filters.myServices, viewerId: filters.viewerId };
 }
 
 export function toggle<T>(values: T[], value: T): T[] {

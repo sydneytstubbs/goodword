@@ -6,6 +6,7 @@ import { Rail, TabBar, TopBar } from "@/components/domain/app-bars";
 import { Comment, CommentList, NewCommentsDivider } from "@/components/domain/comment";
 import { Composer } from "@/components/domain/composer";
 import { GroupSwitcher } from "@/components/domain/group-switcher";
+import { FriendResults, HomeSearchField } from "@/components/domain/home-search";
 import { FriendLinkCard } from "@/components/domain/friend-link-card";
 import { InviteCard } from "@/components/domain/invite-card";
 import { PersonRow } from "@/components/domain/person-row";
@@ -27,6 +28,7 @@ import { TitleFactList } from "@/components/domain/title-facts";
 import { Wordmark } from "@/components/domain/wordmark";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { matchesQuery } from "@/lib/home/search";
 import { t } from "@/lib/messages";
 import {
   NOW,
@@ -694,6 +696,30 @@ function PersonRows() {
   );
 }
 
+function HomeSearchParts() {
+  const [query, setQuery] = useState("pri");
+  const friends = [people.priya, people.jonah, people.tess];
+  const found = query.trim() ? friends.filter((f) => matchesQuery(f.name, query)) : [];
+  const titleNames = [titles.nightFerry, titles.lowTide, titles.moth].filter((title) => query.trim() && matchesQuery(title.name, query));
+  return (
+    <Component id="home-search" title="Home search" spec="4.2.20">
+      <Specimen label="Live. Try “pri”, “night”, or “zzz”: friends first, then the titles a friend recommended (Home shows them as cards)" wide>
+        <div className="flex w-full max-w-reading flex-col">
+          <HomeSearchField value={query} onChange={setQuery} />
+          {found.length > 0 && <FriendResults people={found} />}
+          {titleNames.length > 0 && (
+            <ul className="flex flex-col gap-1 text-body text-default">
+              {titleNames.map((title) => (
+                <li key={title.id}>{title.name}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Specimen>
+    </Component>
+  );
+}
+
 export function Domain() {
   return (
     <Section id="domain" title="Domain components" intro="The components that are Good Word (Section 4.2). All content is invented.">
@@ -703,6 +729,7 @@ export function Domain() {
       <VouchButtons />
       <WantToWatchToggles />
       <Search />
+      <HomeSearchParts />
       <Switcher />
       <Visibility />
       <Invites />
