@@ -106,12 +106,57 @@ language sql stable security definer set search_path = '' as $$
   order by gw.friends_shared_at desc, t.title;
 $$;
 
+-- Find a friend (v1.18.0): friends of your friends who turned the setting
+-- on, by name, each with one friend you share. Shown only when you search
+-- for a name on Friends; never as suggestions.
+create function public.friends_of_friends_to_find()
+returns table (user_id uuid, name text, via_name text)
+language sql stable security definer set search_path = '' as $$
+  select distinct on (other.id) other.id, coalesce(p.display_name, ''), coalesce(mp.display_name, '')
+  from public.friendships fm
+  cross join lateral (select case when fm.user_low = (select auth.uid()) then fm.user_high else fm.user_low end as id) mine
+  join public.friendships fo on fo.status = 'accepted' and mine.id in (fo.user_low, fo.user_high)
+  cross join lateral (select case when fo.user_low = mine.id then fo.user_high else fo.user_low end as id) other
+  join public.profiles p on p.user_id = other.id and p.friends_of_friends
+  join public.profiles mp on mp.user_id = mine.id
+  where fm.status = 'accepted'
+    and (select auth.uid()) in (fm.user_low, fm.user_high)
+    and other.id <> (select auth.uid())
+    and not public.is_friend(other.id)
+  order by other.id, lower(coalesce(mp.display_name, ''))
+  limit 500;
+$$;
+
+-- Asking to be friends (PRD F16.1): someone you share a group with, as
+-- before, or now a friend of a friend who lets friends of friends find them.
+create or replace function public.request_friend(p_user uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := public.require_user();
+  existing public.friendships;
+begin
+  if p_user = uid then return 'self'; end if;
+  if not (public.shares_group(p_user) or public.can_view_as_friend_of_friend(p_user)) then return 'not_allowed'; end if;
+  perform pg_advisory_xact_lock(hashtext('friends:' || least(uid, p_user)::text || greatest(uid, p_user)::text));
+  select * into existing from public.friendships where user_low = least(uid, p_user) and user_high = greatest(uid, p_user);
+  if found then
+    if existing.status = 'accepted' then return 'already_friends'; end if;
+    if existing.requested_by = uid then return 'already_requested'; end if;
+    perform public.make_friends(uid, p_user);
+    return 'friends';
+  end if;
+  insert into public.friendships (user_low, user_high, status, requested_by)
+    values (least(uid, p_user), greatest(uid, p_user), 'pending', uid);
+  insert into public.activity_items (user_id, type, actor_id) values (p_user, 'friend_request', uid);
+  return 'requested';
+end $$;
+
 revoke execute on function public.share_a_friend from public, anon, authenticated;
 revoke execute on function
   public.set_friends_of_friends, public.can_view_as_friend_of_friend, public.friend_of_friend_name,
-  public.friends_of_my_friend, public.friend_of_friend_cards
+  public.friends_of_my_friend, public.friend_of_friend_cards, public.friends_of_friends_to_find
 from public, anon;
 grant execute on function
   public.set_friends_of_friends, public.can_view_as_friend_of_friend, public.friend_of_friend_name,
-  public.friends_of_my_friend, public.friend_of_friend_cards
+  public.friends_of_my_friend, public.friend_of_friend_cards, public.friends_of_friends_to_find
 to authenticated;

@@ -119,7 +119,11 @@
     "detailYear": "Year",
     "detailRuntime": "Runtime",
     "detailSeasons": "Seasons",
-    "detailOriginalTitle": "Original title"
+    "detailOriginalTitle": "Original title",
+    "recommendedByFew": "Recommended by {names}",
+    "seeAllGoodWords": "See all {count}",
+    "recommendedByMany_one": "Recommended by {a}, {b} and {count} other",
+    "recommendedByMany_other": "Recommended by {a}, {b} and {count} others"
   },
   "titleCast": {
     "listLabel": "Cast, in billing order",
@@ -293,7 +297,8 @@
     "crumb": "Add",
     "submit": "Add to My Recs",
     "save": "Save changes",
-    "already": "Your good word is already in. Change the note or who sees it."
+    "already": "Your good word is already in. Change the note or who sees it.",
+    "wantToWatchInstead": "Add to Want to watch instead"
   },
   "robot": {
     "label": "Robot guess"
@@ -873,7 +878,8 @@
     "failed": "That picture didn't load. Check your connection and try again.",
     "saved": "Picture saved to your downloads.",
     "ready": "Your picture is ready.",
-    "share": "Share"
+    "share": "Share",
+    "preparing": "Getting your picture ready."
   },
   "legal": {
     "updated": "Last updated October 1, 2026",
@@ -1081,7 +1087,7 @@
     "requestSent": "Request sent to {name}.",
     "nowFriends": "You and {name} are friends now.",
     "emptyTitle": "No friends yet",
-    "emptyBody": "Send your friend link to someone whose taste you trust.",
+    "emptyBody": "Send your friend link to someone whose taste you trust. Once they tap it, you'll see each other's recs.",
     "count_one": "{count} friend",
     "count_other": "{count} friends",
     "countNone": "No friends yet",
@@ -1104,7 +1110,18 @@
     "promptLabel": "Add friends from {group}",
     "theirTitle": "{name}'s friends",
     "theirIntro": "Your mutual friends, and {name}'s friends who let friends of friends see their Recs.",
-    "theirPill": "{name}'s friends"
+    "theirPill": "{name}'s friends",
+    "friendsWith": "Friends with {name}",
+    "intro": "Friends are mutual: you see the shows and movies each other shares with friends, and nobody follows anyone. Nobody can find you by searching. People join you through your friend link, or find you here if you share a group or a friend who lets friends of friends find them.",
+    "findHeading": "Find a friend",
+    "findLabel": "Find a friend by name",
+    "findPlaceholder": "Search by name",
+    "findHint": "Searches your friends, requests, and people you can add: from your groups, or friends of your friends who let friends of friends find them.",
+    "findResults_one": "{count} person",
+    "findResults_other": "{count} people",
+    "findNone": "Nobody named “{query}” you can add here",
+    "findNoneBody": "Good Word has no public search, so send them your friend link instead.",
+    "friendsOfFriendsHeading": "Friends of your friends"
   },
   "home": {
     "title": "Home",
@@ -1135,7 +1152,13 @@
     "commentsCount": "({count})",
     "viewAll": "View all",
     "viewAllLabel_one": "View {count} comment on {title}",
-    "viewAllLabel_other": "View all {count} comments on {title}"
+    "viewAllLabel_other": "View all {count} comments on {title}",
+    "whoOneLine": "{a} recommends this",
+    "whoYouLine": "{a} recommend this",
+    "whoTwoLine": "{a} and {b} recommend this",
+    "whoMoreLine": "{a}, {b} and {count} more recommend this",
+    "seeDetails": "See details",
+    "forYou": "For you"
   },
   "sharePrompt": {
     "title": "Share your Recs with friends?",
@@ -1249,9 +1272,27 @@
     "results_other": "{count} results",
     "noneTitle": "None of your friends have recommended “{query}”",
     "noneBody": "Check the spelling, or try a friend's name.",
-    "databaseBody": "Is it one of these? Add it to My Recs.",
+    "databaseBody": "Is it one of these? Add it to My Recs or your Want to watch.",
     "nobodyYet": "None of your friends have recommended this",
-    "add": "Add",
-    "addLabel": "Add {title} to My Recs"
+    "add": "Add to My Recs",
+    "seeDetails": "See details"
+  },
+  "recommendTo": {
+    "title": "Recommend it to someone?",
+    "body": "Is {title} especially for anyone? Pick friends and it'll show up for them as recommended to them.",
+    "legend": "Friends to recommend {title} to",
+    "privacy": "Only you and the friends you pick will see who it's for.",
+    "notNow": "Not now",
+    "send": "Recommend",
+    "sendTo_one": "Recommend to {count} friend",
+    "sendTo_other": "Recommend to {count} friends",
+    "save": "Save",
+    "sent_one": "Recommended to {name}.",
+    "sent_other": "Recommended to {count} friends.",
+    "didntSave": "That didn't save. Check your connection and try again.",
+    "forPeople": "For {names}",
+    "forYou": "For you",
+    "change": "Recommended to",
+    "changeNone": "Recommend it to someone"
   }
 }

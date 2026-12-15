@@ -121,7 +121,7 @@ test.describe("Home", () => {
     // The newest note reads as the first comment (PRD v1.6.0).
     await expect(ferry).toContainText("Tess ep 3 is where it gets you");
     await expect(ferry).not.toContainText("the ferry scene");
-    await expect(ferry.getByRole("link", { name: "See all 2 good words" })).toBeVisible();
+    await expect(ferry.getByRole("link", { name: "See details, The Night Ferry" })).toBeVisible();
     await expect(ferry.getByRole("link", { name: /Add a comment/ })).toBeVisible();
     await expect(ferry.getByRole("button", { name: "Recommend this, The Night Ferry" })).toBeVisible();
     // Option C (PRD v1.9.0): Share on the poster, Add to watch list beside Recommend this, and no title name under the poster.

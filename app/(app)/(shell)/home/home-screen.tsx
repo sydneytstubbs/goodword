@@ -148,6 +148,19 @@ function HomeCard({ card, serverMine, group, eager }: { card: ListCard; serverMi
   const titleHref = `/title/${title.type}/${title.tmdbId}`;
   // The conversation the newest comment is in, or the newest good word's (PRD F16.5).
   const conversation = card.conversation;
+  const vouchButton = (
+    <VouchButton
+      vouched={mine !== null}
+      round
+      tag={mine !== null}
+      titleName={title.name}
+      onPut={() => openAdd({ title, entryPoint: "home_card" })}
+      onEditNote={() => editGoodWord(title, "note")}
+      onChangeGroups={() => editGoodWord(title, "audience")}
+      onTakeBack={() => mine && takeBack(title, mine)}
+      withFriends={friends !== null}
+    />
+  );
   const hrefFor = (compose: boolean) =>
     !conversation
       ? `${titleHref}/conversation`
@@ -163,18 +176,9 @@ function HomeCard({ card, serverMine, group, eager }: { card: ListCard; serverMi
       composeHref={hrefFor(true)}
       group={group}
       eager={eager}
-      vouchButton={
-        <VouchButton
-          vouched={mine !== null}
-          round
-          titleName={title.name}
-          onPut={() => openAdd({ title, entryPoint: "home_card" })}
-          onEditNote={() => editGoodWord(title, "note")}
-          onChangeGroups={() => editGoodWord(title, "audience")}
-          onTakeBack={() => mine && takeBack(title, mine)}
-          withFriends={friends !== null}
-        />
-      }
+      vouchButton={mine === null && vouchButton}
+      // Once you've recommended it, Your good word sits on the poster (v3.20.0).
+      yoursTag={mine !== null && vouchButton}
       // Hidden once you've recommended it (PRD F17).
       wantToWatchButton={mine === null && <WantToWatchButton title={title} look="card" />}
       shareButton={<ShareTitleButton title={title} />}
@@ -384,6 +388,7 @@ export function HomeScreen({
               titles={database.titles}
               onYourList={database.titles.filter((title) => mineFor(title.id, database.mine[title.id] ?? null) !== null).map((title) => title.id)}
               onAdd={(title) => openAdd({ title, entryPoint: "home_search" })}
+              wantToWatch={(title) => <WantToWatchButton title={title} look="card" />}
             />
           ) : database.state === "loading" || (database.state === "idle" && query.trim().length >= 2) ? (
             <DatabaseResultsSkeleton />

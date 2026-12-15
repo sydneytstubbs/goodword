@@ -35,6 +35,11 @@ export type VouchButtonProps = {
    * emphasis, and fullWidth.
    */
   block?: boolean;
+  /**
+   * On a Home card's poster once vouched (v3.20.0): a raised pill tag reading
+   * "Your good word" that opens the same menu. Not vouched, it's the round button.
+   */
+  tag?: boolean;
 };
 
 function CrossFadeIcon({ vouched, className }: { vouched: boolean; className?: string }) {
@@ -67,6 +72,7 @@ export function VouchButton({
   titleName,
   round = false,
   block = false,
+  tag = false,
 }: VouchButtonProps) {
   // block: the title page's full-width pill, an outline once vouched (DS 4.2.3).
   const style = block
@@ -85,16 +91,42 @@ export function VouchButton({
     );
   }
 
+  const items = [
+    { label: t("vouch.editNote"), icon: "edit" as const, onSelect: onEditNote },
+    { label: withFriends ? t("vouch.changeAudience") : t("vouch.changeGroups"), icon: "group" as const, onSelect: onChangeGroups },
+    { label: t("vouch.takeBack"), icon: "remove" as const, onSelect: onTakeBack, destructive: true },
+  ];
+
+  if (tag) {
+    return (
+      <Menu
+        label={t("vouch.menuLabel")}
+        align="start"
+        items={items}
+        trigger={(props) => (
+          <button
+            type="button"
+            aria-pressed={true}
+            {...props}
+            // Raised on the poster, like Share, so it reads on any artwork.
+            className="inline-flex h-11 items-center gap-2 rounded-pill bg-surface-raised ps-3 pe-4 text-label font-semibold text-default shadow-md transition duration-fast ease-standard hover:bg-surface-hover active:bg-surface-pressed fc-edge"
+          >
+            <Icon name="vouched" size={20} className="text-action-text" />
+            {t("vouch.yours")}
+            {titleName && <span className="sr-only">, {titleName}</span>}
+            <Icon name="switcher" size={16} className="text-muted" />
+          </button>
+        )}
+      />
+    );
+  }
+
   return (
     <Menu
       label={t("vouch.menuLabel")}
       align="start"
       fullWidth={block || round || fullWidth}
-      items={[
-        { label: t("vouch.editNote"), icon: "edit", onSelect: onEditNote },
-        { label: withFriends ? t("vouch.changeAudience") : t("vouch.changeGroups"), icon: "group", onSelect: onChangeGroups },
-        { label: t("vouch.takeBack"), icon: "remove", onSelect: onTakeBack, destructive: true },
-      ]}
+      items={items}
       trigger={(props) => (
         <button
           type="button"

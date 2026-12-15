@@ -165,3 +165,14 @@ export async function friendsOfFriendsSetting(userId: string): Promise<boolean |
   if (error || !data) return undefined;
   return Boolean((data as { friends_of_friends: boolean }).friends_of_friends);
 }
+
+/** Friends of your friends who let friends of friends find them (v1.18.0), for Find a friend; null before the database has it. */
+export async function friendsOfFriendsToFind(): Promise<Array<FriendPerson & { via: string }> | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("friends_of_friends_to_find");
+  if (error) return null;
+  return ((data ?? []) as Array<{ user_id: string; name: string; via_name: string }>)
+    .map((r) => ({ id: r.user_id, name: r.name, via: r.via_name }))
+    .filter((p) => p.name)
+    .sort(byName);
+}

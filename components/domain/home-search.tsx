@@ -1,7 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import type { Person, Title } from "@/components/domain/types";
 import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
@@ -11,6 +11,7 @@ import { Icon } from "@/components/icon";
 import { Avatar } from "@/components/ui/avatar";
 import { IconButton } from "@/components/ui/icon-button";
 import { TextField } from "@/components/ui/text-field";
+import { TextLink } from "@/components/ui/text-link";
 import { QUERY_MAX } from "@/lib/good-words/filters";
 import { t } from "@/lib/messages";
 
@@ -87,20 +88,24 @@ export function FriendResults({ people }: { people: Person[] }) {
 }
 
 /**
- * Nothing from friends, but the movie database has it (v1.17.0): each title
- * with "None of your friends have recommended this" and Add to My Recs.
+ * Nothing from friends, but the movie database has it (v1.17.0, v1.18.0):
+ * each title with "None of your friends have recommended this", See details
+ * (the title page), and Add to My Recs and Want to watch side by side.
  */
 export function DatabaseResults({
   query,
   titles,
   onYourList,
   onAdd,
+  wantToWatch,
 }: {
   query: string;
   titles: Title[];
   /** Title ids already in your Recs. */
   onYourList: string[];
   onAdd: (title: Title) => void;
+  /** The Want to watch toggle for a title, where Want to watch is available. */
+  wantToWatch?: (title: Title) => ReactNode;
 }) {
   return (
     <section aria-labelledby="home-search-database" className="flex flex-col gap-3">
@@ -113,25 +118,32 @@ export function DatabaseResults({
       <ul className="flex flex-col divide-y divide-subtle">
         {titles.map((title) => {
           const mine = onYourList.includes(title.id);
+          const href = `/title/${title.type}/${title.tmdbId}`;
           return (
-            <li key={title.id} className="flex items-center gap-3 py-3">
-              <NextLink href={`/title/${title.type}/${title.tmdbId}`} className="shrink-0 rounded-poster fc-edge" tabIndex={-1} aria-hidden="true">
-                <Poster title={title} size="row" />
-              </NextLink>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <NextLink
-                  href={`/title/${title.type}/${title.tmdbId}`}
-                  className="truncate text-body-strong text-default underline-offset-4 hover:underline"
-                >
-                  {title.name}
+            <li key={title.id} className="flex flex-col gap-3 py-4">
+              <div className="flex items-start gap-3">
+                <NextLink href={href} className="shrink-0 rounded-poster fc-edge" tabIndex={-1} aria-hidden="true">
+                  <Poster title={title} size="activity" />
                 </NextLink>
-                <span className="text-caption text-muted">{titleMeta(title)}</span>
-                <span className="text-caption text-muted">{mine ? t("search.onYourList") : t("homeSearch.nobodyYet")}</span>
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                  <span className="text-body-strong text-default">{title.name}</span>
+                  <span className="text-caption text-muted">{titleMeta(title)}</span>
+                  <span className="text-caption text-muted">{mine ? t("search.onYourList") : t("homeSearch.nobodyYet")}</span>
+                  <TextLink href={href} variant="standalone" className="gap-1">
+                    {t("homeSearch.seeDetails")}
+                    <span className="sr-only">, {title.name}</span>
+                    <Icon name="forward" size={16} />
+                  </TextLink>
+                </div>
               </div>
               {!mine && (
-                <Button variant="secondary" size="sm" icon="add" onClick={() => onAdd(title)} aria-label={t("homeSearch.addLabel", { title: title.name })}>
-                  {t("homeSearch.add")}
-                </Button>
+                <div className="flex gap-2 *:min-w-0 *:flex-1">
+                  <Button variant="secondary" shape="round" icon="add" fullWidth onClick={() => onAdd(title)}>
+                    {t("homeSearch.add")}
+                    <span className="sr-only">, {title.name}</span>
+                  </Button>
+                  {wantToWatch?.(title)}
+                </div>
               )}
             </li>
           );

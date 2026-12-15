@@ -21,6 +21,7 @@ import { candidateTitle, type CardCandidate } from "@/lib/import/match";
 import { normalizeTitle } from "@/lib/import/text";
 import { t } from "@/lib/messages";
 import { useGoodWords } from "../../../good-words";
+import { useWantToWatch } from "../../../want-to-watch";
 
 // The review deck (PRD F15.3, DS 5.18): one card at a time, nothing added
 // until it's confirmed. Add, Edit, and Skip are buttons (bottom bar on
@@ -112,6 +113,7 @@ export function ReviewDeck({
   const router = useRouter();
   const { showToast } = useToast();
   const { showMilestone } = useGoodWords();
+  const { available: wantToWatchAvailable, set: setWantToWatch } = useWantToWatch();
   const [cards, setCards] = useState(initialCards);
   const firstPending = initialCards.findIndex((c) => c.decision === "pending");
   const fromUrl = startAt ? initialCards.findIndex((c) => c.position === startAt) : -1;
@@ -185,8 +187,13 @@ export function ReviewDeck({
     [showToast],
   );
 
-  async function decide(kind: "added" | "skipped") {
+  /**
+   * Add or Skip. `wantToWatch` (v1.18.0): skip it here and put it on your
+   * Want to watch instead, whose own toast carries Undo for that.
+   */
+  async function decide(kind: "added" | "skipped", { wantToWatch = false } = {}) {
     if (!card || !draft) return;
+    const pick = draft.searched ?? candidateTitle(card.candidates[draft.chosen] ?? card.candidates[0]);
     const at = index;
     const target = card;
     const searched = draft.searched;
@@ -218,7 +225,11 @@ export function ReviewDeck({
       // Roll back to the card, and offer Retry (DS 5.10).
       setDecision(target.id, "pending");
       setIndex(at);
-      showToast({ message: failMessage(result), action: { label: t("common.retry"), onAction: () => void decide(kind) } });
+      showToast({ message: failMessage(result), action: { label: t("common.retry"), onAction: () => void decide(kind, { wantToWatch }) } });
+      return;
+    }
+    if (wantToWatch && pick) {
+      setWantToWatch(pick, true);
       return;
     }
     if (result.milestone) showMilestone(result.milestone);
@@ -463,6 +474,12 @@ export function ReviewDeck({
             <Kbd>{t("importDeck.keyAdd")}</Kbd>
           </Button>
         </div>
+        {/* Not ready to recommend it: Want to watch instead (v1.18.0). */}
+        {wantToWatchAvailable && (
+          <Button variant="ghost" size="sm" icon="wantToWatch" onClick={() => void decide("skipped", { wantToWatch: true })} className="mt-2 -ms-3">
+            {t("add.wantToWatchInstead")}
+          </Button>
+        )}
       </div>
       {/* Room for the fixed bar on phones. */}
       <div aria-hidden="true" className={cn("h-40 lg:hidden", done && "hidden")} />

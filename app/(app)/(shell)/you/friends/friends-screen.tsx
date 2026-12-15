@@ -11,6 +11,10 @@ import { useToast } from "@/components/ui/toast";
 import { underMyRecs } from "@/lib/breadcrumbs";
 import { cancelRequest, removeFriend, requestFriend, resetFriendLink, respondToRequest, type FriendResult } from "@/lib/friends/actions";
 import type { FriendPerson, FriendsOverview } from "@/lib/friends/queries";
+import { Icon } from "@/components/icon";
+import { IconButton } from "@/components/ui/icon-button";
+import { TextField } from "@/components/ui/text-field";
+import { matchesQuery } from "@/lib/home/search";
 import { t } from "@/lib/messages";
 
 // The Friends screen (PRD F16.1, DS 5.20). Every write is optimistic: the row
@@ -22,7 +26,8 @@ type Change =
   | { kind: "decline"; person: FriendPerson }
   | { kind: "add"; person: FriendPerson }
   | { kind: "cancel"; person: FriendPerson }
-  | { kind: "remove"; person: FriendPerson };
+  | { kind: "remove"; person: FriendPerson }
+  | { kind: "addFound"; person: FriendPerson };
 
 const without = <P extends FriendPerson>(list: P[], id: string) => list.filter((p) => p.id !== id);
 
@@ -39,15 +44,30 @@ function applyChange(view: FriendsOverview, change: Change): FriendsOverview {
       return { ...view, sent: without(view.sent, person.id) };
     case "remove":
       return { ...view, friends: without(view.friends, person.id) };
+    case "addFound":
+      return { ...view, sent: [person, ...view.sent] };
   }
 }
 
-export function FriendsScreen({ me, overview, link }: { me: FriendPerson; overview: FriendsOverview; link: string }) {
+export function FriendsScreen({
+  me,
+  overview,
+  link,
+  findable,
+}: {
+  me: FriendPerson;
+  overview: FriendsOverview;
+  link: string;
+  /** Friends of friends who let themselves be found (v1.18.0), shown only when searching. */
+  findable: Array<FriendPerson & { via: string }>;
+}) {
   const { showToast } = useToast();
   const [view, change] = useOptimistic(overview, applyChange);
   const [removing, setRemoving] = useState<FriendPerson | null>(null);
   const [resetting, setResetting] = useState(false);
   const [justReset, setJustReset] = useState(false);
+  const [query, setQuery] = useState("");
+  const searching = query.trim().length > 0;
 
   function run(next: Change, save: () => Promise<FriendResult>, success?: (result: FriendResult) => string | null) {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -75,6 +95,22 @@ export function FriendsScreen({ me, overview, link }: { me: FriendPerson; overvi
       result.status === "friends" ? t("friends.nowFriends", { name: person.name }) : t("friends.requestSent", { name: person.name }),
     );
   const cancel = (person: FriendPerson) => run({ kind: "cancel", person }, () => cancelRequest(person.id));
+  const addFound = (person: FriendPerson) =>
+    run({ kind: "addFound", person }, () => requestFriend(person.id, "friends_screen"), (result) =>
+      result.status === "friends" ? t("friends.nowFriends", { name: person.name }) : t("friends.requestSent", { name: person.name }),
+    );
+
+  // Find a friend (v1.18.0): everyone on this page, plus friends of friends you could add.
+  const known = new Set([...view.incoming, ...view.fromGroups, ...view.friends, ...view.sent].map((p) => p.id));
+  const match = <P extends FriendPerson>(people: P[]) => people.filter((p) => matchesQuery(p.name, query));
+  const found = {
+    incoming: match(view.incoming),
+    fromGroups: match(view.fromGroups),
+    friends: match(view.friends),
+    sent: match(view.sent),
+    friendsOfFriends: match(findable.filter((p) => !known.has(p.id))),
+  };
+  const foundCount = Object.values(found).reduce((n, list) => n + list.length, 0);
 
   function confirmRemove() {
     const person = removing;
@@ -92,15 +128,59 @@ export function FriendsScreen({ me, overview, link }: { me: FriendPerson; overvi
   const nobody = view.incoming.length + view.fromGroups.length + view.friends.length + view.sent.length === 0;
 
   return (
-    <SubPage trail={underMyRecs()} title={t("friends.title")}>
+    <SubPage trail={underMyRecs()} title={t("friends.title")} intro={t("friends.intro")}>
       <FriendLinkCard me={me} link={link} justReset={justReset} onReset={() => setResetting(true)} />
 
-      {nobody && <EmptyState headingLevel={2} title={t("friends.emptyTitle")} body={t("friends.emptyBody")} />}
+      {/* Find a friend (v1.18.0): one field over everyone you could see or add here. */}
+      <section aria-labelledby="friends-find" className="flex flex-col gap-2">
+        <h2 id="friends-find" className="text-heading text-default">
+          {t("friends.findHeading")}
+        </h2>
+        <form role="search" onSubmit={(e) => e.preventDefault()}>
+          <TextField
+            label={t("friends.findLabel")}
+            hideLabel
+            type="search"
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder={t("friends.findPlaceholder")}
+            helper={t("friends.findHint")}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && query) {
+                e.preventDefault();
+                setQuery("");
+              }
+            }}
+            leading={<Icon name="search" size={20} />}
+            trailing={query ? <IconButton icon="close" tone="muted" tooltip={false} label={t("search.clear")} onClick={() => setQuery("")} /> : undefined}
+          />
+        </form>
+        <p className="sr-only" aria-live="polite">
+          {searching ? t("friends.findResults", { count: foundCount }) : ""}
+        </p>
+      </section>
 
-      <Section id="incoming" title={t("friends.incomingHeading")} people={view.incoming}>
+      {searching && foundCount === 0 && (
+        <EmptyState headingLevel={2} title={t("friends.findNone", { query: query.trim() })} body={t("friends.findNoneBody")} />
+      )}
+
+      {!searching && nobody && <EmptyState headingLevel={2} title={t("friends.emptyTitle")} body={t("friends.emptyBody")} />}
+
+      {searching && (
+        <Section id="found-fof" title={t("friends.friendsOfFriendsHeading")} people={found.friendsOfFriends}>
+          {(person) => <PersonRow key={person.id} person={person} variant="friendOfFriend" via={person.via} onAdd={() => addFound(person)} />}
+        </Section>
+      )}
+
+      <Section id="incoming" title={t("friends.incomingHeading")} people={searching ? found.incoming : view.incoming}>
         {(person) => <PersonRow key={person.id} person={person} variant="incoming" onAccept={() => accept(person)} onDecline={() => decline(person)} />}
       </Section>
-      <Section id="from-groups" title={t("friends.fromGroupsHeading")} people={view.fromGroups}>
+      <Section id="from-groups" title={t("friends.fromGroupsHeading")} people={searching ? found.fromGroups : view.fromGroups}>
         {(person) => (
           <PersonRow
             key={person.id}
@@ -111,10 +191,10 @@ export function FriendsScreen({ me, overview, link }: { me: FriendPerson; overvi
           />
         )}
       </Section>
-      <Section id="friends" title={t("friends.friendsHeading")} people={view.friends}>
+      <Section id="friends" title={t("friends.friendsHeading")} people={searching ? found.friends : view.friends}>
         {(person) => <PersonRow key={person.id} person={person} variant="friend" onRemove={() => setRemoving(person)} />}
       </Section>
-      <Section id="sent" title={t("friends.sentHeading")} people={view.sent}>
+      <Section id="sent" title={t("friends.sentHeading")} people={searching ? found.sent : view.sent}>
         {(person) => <PersonRow key={person.id} person={person} variant="sent" onCancel={() => cancel(person)} />}
       </Section>
 

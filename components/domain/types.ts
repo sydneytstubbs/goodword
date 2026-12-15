@@ -39,7 +39,12 @@ export type GoodWord = {
 };
 
 /** A good word on the title page (PRD F16.4): its id, and its conversation when it's shared with friends (F16.5). */
-export type TitlePageGoodWord = GoodWord & { goodWordId: string; conversation?: WordConversationPreview };
+export type TitlePageGoodWord = GoodWord & {
+  goodWordId: string;
+  conversation?: WordConversationPreview;
+  /** Who it's for (PRD F4.1, v1.18.0): on yours, everyone you named; on someone else's, you, if it's for you. */
+  recipients?: Person[];
+};
 
 /** A comment body: text with mention tokens, stored by user id (DS 4.2.11). */
 export type CommentSegment = { kind: "text"; text: string } | { kind: "mention"; userId: string; name: string };
@@ -91,6 +96,8 @@ export type ListCard = {
   latestComment?: LatestComment;
   /** Home only: the conversation its conversation row and Comment open (PRD F16.5). */
   conversation?: CardConversation;
+  /** Home only: friends who recommended it to you in particular (PRD F4.1, v1.18.0). */
+  forYouFrom?: Person[];
 };
 
 /** A conversation on a card: a group's, or the one under a good word (PRD F16.5). */
