@@ -4,7 +4,8 @@ import { AddTitleHeading } from "@/components/domain/confirm-good-word";
 import { SubPage } from "@/components/domain/sub-page";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { underAdd } from "@/lib/breadcrumbs";
-import { searchAnnotations } from "@/lib/good-words/queries";
+import { myRecipients, searchAnnotations } from "@/lib/good-words/queries";
+import { myFriends } from "@/lib/friends/queries";
 import { loadTitle, parseTitleParams } from "../../../title/[type]/[tmdbId]/title-params";
 import { TitleUnavailable } from "../../../title/[type]/[tmdbId]/title-unavailable";
 import { AddTitle } from "./add-title";
@@ -24,11 +25,16 @@ export default async function AddTitlePage({ params }: PageProps<"/add/[type]/[t
   if (!result.title) notFound();
   const title = result.title;
   // Your good word as the server has it; the page lays pending changes over it.
-  const { mine } = await searchAnnotations([title], user.id);
+  const [{ mine }, friends, recipients] = await Promise.all([
+    searchAnnotations([title], user.id),
+    // For Recommend to (PRD F4.1): a failed read just hides it.
+    myFriends(user.id).catch(() => []),
+    title.tmdbId ? myRecipients({ type: title.type, tmdbId: title.tmdbId }, user.id) : null,
+  ]);
 
   return (
     <SubPage trail={underAdd()} title={title.name} heading={<AddTitleHeading title={title} />} gap={6}>
-      <AddTitle title={title} serverMine={mine[title.id] ?? null} />
+      <AddTitle title={title} serverMine={mine[title.id] ?? null} myFriends={friends} recipients={recipients} />
     </SubPage>
   );
 }

@@ -180,3 +180,21 @@ export async function dismissJoinPrompt(groupId: string): Promise<void> {
   const supabase = await createClient();
   await supabase.rpc("dismiss_join_prompt", { p_group: groupId });
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Who your good word is for (PRD F4.1, v1.18.0): exactly these friends. Only
+ * on a good word shared with friends; the database ignores anyone who isn't
+ * your friend.
+ */
+export async function recommendTo(ref: TitleRef, people: string[]): Promise<WriteResult> {
+  const titleId = await resolve(ref);
+  if (!titleId || titleId === "failed") return FAILED;
+  const ids = [...new Set(people.filter((id) => UUID.test(id)))].slice(0, 50);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("set_good_word_recipients", { p_title: titleId, p_people: ids });
+  if (error || typeof data !== "number") return FAILED;
+  refresh();
+  return { ok: true };
+}

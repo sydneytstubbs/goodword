@@ -11,6 +11,7 @@ import {
   editGoodWordNote,
   takeBackPreview,
   putGoodWord,
+  recommendTo as recommendToAction,
   restoreGoodWord,
   setGoodWordAudience,
   setGoodWordGroups,
@@ -69,6 +70,11 @@ type GoodWordsValue = {
   setGroups: (title: Title, mine: MyGoodWord, groupIds: string[], friends?: boolean) => void;
   /** Take your good word back; from a list without its details (My Recs' grid), leave `mine` out. */
   takeBack: (title: Title, mine?: MyGoodWord | null) => void;
+  /**
+   * Who your good word is for (PRD F4.1, v1.18.0), sent after any of your
+   * earlier writes (so after the good word itself). Resolves to whether it saved.
+   */
+  recommendTo: (title: Title, people: string[]) => Promise<boolean>;
   milestone: Milestone | null;
   /** A milestone reached elsewhere (the review deck), shown on the next list. */
   showMilestone: (milestone: Milestone) => void;
@@ -377,6 +383,14 @@ export function GoodWordsProvider({
   );
 
   const dismissMilestone = useCallback(() => setMilestone(null), []);
+  const recommendTo = useCallback(async (title: Title, people: string[]) => {
+    await queue.current;
+    try {
+      return (await recommendToAction(ref(title), people)).ok;
+    } catch {
+      return false;
+    }
+  }, []);
   const value = useMemo(
     () => ({
       viewer,
@@ -392,11 +406,12 @@ export function GoodWordsProvider({
       editNote,
       setGroups,
       takeBack,
+      recommendTo,
       milestone,
       showMilestone: setMilestone,
       dismissMilestone,
     }),
-    [viewer, groups, friends, myServices, shown, queued, retryQueued, removeQueued, mineFor, put, editNote, setGroups, takeBack, milestone, dismissMilestone],
+    [viewer, groups, friends, myServices, shown, queued, retryQueued, removeQueued, mineFor, put, editNote, setGroups, takeBack, recommendTo, milestone, dismissMilestone],
   );
 
   return (

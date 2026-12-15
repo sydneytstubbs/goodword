@@ -142,3 +142,37 @@ export async function myFriendLinkCode(): Promise<string> {
   if (error || !data) throw new Error(`friend link: ${error?.code}`);
   return data as string;
 }
+
+/** A friend's friends you may see (PRD F16.13, v1.17.0): mutual friends, and theirs who allow friends of friends. Null before the database has it. */
+export async function friendsOfMyFriend(friendId: string): Promise<Array<FriendPerson & { mutual: boolean }> | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("friends_of_my_friend", { p_friend: friendId });
+  if (error) return null;
+  return ((data ?? []) as Array<{ user_id: string; name: string; mutual: boolean }>).map((r) => ({ id: r.user_id, name: r.name, mutual: r.mutual }));
+}
+
+/** Their name, when you may see their Recs as a friend of a friend (v1.17.0); null otherwise, or before the database has it. */
+export async function friendOfFriendName(personId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("friend_of_friend_name", { p_person: personId });
+  return !error && typeof data === "string" && data ? data : null;
+}
+
+/** Your friends-of-friends setting; undefined before the database has it (v1.17.0). */
+export async function friendsOfFriendsSetting(userId: string): Promise<boolean | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("profiles").select("friends_of_friends").eq("user_id", userId).maybeSingle();
+  if (error || !data) return undefined;
+  return Boolean((data as { friends_of_friends: boolean }).friends_of_friends);
+}
+
+/** Friends of your friends who let friends of friends find them (v1.18.0), for Find a friend; null before the database has it. */
+export async function friendsOfFriendsToFind(): Promise<Array<FriendPerson & { via: string }> | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("friends_of_friends_to_find");
+  if (error) return null;
+  return ((data ?? []) as Array<{ user_id: string; name: string; via_name: string }>)
+    .map((r) => ({ id: r.user_id, name: r.name, via: r.via_name }))
+    .filter((p) => p.name)
+    .sort(byName);
+}

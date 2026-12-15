@@ -5,6 +5,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FriendsSheet } from "@/components/domain/friends-sheet";
 import { ProfileCover } from "@/components/domain/profile-cover";
 import { Avatar, type Person } from "@/components/ui/avatar";
+import { FriendsPill, friendsPillClass } from "@/components/domain/friends-pill";
+import { Icon } from "@/components/icon";
 import { ButtonLink } from "@/components/ui/button-link";
 import { IconButton } from "@/components/ui/icon-button";
 import { Menu } from "@/components/ui/menu";
@@ -48,8 +50,6 @@ export function ProfileHeader({
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
-  const countClass =
-    "-my-2 inline-flex min-h-target items-center rounded-control px-2 text-label font-semibold text-default underline-offset-4 transition duration-fast ease-standard hover:underline fc-edge";
   const banded = cover !== undefined;
   const avatar = <Avatar person={person} size={80} decorative edge={!banded} className={cn(banded && "ring-4 ring-surface")} />;
 
@@ -69,16 +69,19 @@ export function ProfileHeader({
       ) : (
         avatar
       )}
-      <div className="flex flex-col items-center gap-1">
+      <div className="flex flex-col items-center gap-2">
         <p className="text-title-m text-default">{person.name}</p>
         {friends === null ? (
-          <NextLink href="/you/friends" className={countClass}>
-            {t("you.friendsLink")}
+          <NextLink href="/you/friends" className={friendsPillClass}>
+            <span className="ps-1">{t("you.friendsLink")}</span>
+            <Icon name="forward" size={16} className="text-muted" />
           </NextLink>
         ) : (
-          <button type="button" onClick={() => setFriendsOpen(true)} aria-haspopup="dialog" className={countClass}>
-            {friends.length === 0 ? t("friends.countNone") : t("friends.count", { count: friends.length })}
-          </button>
+          <FriendsPill
+            friends={friends}
+            label={friends.length === 0 ? t("friends.countNone") : t("friends.count", { count: friends.length })}
+            onClick={() => setFriendsOpen(true)}
+          />
         )}
       </div>
       {friends && <FriendsSheet open={friendsOpen} onClose={() => setFriendsOpen(false)} friends={friends} />}

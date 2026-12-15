@@ -52,6 +52,7 @@ type CardScope =
   | { kind: "group"; groupId: string }
   | { kind: "mine" }
   | { kind: "person"; userId: string }
+  | { kind: "friendOfFriend"; userId: string }
   | { kind: "home" };
 
 type TitleCardRow = TitleRow & {
@@ -70,11 +71,15 @@ type TitleCardRow = TitleRow & {
  */
 async function titleCards(scope: CardScope): Promise<{ cards: ListCard[]; rowIds: Map<string, string> }> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("title_cards", {
-    p_scope: scope.kind,
-    ...(scope.kind === "group" ? { p_group: scope.groupId } : {}),
-    ...(scope.kind === "person" ? { p_person: scope.userId } : {}),
-  });
+  // A friend of a friend's Recs come from their own function, which checks who's asking (v1.17.0).
+  const { data, error } =
+    scope.kind === "friendOfFriend"
+      ? await supabase.rpc("friend_of_friend_cards", { p_person: scope.userId })
+      : await supabase.rpc("title_cards", {
+          p_scope: scope.kind,
+          ...(scope.kind === "group" ? { p_group: scope.groupId } : {}),
+          ...(scope.kind === "person" ? { p_person: scope.userId } : {}),
+        });
   if (error) throw new Error(`title cards (${scope.kind}): ${error.code}`);
   const rows = (data ?? []) as TitleCardRow[];
   const cards = cardsFromCardRows(
@@ -132,7 +137,7 @@ export async function homeList(viewerId: string, region: string): Promise<HomeDa
     supabase.from("profiles").select("home_viewed_at").eq("user_id", viewerId).maybeSingle(),
   ]);
   const titleRowIds = [...rowIds.values()];
-  const [{ data: talk }, { data: mineRows }, { data: wordRows }] =
+  const [{ data: talk }, { data: mineRows }, { data: wordRows }, { data: forMe }] =
     titleRowIds.length > 0
       ? await Promise.all([
           // Comments only while conversations are on (PRD v1.14.0).
@@ -151,8 +156,21 @@ export async function homeList(viewerId: string, region: string): Promise<HomeDa
             .neq("user_id", viewerId)
             .not("friends_shared_at", "is", null)
             .returns<Array<{ id: string; user_id: string; title_id: string }>>(),
+          // Good words recommended to you in particular (v1.18.0); none before the database has them.
+          supabase
+            .from("good_word_recipients")
+            .select("good_words!inner(user_id, title_id)")
+            .eq("recipient_id", viewerId)
+            .in("good_words.title_id", titleRowIds)
+            .returns<Array<{ good_words: { user_id: string; title_id: string } }>>(),
         ])
-      : [{ data: [] }, { data: [] }, { data: [] }];
+      : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
+  const forMeByRow = new Map<string, Set<string>>();
+  for (const r of forMe ?? []) {
+    const set = forMeByRow.get(r.good_words.title_id) ?? new Set<string>();
+    set.add(r.good_words.user_id);
+    forMeByRow.set(r.good_words.title_id, set);
+  }
   const titleIdOf = new Map([...rowIds].map(([titleId, rowId]) => [rowId, titleId]));
   const mine = Object.fromEntries(
     (mineRows ?? []).flatMap((row) => {
@@ -211,8 +229,11 @@ export async function homeList(viewerId: string, region: string): Promise<HomeDa
     const conversation: CardConversation | undefined =
       latest?.conversation ??
       (newestWord ? { kind: "word", goodWordId: newestWord } : card.viaGroupId ? { kind: "group", groupId: card.viaGroupId } : undefined);
+    const from = forMeByRow.get(rowId);
+    const forYouFrom = from ? card.goodWords.map((g) => g.person).filter((p) => from.has(p.id)) : [];
     return {
       ...card,
+      ...(forYouFrom.length > 0 ? { forYouFrom } : {}),
       ...(row ? { comments: { count: row.comment_count, unseen: row.unseen } } : {}),
       ...(latest ? { latestComment: latest } : {}),
       ...(conversation ? { conversation } : {}),
@@ -235,6 +256,11 @@ export async function homeList(viewerId: string, region: string): Promise<HomeDa
 /** Person view (F8): their good words you can see, with comments from the groups you share. */
 export async function personList(userId: string, sharedGroupIds: string[], region: string): Promise<List> {
   return listFor({ kind: "person", userId }, sharedGroupIds, region);
+}
+
+/** A friend of a friend's Recs they shared with friends (PRD F16.13, v1.17.0); no comments. */
+export async function friendOfFriendList(userId: string, region: string): Promise<List> {
+  return listFor({ kind: "friendOfFriend", userId }, [], region);
 }
 
 /** A good word's own columns, with the groups it's shared into. */
@@ -315,7 +341,18 @@ export async function titleGoodWordsWithFriends(
   ]);
   if (error) throw new Error(`title good words: ${error.code}`);
   const rows = data ?? [];
-  const nameOf = await names(supabase, rows.map((r) => r.user_id));
+  // Who each is for, as far as you may see: all of yours, and yourself on others' (v1.18.0). None before the database has it.
+  const { data: forRows } =
+    rows.length > 0
+      ? await supabase
+          .from("good_word_recipients")
+          .select("good_word_id, recipient_id")
+          .in("good_word_id", rows.map((r) => r.id))
+          .returns<Array<{ good_word_id: string; recipient_id: string }>>()
+      : { data: [] };
+  const recipientsOf = new Map<string, string[]>();
+  for (const r of forRows ?? []) recipientsOf.set(r.good_word_id, [...(recipientsOf.get(r.good_word_id) ?? []), r.recipient_id]);
+  const nameOf = await names(supabase, [...rows.map((r) => r.user_id), ...(forRows ?? []).map((r) => r.recipient_id)]);
   const groupOf = new Map(myGroups.map((g) => [g.id, { id: g.id, name: g.name }]));
   const friends = new Set(friendIds);
   const conversations = new Map(
@@ -339,6 +376,14 @@ export async function titleGoodWordsWithFriends(
       groups: r.good_word_groups.flatMap((g) => groupOf.get(g.group_id) ?? []),
       ...(person.id === viewer.id && r.friends_shared_at ? { friends: true } : {}),
       ...(conversation ? { conversation } : {}),
+      ...(recipientsOf.has(r.id)
+        ? {
+            recipients: recipientsOf
+              .get(r.id)!
+              .map((id) => (id === viewer.id ? viewer : { id, name: nameOf.get(id) ?? "" }))
+              .filter((p) => p.name),
+          }
+        : {}),
     };
   };
   const mineRow = rows.find((r) => r.user_id === viewer.id);
@@ -389,4 +434,21 @@ export async function searchAnnotations(titles: Array<Pick<Title, "type" | "tmdb
     }
   }
   return result;
+}
+
+/**
+ * Who your good word on a title is for (PRD F4.1, v1.18.0), by user id; empty
+ * when it's for nobody in particular; null before the database has it.
+ */
+export async function myRecipients(ref: { type: TitleType; tmdbId: number }, viewerId: string): Promise<string[] | null> {
+  const supabase = await createClient();
+  const { data: title } = await supabase.from("titles").select("id").eq("media_type", ref.type).eq("tmdb_id", ref.tmdbId).maybeSingle();
+  const { data, error } = await supabase
+    .from("good_word_recipients")
+    .select("recipient_id, good_words!inner(user_id, title_id)")
+    .eq("good_words.user_id", viewerId)
+    .eq("good_words.title_id", title?.id ?? "00000000-0000-0000-0000-000000000000");
+  // The database doesn't have Recommend to yet: null hides it.
+  if (error) return null;
+  return (data ?? []).map((r) => (r as { recipient_id: string }).recipient_id);
 }

@@ -44,7 +44,10 @@
     "notSharedTitle": "Nothing to show",
     "notShared": "You're not in any groups with this person.",
     "friend": "Your friend",
-    "emptyBodyFriend": "When they put in a good word you can see, it'll show up here."
+    "emptyBodyFriend": "When they put in a good word you can see, it'll show up here.",
+    "friendOfFriend": "Friend of a friend",
+    "notSharedFriends": "You're not friends with this person, and they haven't let friends of friends see their Recs.",
+    "emptyBodyFriendOfFriend": "When they recommend something and share it with their friends, it'll show up here."
   },
   "count": {
     "cap": "99+",
@@ -116,7 +119,11 @@
     "detailYear": "Year",
     "detailRuntime": "Runtime",
     "detailSeasons": "Seasons",
-    "detailOriginalTitle": "Original title"
+    "detailOriginalTitle": "Original title",
+    "recommendedByFew": "Recommended by {names}",
+    "seeAllGoodWords": "See all {count}",
+    "recommendedByMany_one": "Recommended by {a}, {b} and {count} other",
+    "recommendedByMany_other": "Recommended by {a}, {b} and {count} others"
   },
   "titleCast": {
     "listLabel": "Cast, in billing order",
@@ -290,7 +297,8 @@
     "crumb": "Add",
     "submit": "Add to My Recs",
     "save": "Save changes",
-    "already": "Your good word is already in. Change the note or who sees it."
+    "already": "Your good word is already in. Change the note or who sees it.",
+    "wantToWatchInstead": "Add to Want to watch instead"
   },
   "robot": {
     "label": "Robot guess"
@@ -482,7 +490,7 @@
     "faq": {
       "headline": "Questions",
       "q1": "Is it public?",
-      "a1": "No. Only your friends and the people in your groups can see your good words. Nobody else can find you or your Recs.",
+      "a1": "No. Only your friends and the people in your groups can see your good words, and friends of friends only if you allow it. Nobody else can find you or your Recs.",
       "q2": "Is it just for movies?",
       "a2": "Shows and movies to start. Restaurants and “who's your plumber” may come later.",
       "q3": "Do I have to log everything I watch?",
@@ -587,7 +595,8 @@
     "homeScreenDismiss": "Dismiss",
     "friendsLink": "Friends",
     "wantToWatch": "Want to watch",
-    "viewLabel": "Showing {view}. Switch view"
+    "viewLabel": "Showing {view}. Switch view",
+    "listsLabel": "Which list"
   },
   "join": {
     "invited": "{name} invited you to {group}.",
@@ -734,7 +743,12 @@
     "shareResetBody": "Anyone with the old link won't be able to open it. You'll get a new link to share.",
     "shareResetConfirm": "Reset link",
     "shareViews_one": "Opened 1 time",
-    "shareViews_other": "Opened {count} times"
+    "shareViews_other": "Opened {count} times",
+    "fofHeading": "Friends of friends",
+    "fofSwitch": "Let friends of friends see my Recs",
+    "fofHint": "People who share a friend with you can find you on that friend's profile and see the Recs you share with friends. Never your groups' Recs or Want to watch.",
+    "fofOn": "Friends of friends can see your Recs.",
+    "fofOff": "Only your friends can see your Recs."
   },
   "unsubscribe": {
     "pageTitle": "Unsubscribe",
@@ -813,7 +827,7 @@
       "whatQ": "What's a good word?",
       "whatA": "It's a show or movie you'd recommend, with an optional note. It goes on the list of each group you pick, with your name on it.",
       "whoQ": "Who can see my good words?",
-      "whoA": "Only members of the groups you share them with. The visibility line tells you who before you put one in. Nothing on Good Word is public.",
+      "whoA": "Your friends, for the good words you share with friends, and the people in the groups you share them into. If you turn on Friends of friends in Settings › Share my Recs, people who share a friend with you can see the good words you share with friends too. The visibility line tells you who before you put one in. Nothing on Good Word is public.",
       "groupsQ": "How do groups and invites work?",
       "groupsA": "Anyone in a group can share its invite link. Whoever opens it can join after signing in. The owner can reset the link, which stops the old one working.",
       "leaveQ": "How do I leave a group?",
@@ -864,7 +878,8 @@
     "failed": "That picture didn't load. Check your connection and try again.",
     "saved": "Picture saved to your downloads.",
     "ready": "Your picture is ready.",
-    "share": "Share"
+    "share": "Share",
+    "preparing": "Getting your picture ready."
   },
   "legal": {
     "updated": "Last updated October 1, 2026",
@@ -877,7 +892,7 @@
       "s2h": "Why we collect it",
       "s2b": "Only to run Good Word: to sign you in, show your good words to your groups, send the emails you've chosen, show where to watch in your region, and improve the app. We don't sell your data, show ads, or use it to recommend anything on our own.",
       "s3h": "Who can see it",
-      "s3b": "Members of a group see that group's members, the good words shared into it, and its conversations. Nobody outside your groups can see any of it, unless you turn on Share my Recs in Settings: that makes a read-only page of your own good words and notes for anyone with its link, never your groups or anyone else. Turn it off or reset it and the old link stops working. Nothing on Good Word is indexed by search engines. Your email address is never shown to other people.",
+      "s3b": "Members of a group see that group's members, the good words shared into it, and its conversations. Your friends see the good words you share with friends. If you turn on Friends of friends in Settings › Share my Recs, people who share a friend with you can see those good words and your name, and nothing else. Nobody else can see any of it, unless you turn on Share my Recs in Settings: that makes a read-only page of your own good words and notes for anyone with its link, never your groups or anyone else. Turn it off or reset it and the old link stops working. Nothing on Good Word is indexed by search engines. Your email address is never shown to other people.",
       "s4h": "Services we use",
       "s4b": "Supabase stores the app's data and handles sign-in. Vercel hosts the app. Resend sends our emails. Google handles sign-in if you choose Continue with Google. If you use Add recs, the text and screenshots you add are sent to Anthropic, whose AI model reads the show and movie titles in them; it doesn't recommend anything. Title details, cast, and posters come from TMDB, with streaming data from JustWatch, and title facts come from Wikipedia and Wikidata, picked from the article by Anthropic's model; none of them receive your personal data. There are no third-party analytics or advertising trackers.",
       "s5h": "Emails",
@@ -1072,7 +1087,7 @@
     "requestSent": "Request sent to {name}.",
     "nowFriends": "You and {name} are friends now.",
     "emptyTitle": "No friends yet",
-    "emptyBody": "Send your friend link to someone whose taste you trust.",
+    "emptyBody": "Send your friend link to someone whose taste you trust. Once they tap it, you'll see each other's recs.",
     "count_one": "{count} friend",
     "count_other": "{count} friends",
     "countNone": "No friends yet",
@@ -1092,7 +1107,21 @@
     "landingPageTitle": "Be friends · Good Word",
     "promptTitle": "Add the people here you're not friends with yet.",
     "promptNotNow": "Not now",
-    "promptLabel": "Add friends from {group}"
+    "promptLabel": "Add friends from {group}",
+    "theirTitle": "{name}'s friends",
+    "theirIntro": "Your mutual friends, and {name}'s friends who let friends of friends see their Recs.",
+    "theirPill": "{name}'s friends",
+    "friendsWith": "Friends with {name}",
+    "intro": "Friends are mutual: you see the shows and movies each other shares with friends, and nobody follows anyone. Nobody can find you by searching. People join you through your friend link, or find you here if you share a group or a friend who lets friends of friends find them.",
+    "findHeading": "Find a friend",
+    "findLabel": "Find a friend by name",
+    "findPlaceholder": "Search by name",
+    "findHint": "Searches your friends, requests, and people you can add: from your groups, or friends of your friends who let friends of friends find them.",
+    "findResults_one": "{count} person",
+    "findResults_other": "{count} people",
+    "findNone": "Nobody named “{query}” you can add here",
+    "findNoneBody": "Good Word has no public search, so send them your friend link instead.",
+    "friendsOfFriendsHeading": "Friends of your friends"
   },
   "home": {
     "title": "Home",
@@ -1123,7 +1152,13 @@
     "commentsCount": "({count})",
     "viewAll": "View all",
     "viewAllLabel_one": "View {count} comment on {title}",
-    "viewAllLabel_other": "View all {count} comments on {title}"
+    "viewAllLabel_other": "View all {count} comments on {title}",
+    "whoOneLine": "{a} recommends this",
+    "whoYouLine": "{a} recommend this",
+    "whoTwoLine": "{a} and {b} recommend this",
+    "whoMoreLine": "{a}, {b} and {count} more recommend this",
+    "seeDetails": "See details",
+    "forYou": "For you"
   },
   "sharePrompt": {
     "title": "Share your Recs with friends?",
@@ -1236,6 +1271,28 @@
     "results_one": "{count} result",
     "results_other": "{count} results",
     "noneTitle": "None of your friends have recommended “{query}”",
-    "noneBody": "Check the spelling, or try a friend's name."
+    "noneBody": "Check the spelling, or try a friend's name.",
+    "databaseBody": "Is it one of these? Add it to My Recs or your Want to watch.",
+    "nobodyYet": "None of your friends have recommended this",
+    "add": "Add to My Recs",
+    "seeDetails": "See details"
+  },
+  "recommendTo": {
+    "title": "Recommend it to someone?",
+    "body": "Is {title} especially for anyone? Pick friends and it'll show up for them as recommended to them.",
+    "legend": "Friends to recommend {title} to",
+    "privacy": "Only you and the friends you pick will see who it's for.",
+    "notNow": "Not now",
+    "send": "Recommend",
+    "sendTo_one": "Recommend to {count} friend",
+    "sendTo_other": "Recommend to {count} friends",
+    "save": "Save",
+    "sent_one": "Recommended to {name}.",
+    "sent_other": "Recommended to {count} friends.",
+    "didntSave": "That didn't save. Check your connection and try again.",
+    "forPeople": "For {names}",
+    "forYou": "For you",
+    "change": "Recommended to",
+    "changeNone": "Recommend it to someone"
   }
 }

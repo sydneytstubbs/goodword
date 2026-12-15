@@ -432,18 +432,24 @@ function NameLink({ person, viewerId, children }: { person: Person; viewerId: st
 }
 
 /** homeWho, with each name a link to that person's profile (v3.15.0). */
-function HomeWhoLinks({ goodWords, viewerId }: { goodWords: GoodWord[]; viewerId: string }) {
+function HomeWhoLinks({ goodWords, viewerId, recommend = false }: { goodWords: GoodWord[]; viewerId: string; recommend?: boolean }) {
   const people = goodWords.map((g) => g.person);
   const name = (i: number) => (
     <NameLink key={people[i].id} person={people[i]} viewerId={viewerId}>
       {people[i].id === viewerId ? t("common.you") : people[i].name}
     </NameLink>
   );
-  if (people.length === 1) return name(0);
+  if (people.length === 1 && !recommend) return name(0);
   // Split the message around its names so the words between them stay translatable.
   const A = "\u0000a\u0000";
   const B = "\u0000b\u0000";
-  const text = people.length === 2 ? t("home.whoTwo", { a: A, b: B }) : t("home.whoMore", { a: A, b: B, count: people.length - 2 });
+  // "You and Mo recommend this" (v1.18.0): the line says what they did.
+  const text =
+    people.length === 1
+      ? t(people[0].id === viewerId ? "home.whoYouLine" : "home.whoOneLine", { a: A })
+      : people.length === 2
+        ? t(recommend ? "home.whoTwoLine" : "home.whoTwo", { a: A, b: B })
+        : t(recommend ? "home.whoMoreLine" : "home.whoMore", { a: A, b: B, count: people.length - 2 });
   return (
     <span className="text-body text-default">
       {text.split(/(\u0000[ab]\u0000)/).map((part, i) => (part === A ? name(0) : part === B ? name(1) : <span key={`t${i}`}>{part}</span>))}
@@ -471,6 +477,7 @@ export function RecCardHome({
   vouchButton,
   wantToWatchButton,
   shareButton,
+  yoursTag,
   eager = false,
   now,
 }: {
@@ -485,12 +492,14 @@ export function RecCardHome({
   composeHref?: string;
   /** The group it reached you through, when nothing on it came through friendship (groups flag on only). */
   group?: Group;
-  /** Recommend this, or Your good word once you've recommended it. */
-  vouchButton: ReactNode;
+  /** Recommend this; nothing once you've recommended it (Your good word is on the poster, `yoursTag`). */
+  vouchButton?: ReactNode;
   /** Add to watch list (PRD F17); hidden once you've recommended it. */
   wantToWatchButton?: ReactNode;
   /** Share, floating on the poster's top-right corner. */
   shareButton?: ReactNode;
+  /** Your good word, as a tag on the poster's bottom-left corner once you've recommended it (v3.20.0). */
+  yoursTag?: ReactNode;
   /** The first card's poster loads eagerly (DS 9). */
   eager?: boolean;
   now?: Date;
@@ -503,10 +512,11 @@ export function RecCardHome({
   const comments = card.comments?.count ?? 0;
   const latest = card.latestComment;
   const commentsId = useId();
-  // With several good words, a link to all of them on the title page, under the note.
-  const seeAll = goodWords.length > 1 && (
+  // The title page, under the note (v1.18.0): its good words, where to watch, and the rest.
+  const seeAll = (
     <TextLink href={href} variant="standalone" className="self-start">
-      {t("home.seeAll", { count: goodWords.length })}
+      {t("home.seeDetails")}
+      <span className="sr-only">, {title.name}</span>
     </TextLink>
   );
   return (
@@ -514,13 +524,20 @@ export function RecCardHome({
     <article aria-label={t("home.cardName", { who, title: title.name })} className="-mx-4 flex flex-col bg-surface">
       <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
         <AvatarStack people={goodWords.map((g) => g.person)} size={32} ring="surface" />
-        <HomeWhoLinks goodWords={goodWords} viewerId={viewer.id} />
+        <HomeWhoLinks goodWords={goodWords} viewerId={viewer.id} recommend />
         {newest && (
           <time dateTime={newest.at.toISOString()} title={fullTime(newest.at)} className="text-caption text-muted">
             {relativeTime(newest.at, now)}
           </time>
         )}
         {group && <GroupChip group={group} />}
+        {/* Recommended to you in particular (PRD F4.1, v1.18.0): quiet, in the header. */}
+        {card.forYouFrom && card.forYouFrom.length > 0 && (
+          <span className="inline-flex items-center gap-1 text-caption font-semibold text-action-text">
+            <Icon name="vouched" size={16} />
+            {t("home.forYou")}
+          </span>
+        )}
       </div>
       <div className="relative">
         <NextLink href={href} aria-label={card.isNew ? `${title.name}. ${t("common.new")}.` : title.name} className="block">
@@ -528,6 +545,7 @@ export function RecCardHome({
         </NextLink>
         {card.isNew && <LabelBadge className="pointer-events-none absolute top-4 start-4" />}
         {shareButton && <div className="absolute top-3 end-3">{shareButton}</div>}
+        {yoursTag && <div className="absolute bottom-3 start-3">{yoursTag}</div>}
       </div>
       {/* The note, as an Instagram caption: the author's name, then their words, one run of text (DS 4.2.2 home, v3.15.0). */}
       {noted?.note ? (
@@ -541,13 +559,17 @@ export function RecCardHome({
           {seeAll}
         </div>
       ) : (
-        seeAll && <div className="flex px-4 pt-3">{seeAll}</div>
+        <div className="flex px-4 pt-3">{seeAll}</div>
       )}
-      {/* Add to watch list, then Recommend this; one fills the row once you've recommended it. */}
-      <div className="flex gap-2 px-4 pt-4 pb-5 *:min-w-0 *:flex-1">
-        {wantToWatchButton}
-        {vouchButton}
-      </div>
+      {/* Add to watch list, then Recommend this; none once you've recommended it (the tag is on the poster). */}
+      {wantToWatchButton || vouchButton ? (
+        <div className="flex gap-2 px-4 pt-4 pb-5 *:min-w-0 *:flex-1">
+          {wantToWatchButton}
+          {vouchButton}
+        </div>
+      ) : (
+        <div className="pb-5" />
+      )}
       {/* Comments from friends, only while conversations are on (PRD v1.14.0, F16.5). */}
       {conversationsEnabled && (
         <section aria-labelledby={comments > 0 ? commentsId : undefined} className="flex flex-col gap-3 border-t border-subtle px-4 pt-4 pb-5">

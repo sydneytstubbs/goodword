@@ -1,5 +1,8 @@
 "use client";
 
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { FriendsPill } from "@/components/domain/friends-pill";
+import { FriendsSheet, type SheetFriend } from "@/components/domain/friends-sheet";
 import { ProfileCover } from "@/components/domain/profile-cover";
 import { Avatar } from "@/components/ui/avatar";
 import type { List } from "@/components/domain/types";
@@ -19,16 +22,32 @@ export function PersonList({
   name,
   cover,
   groups,
-  friend = false,
+  relation = null,
+  theirFriends = null,
   list,
 }: {
   personId: string;
   name: string;
   cover?: string | null;
   groups: Group[];
-  friend?: boolean;
+  /** Your friend, a friend of a friend who allows it (v1.17.0), or neither (a group in common). */
+  relation?: "friend" | "friendOfFriend" | null;
+  /** Their friends you may see, on a friend's profile (v1.17.0); null for none to show. */
+  theirFriends?: SheetFriend[] | null;
   list: List;
 }) {
+  const friend = relation === "friend";
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const friendsOpen = searchParams.get("friends") === "1";
+  function setFriendsOpen(open: boolean) {
+    const params = new URLSearchParams(searchParams);
+    if (open) params.set("friends", "1");
+    else params.delete("friends");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
   return (
     <>
       {/* Like My Recs (DS 5.6, v3.17.0): their cover, or the plain band, with their photo over its bottom edge. */}
@@ -41,10 +60,10 @@ export function PersonList({
         </div>
         <h1 className="text-title-l text-default break-words">{t("people.title", { name })}</h1>
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-caption text-muted">
-          {friend && (
+          {relation && (
             <span className="inline-flex items-center gap-1">
               <Icon name="friends" size={16} />
-              {t("people.friend")}
+              {t(friend ? "people.friend" : "people.friendOfFriend")}
             </span>
           )}
           {groups.length > 0 && <span>{t("people.shared", { groups: joinList(groups.map((g) => g.name)) })}</span>}
@@ -54,12 +73,21 @@ export function PersonList({
             ))}
           </span>
         </p>
+        {/* Their friends you may see: mutual friends, and theirs who allow friends of friends (v1.17.0). No count. */}
+        {theirFriends && theirFriends.length > 0 && (
+          <>
+            <div className="pt-2">
+              <FriendsPill friends={theirFriends} label={t("friends.theirPill", { name })} onClick={() => setFriendsOpen(true)} />
+            </div>
+            <FriendsSheet open={friendsOpen} onClose={() => setFriendsOpen(false)} friends={theirFriends} of={name} />
+          </>
+        )}
       </header>
       <ListCards
         cards={list.cards}
         services={list.services}
         scope={{ kind: "all", groupIds: [] }}
-        empty={<EmptyState headingLevel={2} title={t("people.emptyTitle", { name })} body={friend ? t("people.emptyBodyFriend") : t("people.emptyBody")} />}
+        empty={<EmptyState headingLevel={2} title={t("people.emptyTitle", { name })} body={t(friend ? "people.emptyBodyFriend" : relation === "friendOfFriend" ? "people.emptyBodyFriendOfFriend" : "people.emptyBody")} />}
       />
     </>
   );
