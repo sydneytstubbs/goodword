@@ -102,3 +102,10 @@ export async function deleteAccount(): Promise<{ ok: false }> {
   await setNotice("accountDeleted", {});
   redirect("/sign-in");
 }
+
+/** Settings › Share my Recs: friends of friends (PRD F16.13, v1.17.0), saved immediately. */
+export async function setFriendsOfFriends(on: boolean): Promise<boolean> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_friends_of_friends", { p_on: on });
+  return !error;
+}

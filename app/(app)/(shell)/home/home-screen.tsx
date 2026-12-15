@@ -40,7 +40,8 @@ import { ListMilestone, NoResults } from "../list/list-cards";
 import { LiveList } from "../list/live-list";
 import { searchHome } from "@/lib/home/search";
 import type { Person } from "@/components/domain/types";
-import { FriendResults, HomeSearchField } from "@/components/domain/home-search";
+import { DatabaseResults, DatabaseResultsSkeleton, FriendResults, HomeSearchField } from "@/components/domain/home-search";
+import { useDatabaseSearch } from "./use-database-search";
 
 // Home (PRD F16.3, DS 5.19): what your friends are vouching for, one card
 // per title, newest first. Cards new since your last visit come first, then
@@ -207,7 +208,8 @@ export function HomeScreen({
   hasPeople: boolean;
 }) {
   const { overlays, viewer, groups: myGroups, myServices } = useGoodWords();
-  const { addLink } = useAdd();
+  const { addLink, openAdd } = useAdd();
+  const { mineFor } = useGoodWords();
   useMarkHomeViewed();
 
   const pathname = usePathname();
@@ -227,6 +229,8 @@ export function HomeScreen({
   const searching = query.trim().length > 0;
   const found = searching ? searchHome(cards, friends, query) : null;
   const { cards: shown, unknownLength } = filterList(found ? found.cards : cards, filters);
+  // No friend has recommended a match: the movie database instead (v1.17.0).
+  const database = useDatabaseSearch(query, searching && shown.length === 0);
   // While searching, every match shows at once, with no new and earlier split.
   const fresh = searching ? shown : shown.filter((c) => c.isNew);
   const earlier = searching ? [] : shown.filter((c) => !c.isNew);
@@ -373,11 +377,20 @@ export function HomeScreen({
         </div>
       )}
       {searching && shown.length === 0 ? (
-        found && found.people.length > 0 ? null : (
-          <div className="pt-6">
+        <div className="pt-6">
+          {database.state === "done" && database.titles.length > 0 ? (
+            <DatabaseResults
+              query={database.query}
+              titles={database.titles}
+              onYourList={database.titles.filter((title) => mineFor(title.id, database.mine[title.id] ?? null) !== null).map((title) => title.id)}
+              onAdd={(title) => openAdd({ title, entryPoint: "home_search" })}
+            />
+          ) : database.state === "loading" || (database.state === "idle" && query.trim().length >= 2) ? (
+            <DatabaseResultsSkeleton />
+          ) : found && found.people.length > 0 ? null : (
             <EmptyState headingLevel={2} title={t("homeSearch.noneTitle", { query: query.trim() })} body={t("homeSearch.noneBody")} />
-          </div>
-        )
+          )}
+        </div>
       ) : shown.length === 0 && filtered ? (
         <div className="pt-6">
           <NoResults

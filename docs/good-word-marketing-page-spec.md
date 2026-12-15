@@ -169,7 +169,7 @@ Order is fixed. All sections sit on `--surface` unless noted. Content max width 
 ### 6.9 FAQ (`#faq`)
 - **Headline:** Questions
 - Accessible accordion (native `<details>` and `<summary>`), full-width rows divided by hairlines, a plus that becomes a minus (CSS only). Question in Inter 18px/500, answer in `--text-muted`.
-  - **Is it public?** No. Only your friends and the people in your groups can see your good words. Nobody else can find you or your Recs.
+  - **Is it public?** No. Only your friends and the people in your groups can see your good words, and friends of friends only if you allow it (PRD v1.17.0). Nobody else can find you or your Recs.
   - **Do I need a group?** No. Send your friend link to someone, and you'll see each other's good words on Home. Groups are for circles that want their own list.
   - **Is it just for movies?** Shows and movies to start. Restaurants and "who's your plumber" may come later.
   - **Do I have to log everything I watch?** No. Only what you'd recommend. It's a list of favorites, not a diary.

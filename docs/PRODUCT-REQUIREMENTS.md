@@ -1,6 +1,6 @@
 # Good Word: Product Requirements (MVP)
 
-**Version** 1.16.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-11
+**Version** 1.17.0 · **Status** Ready to build · **Owner** Sydney (product and design) · **Last updated** 2026-12-11
 
 The build brief for the Good Word web app. It defines **what** the product does: scope, user journeys, screens, business rules, data, integrations, and the build order. **How** things look, behave, and read is defined in `DESIGN-SYSTEM.md`, which this document references by section number (for example, DS 5.4).
 
@@ -487,7 +487,7 @@ Group lists and My Recs share one layout: a grid of rec cards (DS 4.2.2) with th
 - Group chips on the detail screen show which of **your** groups each good word is in.
 
 #### F5.3 My Recs (the My Recs tab, `/you`)
-- A main navigation destination, labeled **My Recs** in the tab bar and rail (v1.8.0). The page leads with your cover photo, if you have one (v1.10.0), then your photo (or initials, F1) and name, with a More menu: **Edit profile** (Settings › Profile, F1), Friends, Add recs, Settings, and Help. Then the page title, a title menu (DS 4.1.22) that switches between **My Recs** and **Want to watch** (F17), and under My Recs the subhead "Movies and shows I'd tell my friends to watch." (v1.10.0); the view is in the URL (`?view=want-to-watch`) and the last one picked is remembered on this device. Then the filter bar (F5.4) over a grid of posters, then (with the groups flag on) your groups. My Recs shows only your own good words, including ones with zero groups. A person's Recs read "Priya's Recs".
+- A main navigation destination, labeled **My Recs** in the tab bar and rail (v1.8.0). The page leads with your cover photo, if you have one (v1.10.0), then your photo (or initials, F1) and name, with a More menu: **Edit profile** (Settings › Profile, F1), Friends, Add recs, Settings, and Help. Then a switch (a segmented control, DS 4.1.8, v1.17.0) showing both **My Recs** and **Want to watch** (F17), one picked; it replaced the title menu so both lists are always in view, and under My Recs the subhead "Movies and shows I'd tell my friends to watch." (v1.10.0); the view is in the URL (`?view=want-to-watch`) and the last one picked is remembered on this device. Then the filter bar (F5.4) over a grid of posters, then (with the groups flag on) your groups. My Recs shows only your own good words, including ones with zero groups. A person's Recs read "Priya's Recs".
 - Each poster's accessible name says where it's shared, or "Only you" (the poster grid shows no chips, v1.7.0).
 - **More** (v1.11.0), a round button on each poster's top corner: Edit note, Change who sees it, and **Remove from My Recs**, which is Take it back (F4): at once with Undo, or after the dialog when the good word has comments.
 - A group filter lets you see what you've shared into a specific group.
@@ -865,7 +865,7 @@ Home answers one question the moment the app opens: what are my friends watching
 - Given Priya types "night" in Home's search and Jonah recommended The Night Ferry, then she sees its card naming Jonah; given only Bea (not her friend, reached through a group) recommended Low Tide Club, then "low tide" finds nothing (v1.16.0).
 - Given Priya types "jo", then Jonah's name shows above any titles and opens his profile (v1.16.0).
 
-**Search (v1.16.0).** A search field at the top of Home answers "has a friend recommended this?" It searches as you type, in what Home has loaded: titles at least one friend has recommended (good words from groups alone don't count), matched on the start of each word, ignoring case, accents, and punctuation; and your friends by name. Friends come first, each linking to their profile (F8), then the matching titles as Home cards in the current view mode, all at once, with no new and earlier split and no import roll-up lines. Filters still narrow the titles. The search is in the URL as `?q=` (replaced as you type, never a history entry per letter), and clearing filters keeps it. Nothing matching: "None of your friends have recommended “{query}”", "Check the spelling, or try a friend's name." It never searches people who aren't your friends, and the search text is never recorded.
+**Search (v1.16.0).** A search field at the top of Home answers "has a friend recommended this?" It searches as you type, in what Home has loaded: titles at least one friend has recommended (good words from groups alone don't count), matched on the start of each word, ignoring case, accents, and punctuation; and your friends by name. Friends come first, each linking to their profile (F8), then the matching titles as Home cards in the current view mode, all at once, with no new and earlier split and no import roll-up lines. Filters still narrow the titles. The search is in the URL as `?q=` (replaced as you type, never a history entry per letter), and clearing filters keeps it. When no friend has recommended a matching title (v1.17.0), Home searches the movie database instead (through the app's own search route, after a pause in typing) and shows up to 5 titles under "None of your friends have recommended “{query}”" and "Is it one of these? Add it to My Recs.", each with "None of your friends have recommended this" (or "In your Recs") and **Add**, which opens Add for that title. Nothing in the database either, or offline: "None of your friends have recommended “{query}”", "Check the spelling, or try a friend's name." It never searches people who aren't your friends, and the search text is never recorded.
 
 #### F16.4 Title page (`/title/[type]/[tmdbId]`)
 Every title has one page at one URL, whoever opens it. What appears on it depends on who's looking. This replaces F6's content order. People come here for their friends' take, so the conversation comes before the title's data (v1.6.0). Its layout follows Sydney's "Good Word: UI update handoff" (2026-12-09), mapped onto the app as it is (v1.6.2).
@@ -1024,6 +1024,21 @@ The title page shows who's in it, and a few true, sourced things worth knowing a
 - Given a title with no Wikipedia article, then neither section shows and no Claude call is made.
 - Given two people open the same title, then Claude was called once for it, in total.
 - No fact contains text from the article's plot or synopsis sections (checked by test against fixtures).
+
+#### F16.13 Friends of friends (v1.17.0)
+Friends can browse their friends' friends, only where those people allow it.
+
+- **The setting:** Settings › Share my Recs › **Friends of friends**: "Let friends of friends see my Recs", with "People who share a friend with you can find you on that friend's profile and see the Recs you share with friends. Never your groups' Recs or Want to watch." **Off for everyone to start**, including people already using the app. Saved at once (DS 5.10).
+- **The way in:** only from a friend's profile (F8). It shows a **{name}'s friends** button (their faces, no count) that opens a sheet of your mutual friends (marked "Your friend") and their friends who turned the setting on. Their friends who didn't aren't listed at all. Nothing else links to a friend of a friend: not Home, title pages, search, activity, or email.
+- **What a friend of a friend sees:** their name, the plain band (no cover or photo), "Friend of a friend", and the good words they shared with friends, with notes, filters, and view modes. Never group-only good words, Want to watch, their friends, or conversations. One hop only: a friend of a friend's profile doesn't list their friends.
+- **Otherwise** the profile shows "Nothing to show" as before, never their name.
+- **Data:** `profiles.friends_of_friends` (default false). Row-level security on good words is unchanged; security-definer functions (`friends_of_my_friend`, `friend_of_friend_name`, `friend_of_friend_cards`) check who's asking. Migration `20261215120000_friends_of_friends.sql`; until it runs, the setting and the friends button don't show and nothing changes.
+
+**Acceptance**
+- Given Priya and Jonah are friends, Jonah and Tess are friends, and Tess turned the setting on, when Priya opens Jonah's profile and taps Jonah's friends, then Tess is listed; Bea, Jonah's friend who didn't, isn't.
+- Given Priya opens Tess's profile from there, then she sees Tess's good words shared with friends and none shared only into groups.
+- Given Tess turns the setting off, then Priya's next visit to Tess's profile shows "Nothing to show".
+- Given Mo shares no friend with Tess, then Tess's profile shows Mo "Nothing to show", whatever her setting.
 
 ---
 
@@ -1365,6 +1380,7 @@ Decide before the slice that needs them.
 
 ## 16. Changelog
 
+- **v1.17.0 (2026-12-15):** From Sydney. **My Recs and Want to watch** are a switch showing both (F5.3). **Home search** falls back to the movie database when no friend has recommended a match, with Add (F16.3). **Friends of friends** (F16.13): an opt-in setting, off for everyone to start; a friend's profile lists their friends who allow it, whose profiles show the Recs they share with friends. **Friends button** on profiles is a pill with faces and a caret. Needs migration `20261215120000_friends_of_friends.sql`.
 - **v1.16.0 (2026-12-15):** From Sydney. **Search on Home** (F16.3): a search field at the top of Home finds titles your friends have recommended and friends by name; friends link to their profile. In the URL as `?q=`. No new data or migration: it searches what Home already loads.
 - **v1.15.1 (2026-12-11):** From Sydney's review. Copy says "recommend" wherever it said "vouch" (app, email, marketing, share text, manifest); the good word menu's "Take it back" reads "Remove from My Recs". No behavior change. Older entries and requirement text that say "vouch" describe the same action.
 - **v1.15.0 (2026-12-11):** From Sydney's review. **View modes** (F5.4, F8, F9, F16.3): Grid, Cards, and Single wherever titles scroll (My Recs, Want to watch, a person's view, the public shared list, Home), kept in the URL. **A person's view** (F8) shows their photo over their cover, like My Recs. **Add** (F4, F15): the way into Add recs reads "Add several movies or shows at once", with "Upload screenshots from Letterboxd or your notes, paste a list, or just say what comes to mind with your keyboard's mic. We'll find every title, so you don't have to add them one by one." Covers still need migration `20261210120000_cover_photos.sql` (v1.10.0); until it runs, nobody can add a cover, and profiles show the plain band.

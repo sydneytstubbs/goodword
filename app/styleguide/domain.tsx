@@ -6,7 +6,8 @@ import { Rail, TabBar, TopBar } from "@/components/domain/app-bars";
 import { Comment, CommentList, NewCommentsDivider } from "@/components/domain/comment";
 import { Composer } from "@/components/domain/composer";
 import { GroupSwitcher } from "@/components/domain/group-switcher";
-import { FriendResults, HomeSearchField } from "@/components/domain/home-search";
+import { DatabaseResults, FriendResults, HomeSearchField } from "@/components/domain/home-search";
+import { FriendsPill } from "@/components/domain/friends-pill";
 import { FriendLinkCard } from "@/components/domain/friend-link-card";
 import { InviteCard } from "@/components/domain/invite-card";
 import { PersonRow } from "@/components/domain/person-row";
@@ -697,6 +698,7 @@ function PersonRows() {
 }
 
 function HomeSearchParts() {
+  const { showToast } = useToast();
   const [query, setQuery] = useState("pri");
   const friends = [people.priya, people.jonah, people.tess];
   const found = query.trim() ? friends.filter((f) => matchesQuery(f.name, query)) : [];
@@ -716,6 +718,32 @@ function HomeSearchParts() {
           )}
         </div>
       </Specimen>
+      <Specimen label="Nothing from friends: the movie database's matches, each with Add" wide>
+        <div className="w-full max-w-reading">
+          <DatabaseResults
+            query="heist"
+            titles={[titles.heist]}
+            onYourList={[]}
+            onAdd={(title) => showToast({ message: `Add ${title.name}.` })}
+          />
+        </div>
+      </Specimen>
+    </Component>
+  );
+}
+
+function FriendsPills() {
+  const { showToast } = useToast();
+  return (
+    <Component id="friends-pill" title="Friends pill" spec="4.2.21">
+      <SpecimenGrid>
+        <Specimen label="Yours, on My Recs: faces and the count">
+          <FriendsPill friends={[people.priya, people.jonah, people.tess, people.mo]} label="4 friends" onClick={() => showToast({ message: "Opens the friends sheet." })} />
+        </Specimen>
+        <Specimen label="A friend's, on their profile: no count">
+          <FriendsPill friends={[people.tess, people.luis]} label="Jonah's friends" onClick={() => showToast({ message: "Opens Jonah's friends." })} />
+        </Specimen>
+      </SpecimenGrid>
     </Component>
   );
 }
@@ -730,6 +758,7 @@ export function Domain() {
       <WantToWatchToggles />
       <Search />
       <HomeSearchParts />
+      <FriendsPills />
       <Switcher />
       <Visibility />
       <Invites />

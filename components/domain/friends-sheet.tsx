@@ -25,7 +25,21 @@ const normalize = (value: string) =>
     .toLowerCase()
     .trim();
 
-export function FriendsSheet({ open, onClose, friends }: { open: boolean; onClose: () => void; friends: Person[] }) {
+/** A friend's friends on their profile (v1.17.0): mutual ones are marked. */
+export type SheetFriend = Person & { mutual?: boolean };
+
+export function FriendsSheet({
+  open,
+  onClose,
+  friends,
+  of,
+}: {
+  open: boolean;
+  onClose: () => void;
+  friends: SheetFriend[];
+  /** Whose friends these are, on a friend's profile (v1.17.0); leave out for your own. */
+  of?: string;
+}) {
   const [query, setQuery] = useState("");
   const searchable = friends.length > FRIENDS_SEARCH_AT;
   const wanted = normalize(query);
@@ -39,7 +53,7 @@ export function FriendsSheet({ open, onClose, friends }: { open: boolean; onClos
   }
 
   return (
-    <Sheet open={open} onClose={close} title={t("friends.title")} tall={searchable}>
+    <Sheet open={open} onClose={close} title={of ? t("friends.theirTitle", { name: of }) : t("friends.title")} tall={searchable}>
       {friends.length === 0 ? (
         // Focus starts on the message, not on Close.
         <div tabIndex={-1} data-autofocus>
@@ -57,7 +71,7 @@ export function FriendsSheet({ open, onClose, friends }: { open: boolean; onClos
         <div className="flex flex-col gap-3">
           {/* Focus lands here, not in the search field, so the keyboard doesn't jump up on open. */}
           <p tabIndex={-1} data-autofocus className="text-label text-muted">
-            {t("friends.count", { count: friends.length })}
+            {of ? t("friends.theirIntro", { name: of }) : t("friends.count", { count: friends.length })}
           </p>
           {searchable && (
             <TextField
@@ -90,16 +104,21 @@ export function FriendsSheet({ open, onClose, friends }: { open: boolean; onClos
                     className="-mx-2 flex min-h-14 items-center gap-3 rounded-control px-2 py-2 transition duration-fast ease-standard hover:bg-surface-hover active:bg-surface-pressed"
                   >
                     <Avatar person={friend} size={40} decorative />
-                    <span className="min-w-0 flex-1 truncate text-body text-default">{friend.name}</span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-body text-default">{friend.name}</span>
+                      {of && friend.mutual && <span className="text-caption text-muted">{t("people.friend")}</span>}
+                    </span>
                     <Icon name="forward" size={20} className="text-muted" />
                   </NextLink>
                 </li>
               ))}
             </ul>
           )}
-          <ButtonLink href="/you/friends" variant="secondary" icon="friends" className="self-start" onClick={close}>
-            {t("friends.addFriends")}
-          </ButtonLink>
+          {!of && (
+            <ButtonLink href="/you/friends" variant="secondary" icon="friends" className="self-start" onClick={close}>
+              {t("friends.addFriends")}
+            </ButtonLink>
+          )}
         </div>
       )}
     </Sheet>

@@ -52,6 +52,7 @@ type CardScope =
   | { kind: "group"; groupId: string }
   | { kind: "mine" }
   | { kind: "person"; userId: string }
+  | { kind: "friendOfFriend"; userId: string }
   | { kind: "home" };
 
 type TitleCardRow = TitleRow & {
@@ -70,11 +71,15 @@ type TitleCardRow = TitleRow & {
  */
 async function titleCards(scope: CardScope): Promise<{ cards: ListCard[]; rowIds: Map<string, string> }> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("title_cards", {
-    p_scope: scope.kind,
-    ...(scope.kind === "group" ? { p_group: scope.groupId } : {}),
-    ...(scope.kind === "person" ? { p_person: scope.userId } : {}),
-  });
+  // A friend of a friend's Recs come from their own function, which checks who's asking (v1.17.0).
+  const { data, error } =
+    scope.kind === "friendOfFriend"
+      ? await supabase.rpc("friend_of_friend_cards", { p_person: scope.userId })
+      : await supabase.rpc("title_cards", {
+          p_scope: scope.kind,
+          ...(scope.kind === "group" ? { p_group: scope.groupId } : {}),
+          ...(scope.kind === "person" ? { p_person: scope.userId } : {}),
+        });
   if (error) throw new Error(`title cards (${scope.kind}): ${error.code}`);
   const rows = (data ?? []) as TitleCardRow[];
   const cards = cardsFromCardRows(
@@ -235,6 +240,11 @@ export async function homeList(viewerId: string, region: string): Promise<HomeDa
 /** Person view (F8): their good words you can see, with comments from the groups you share. */
 export async function personList(userId: string, sharedGroupIds: string[], region: string): Promise<List> {
   return listFor({ kind: "person", userId }, sharedGroupIds, region);
+}
+
+/** A friend of a friend's Recs they shared with friends (PRD F16.13, v1.17.0); no comments. */
+export async function friendOfFriendList(userId: string, region: string): Promise<List> {
+  return listFor({ kind: "friendOfFriend", userId }, [], region);
 }
 
 /** A good word's own columns, with the groups it's shared into. */

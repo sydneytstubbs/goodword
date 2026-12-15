@@ -4,15 +4,15 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { List } from "@/components/domain/types";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/empty-state";
-import { TitleMenu } from "@/components/ui/title-menu";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { rememberView, type ListView } from "@/lib/good-words/views";
 import { t } from "@/lib/messages";
 import { useAdd } from "../add-provider";
 import { ListCards } from "../list/list-cards";
 import { useWantToWatch } from "../want-to-watch";
 
-// My Recs and Want to watch (PRD F5.3, F17, DS 5.6): the page's title
-// switches between them, and each is a poster grid with the same filters.
+// My Recs and Want to watch (PRD F5.3, F17, DS 5.6): a switch shows both
+// and picks one (v1.17.0), and each is a poster grid with the same filters.
 // Switching keeps the filters both lists have, and is remembered.
 
 /** Filters that mean the same on both lists; groups and sort are My Recs' own. */
@@ -37,17 +37,25 @@ export function MyLists({ view, list }: { view: ListView; list: List }) {
   const name = (v: ListView) => t(v === "recs" ? "you.title" : "you.wantToWatch");
   return (
     <section aria-labelledby="list-title" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 id="list-title">
-          {wantToWatch ? (
-            <TitleMenu
-              label={(current) => t("you.viewLabel", { view: current })}
-              items={(["recs", "want-to-watch"] as const).map((v) => ({ label: name(v), selected: v === view, onSelect: () => show(v) }))}
+      <div className="flex flex-col gap-3">
+        {wantToWatch ? (
+          <>
+            <h1 id="list-title" className="sr-only">
+              {name(view)}
+            </h1>
+            <SegmentedControl
+              label={t("you.listsLabel")}
+              segments={(["recs", "want-to-watch"] as const).map((v) => ({ value: v, label: name(v) }))}
+              value={view}
+              onValueChange={show}
+              className="w-full max-w-90"
             />
-          ) : (
-            <span className="text-display-m text-default">{name("recs")}</span>
-          )}
-        </h1>
+          </>
+        ) : (
+          <h1 id="list-title" className="text-display-m text-default">
+            {name("recs")}
+          </h1>
+        )}
         {/* What each list is, in your words (PRD F5.3 v1.10.0, F17 v1.11.0). */}
         <p className="text-body text-muted">{t(view === "recs" ? "you.recsSubhead" : "you.wantToWatchSubhead")}</p>
       </div>

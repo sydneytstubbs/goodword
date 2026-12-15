@@ -65,11 +65,11 @@ test.describe("Want to watch", () => {
     await expectNoViolations(page);
 
     await page.goto("/you");
-    await page.getByRole("button", { name: "Showing My Recs. Switch view" }).click();
-    await page.getByRole("menuitem", { name: "Want to watch" }).click();
+    // Both lists are always in view: a switch (PRD F5.3, v1.17.0).
+    await page.getByRole("radiogroup", { name: "Which list" }).getByRole("radio", { name: "Want to watch" }).click();
     await expect(page).toHaveURL(/view=want-to-watch/);
     await expect(page.getByRole("link", { name: /^The Night Ferry/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Recommend this, The Night Ferry" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "More for The Night Ferry" })).toBeVisible();
     await expectNoViolations(page);
 
     // The last view is remembered.
