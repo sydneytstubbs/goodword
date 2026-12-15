@@ -188,6 +188,23 @@ test.describe("Home", () => {
     await expect(main.getByRole("button", { name: /^Sort/ })).toHaveCount(0);
   });
 
+  test("search finds titles friends recommended and friends by name, in the URL (v1.16.0)", async ({ browser }) => {
+    const page = await signedIn(browser, priya, "/home");
+    const main = page.getByRole("main");
+    const search = main.getByRole("searchbox", { name: "Search your friends' recs" });
+    await search.fill("ferry night");
+    await expect(main.getByRole("article", { name: /recommended The Night Ferry$/ })).toBeVisible();
+    await expect(main.getByRole("article", { name: /Moth Season$/ })).toHaveCount(0);
+    await expect(page).toHaveURL(/[?&]q=ferry\+night/);
+    await search.fill("jon");
+    await expect(main.getByRole("link", { name: "Jonah" }).first()).toBeVisible();
+    await search.fill("zzz");
+    await expect(main.getByRole("heading", { name: "None of your friends have recommended “zzz”" })).toBeVisible();
+    await search.press("Escape");
+    await expect(search).toHaveValue("");
+    await expectNoViolations(page);
+  });
+
   test("knowing nobody: Start your own Recs, with your friend link", async ({ browser }) => {
     const page = await signedIn(browser, bea, "/home");
     const main = page.getByRole("main");

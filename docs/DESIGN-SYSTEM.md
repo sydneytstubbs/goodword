@@ -1,6 +1,6 @@
 # Good Word Design System
 
-**Version** 3.17.1 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-11
+**Version** 3.18.0 (Editorial) · **Status** Active · **Owner** Sydney (design) · **Last updated** 2026-12-11
 
 The single source of truth for how Good Word looks, behaves, and speaks, across the marketing page and the product app. It covers foundations (tokens), components, patterns (flows), content, accessibility, platform behavior, and how the system itself is maintained. It is written for Claude Code to build against and for any designer or engineer who touches the product. Version 3.0 moves the visual language from playful to editorial: calm, modern, and minimal. The identity behind it is in `BRAND.md`.
 
@@ -873,6 +873,12 @@ One component, four variants. Home uses the same component (`variant="home"`), n
 - **Voice:** context, never a pitch (PRD principle 1): no "you should watch", no scores, no exclamation marks.
 - **Never:** an empty state. A section with nothing to show isn't there.
 
+#### 4.2.20 Home search (v3.18.0)
+- **Purpose:** on Home, find whether a friend has recommended a title, or find a friend (PRD F16.3, v1.16.0).
+- **Anatomy:** a text field (4.1.4) with a hidden label ("Search your friends' recs"), the placeholder "Search a title or a friend", `MagnifyingGlass` leading, and a Clear button (`X`) trailing once there's text, inside a `role="search"` form. Results under the filter bar: **Friends** (`caption` semibold, `--text-muted`) with one row per friend (avatar 40, name in `body-strong`, `CaretRight`), each row a 44px+ link to their person view; then **Recommended by friends** and the matching titles as Home cards in the current view mode.
+- **Behavior:** searches as you type, no submit and no spinner, since Home is already loaded. Escape clears. The filter bar's count reads "3 results" while searching.
+- **Never:** strangers, suggestions, recent searches, or a dropdown over the cards.
+
 #### 4.2.16 Person row
 - **Purpose:** one person on the Friends screen (5.20).
 - **Anatomy:** avatar (40), name (`body-strong`), an optional `caption` line ("In College crew", "Wants to be friends", "Requested"), and trailing actions: **Accept** (secondary) and **Decline** (tertiary) for a request to you; **Cancel** (tertiary) for one you sent; **Add** (secondary) for someone from your groups; a `DotsThree` menu with **Remove friend** for a friend. Level 0 rows with hairline dividers, at least 56px tall.
@@ -1148,6 +1154,7 @@ How someone turns a list they already have into recs (PRD F15). One decision per
 - **New, then earlier:** cards new since your last visit come first, each with the New badge; then, with no marker between them (v3.6.1), the 24 most recent earlier cards, always, so Home never looks empty when friends have vouched before; then "Show earlier good words", which adds 24 more and stays at the end until there are no more ("That's everything from your friends"). No infinite scroll on Home.
 - **Order never changes under you.** New good words that arrive while you're on Home wait behind the live pill ("2 new good words", F5.6). Comments never move a card; they light the card's dot.
 - **Filters** narrow the cards and keep the marker between new and older.
+- **Search** (4.2.20, v3.18.0) sits between the milestone and the filter bar. While it has text, Home shows matching friends, then matching titles all at once (no new and earlier split, no roll-up lines, no end line).
 - **Primary action:** the Add tab. On Home, **Put in a good word** is primary only in the empty and nothing-new states; otherwise Home has no primary button of its own, so cobalt stays meaningful.
 - **States** (5.12): per PRD F16.3. Loading shows 4 `home` card skeletons; offline keeps loaded cards under the banner; errors use 4.1.19 with Retry.
 - **Scroll position** is restored when returning from title detail.
@@ -1664,6 +1671,7 @@ It is excluded from search indexing and from production navigation, and it's the
 
 ## 17. Changelog
 
+- **v3.18.0 (2026-12-15):** Sydney's request. **Home search** (4.2.20, 5.19): a search field on Home for titles your friends recommended and for friends by name.
 - **v3.17.1 (2026-12-11):** Sydney's review. **Recommend, not vouch** (1.4): every piece of UI copy, email, and marketing line that said "vouch" or "vouched for" now says "recommend" or "recommended" ("Most recommended", "Jonah recommended The Night Ferry", "Nobody you know has recommended this yet."). Code names keep "vouch". The good word menu's "Take it back" reads "Remove from My Recs" (4.2.3).
 - **v3.17.0 (2026-12-11):** Sydney's review. **View mode toggle** (4.1.25): Grid, Cards, and Single on My Recs, Want to watch, a person's view, the public shared list, and Home, in the URL as `?layout=`. New icons `SquaresFour`, `Columns`, `Square` (3.5). **A person's view** (5.6) leads like My Recs: their cover (or the plain band) with their photo overlapping its bottom edge by half, then their name. **Add** (5.4): "Have a list already? Add recs" becomes a card link: "Add several movies or shows at once" with a line on what it takes (screenshots from Letterboxd or your notes, a pasted list, or dictation).
 - **v3.16.0 (2026-12-11):** Sydney's review. The title page (`detail`, 4.2.2; 5.7) uses the Home card's buttons: Add to watch list and Recommend this side by side as `round` `md` buttons, so Recommend this is `secondary` there too, not the `primary` `block` pill. Where to watch (5.7) shows the major services first, with **See more streaming services** for the rest.

@@ -312,4 +312,14 @@ describe("view mode in the URL (DS 4.1.25)", () => {
     expect(isFiltered({ ...parseFilters(new URLSearchParams("layout=single")) })).toBe(false);
     expect(clearFilters(parsed).layout).toBe("grid");
   });
+
+  it("reads and writes Home's search as ?q=, keeps it when filters clear, and doesn't count it as a filter", () => {
+    const parsed = parseFilters(new URLSearchParams("type=tv&q=night%20ferry"));
+    expect(parsed.query).toBe("night ferry");
+    expect(filtersToQuery(parsed)).toBe("?type=tv&q=night+ferry");
+    expect(isFiltered(parseFilters(new URLSearchParams("q=moth")))).toBe(false);
+    expect(clearFilters(parsed).query).toBe("night ferry");
+    expect(filtersToQuery({ ...parsed, query: "  " })).toBe("?type=tv");
+    expect(parseFilters(new URLSearchParams(`q=${"a".repeat(200)}`)).query).toHaveLength(80);
+  });
 });

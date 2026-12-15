@@ -1226,5 +1226,16 @@
     "grid": "Grid",
     "cards": "Cards",
     "single": "Single"
+  },
+  "homeSearch": {
+    "label": "Search your friends' recs",
+    "placeholder": "Search a title or a friend",
+    "clear": "Clear search",
+    "friends": "Friends",
+    "titles": "Recommended by friends",
+    "results_one": "{count} result",
+    "results_other": "{count} results",
+    "noneTitle": "None of your friends have recommended “{query}”",
+    "noneBody": "Check the spelling, or try a friend's name."
   }
 }
